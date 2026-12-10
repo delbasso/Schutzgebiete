@@ -98,8 +98,9 @@ function methodsHTML(){return `<h3>Regionssuche: Datenstand und offene Kriterien
 function refresh(){drawTheme();drawPoints();summary()}
 window.Transfer={methodsHTML,refresh,drawTheme,drawPoints,activeTheme:()=>metric!=='none',prepareExport:paintPoints,exportInfo:()=>({title:metric==='none'?'Keine zusätzliche Kreisfärbung':specs[metric].title+' · '+metricYear(metric)+' · '+specs[metric].unit,bins:metric==='none'?[]:palette.map((color,i)=>({color,label:i===0?'unter '+format(specs[metric].bins[0]):i===4?'ab '+format(specs[metric].bins[3]):format(specs[metric].bins[i-1])+' bis unter '+format(specs[metric].bins[i])})),groups:[...active].map(k=>({name:groups[k][0],color:groups[k][1],symbol:groups[k][2]})),centres:showCentres,filter,sources:T.sources,partners:T.partners.filter(partnerMatches).filter(inScope)})};
 controls.querySelectorAll('[data-partner-group]').forEach(b=>b.onchange=()=>{b.checked?active.add(b.dataset.partnerGroup):active.delete(b.dataset.partnerGroup);drawPoints()});
- $('transferMetric').onchange=e=>{metric=e.target.value;render()};$('transferCentres').onchange=e=>{showCentres=e.target.checked;drawPoints()};$('partnerSearch').oninput=e=>{filter=e.target.value.trim().toLocaleLowerCase('de');drawPoints()};
+ $('transferMetric').onchange=e=>{window.Standort?.clear();metric=e.target.value;render()};$('transferCentres').onchange=e=>{showCentres=e.target.checked;drawPoints()};$('partnerSearch').oninput=e=>{filter=e.target.value.trim().toLocaleLowerCase('de');drawPoints()};
  $('partnerList').onclick=()=>{const list=T.partners.filter(partnerMatches).filter(inScope);show(`${list.length} Partnerstandorte / Anlaufstellen`,list.map(partnerCard).join('')||'<p>Keine Einträge für diese Auswahl.</p>')};
  new ResizeObserver(drawPoints).observe($('map'));
  render();
 })();
+

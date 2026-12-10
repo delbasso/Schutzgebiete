@@ -123,18 +123,30 @@ function exportSvg(){
  side+=text(1100,695,'Sichtbare Ebenen',20,700);y=730;for(const [id,key,label] of [['agriculture','AGRICULTURE',`Landwirtschaft (${D.rasterSize} m)`],['arable','ARABLE',`Ackerland (${D.rasterSize} m)`],['nsg','NSG','Naturschutzgebiete'],['wsg','WSG','Wasserschutzgebiete'],['overlap','BOTH','Naturschutzgebiet ∩ Wasserschutzgebiet']]){if($(id).checked&&(key!=='BOTH'||($('nsg').checked&&$('wsg').checked))&&(!['AGRICULTURE','ARABLE'].includes(key)||def.rasters)){side+=`<rect x="1100" y="${y-13}" width="16" height="16" fill="${colors[key]}"/>`+text(1127,y,label,16);y+=30}}
  if($('cities').checked)side+=text(1100,900,'● Städtenamen · GeoNames',16);
  side+=text(1100,920,'Definition: '+def.title,14)+text(1100,980,'Schutzgebiete: Abruf 19.10.2026',15);
- const tr=window.Transfer?.exportInfo();let extra='';if(tr){extra=text(40,1220,'NOcsPS · '+tr.title,20,700);tr.bins.forEach((b,i)=>{extra+='<rect x="'+(40+i*240)+'" y="1242" width="18" height="18" fill="'+b.color+'"/>'+text(66+i*240,1257,b.label,16)});if(tr.bins.length)extra+=text(1240,1257,'Schraffur: keine Daten',16);tr.groups.forEach((g,i)=>{extra+='<circle cx="'+(50+i*275)+'" cy="1295" r="11" fill="'+g.color+'"/>'+text(70+i*275,1300,g.symbol+' = '+g.name,16)});extra+=text(40,1335,'Partnerauswahl 09.12.2026 · ortsgenau, nicht adressgenau.'+(tr.centres?' ◇ M/O: Mittel-/Oberzentrums-Gemeinden (BBSR 2023).':''),15)+text(40,1360,'Kreisstatistik: Statistische Ämter, 2020–2023. Keine Aussage über Kulturen innerhalb einzelner Schutzgebiete.',15)+text(40,1385,tr.filter?'Partnerfilter: '+tr.filter:'Quellen, Definitionen und offene Kriterien: delbasso.github.io/Schutzgebiete/ · BBSR / INKAR 2025',14);}
+ const tr=window.Transfer?.exportInfo();let extra='';if(tr){
+ const env=tr.environment,bins=env?env.legend:tr.bins;
+ extra=text(40,1220,'NOcsPS · '+(env?env.title+' · '+env.unit:tr.title),20,700);
+ bins.forEach((b,i)=>{const x=40+(i%4)*380,y=1250+Math.floor(i/4)*24;extra+='<rect x="'+x+'" y="'+(y-14)+'" width="16" height="16" fill="'+b.color+'"/>'+text(x+24,y,b.label,15)});
+ const gy=Math.max(1305,1275+Math.ceil(bins.length/4)*24);
+ tr.groups.forEach((g,i)=>{extra+='<circle cx="'+(50+i*275)+'" cy="'+gy+'" r="10" fill="'+g.color+'"/>'+text(70+i*275,gy+5,g.symbol+' = '+g.name,15)});
+ extra+=text(40,gy+35,'Partnerauswahl 09.12.2026 · ortsgenau, nicht adressgenau.'+(tr.centres?' ◇ M/O: Zentrale Gemeinden (BBSR 2023).':''),14);
+ extra+=text(40,gy+60,env?env.stamp+' · Ungefärbt: keine Daten / nicht abgedeckt. Keine NOcsPS-Eignungseinstufung.':'Kreisstatistik: 2020–2023. Schraffur: keine vergleichbaren Kreiswerte. Keine Aussage über Kulturen in Schutzgebieten.',14);
+ if(env)extra+=text(40,gy+83,env.credit,13);
+ if(tr.catchment)extra+=text(40,gy+106,'Blaue Schraffur: Trinkwassereinzugsgebiete, nur Bayern · unvollständige Erfassung · 500-m-Kartenbild',13)+text(40,gy+127,tr.catchment.credit,13);
+ extra+=text(40,1570,'Quellen & Methodik: delbasso.github.io/Schutzgebiete/'+(tr.filter?' · Partnerfilter: '+tr.filter:''),13);
+ }
+
  const meta=JSON.stringify({definition:def.title,region:regionName(),transfer:tr,sources:[...sources.map(s=>({title:s[0],url:s[2]})),...(def.sources||[])],scope:def.note,cityLabels:$('cities').checked?{source:'GeoNames',license:'CC BY 4.0',ids:[...clone.querySelectorAll('[data-place]')].map(e=>e.getAttribute('data-place'))}:null});
- return `<svg xmlns="${NS}" width="1600" height="1400" viewBox="0 0 1600 1400"><metadata>${esc(meta)}</metadata><rect width="1600" height="1400" fill="white"/><g font-family="Arial, sans-serif" fill="#233c36">${text(40,55,'Wasser- und Naturschutzgebiete',34,700)}${text(40,96,regionName(),22)}${new XMLSerializer().serializeToString(clone)}${scaleBar}${side}${text(40,1120,(D.root==='DE'?'WasserBLIcK/BfG & Länder, 19.10.2026 · BfN nach Angaben der Länder · © BKG (2026) · CC BY 4.0 / dl-de/by-2-0 · Eigene Auswertung':'Grundlage: UIS der LUBW · MLR (2026), dl-de/by-2-0 · © BKG (2026), dl-de/by-2-0 / LBM: CC BY 4.0 · Eigene Auswertung'),14)}${text(40,1148,`Landwirtschaftsdarstellung: ${D.rasterSize}-m-Raster. Grenzen zur Anzeige vereinfacht; Flächenwerte aus unvereinfachten Geometrien.`,14)}${text(40,1176,'Ortsnamen: GeoNames (CC BY 4.0), geonames.org · VG250 GF4 ohne Meer/Bodensee. Quellenlinks in SVG-Metadaten.',14)}${extra}</g></svg>`;
+ return `<svg xmlns="${NS}" width="1600" height="1600" viewBox="0 0 1600 1600"><metadata>${esc(meta)}</metadata><rect width="1600" height="1600" fill="white"/><g font-family="Arial, sans-serif" fill="#233c36">${text(40,55,'Wasser- und Naturschutzgebiete',34,700)}${text(40,96,regionName(),22)}${new XMLSerializer().serializeToString(clone)}${scaleBar}${side}${text(40,1120,(D.root==='DE'?'WasserBLIcK/BfG & Länder, 19.10.2026 · BfN nach Angaben der Länder · © BKG (2026) · CC BY 4.0 / dl-de/by-2-0 · Eigene Auswertung':'Grundlage: UIS der LUBW · MLR (2026), dl-de/by-2-0 · © BKG (2026), dl-de/by-2-0 / LBM: CC BY 4.0 · Eigene Auswertung'),14)}${text(40,1148,`Landwirtschaftsdarstellung: ${D.rasterSize}-m-Raster. Grenzen zur Anzeige vereinfacht; Flächenwerte aus unvereinfachten Geometrien.`,14)}${text(40,1176,'Ortsnamen: GeoNames (CC BY 4.0), geonames.org · VG250 GF4 ohne Meer/Bodensee. Quellenlinks in SVG-Metadaten.',14)}${extra}</g></svg>`;
 }
 const exportLevels={small:{width:1200,label:'Kompakt'},medium:{width:2000,label:'Standard'},high:{width:3200,label:'Hoch'}};
-$('exportQuality').onchange=()=>{const key=$('exportQuality').value,q=exportLevels[key];$('exportHint').textContent=`PNG: ${q.width} × ${q.width*7/8} px. SVG: ${key==='high'?'Originalvektoren (große Datei).':'Kartenbild eingebettet; Text bleibt Vektor.'}`};
+$('exportQuality').onchange=()=>{const key=$('exportQuality').value,q=exportLevels[key];$('exportHint').textContent=`PNG: ${q.width} × ${q.width} px. SVG: ${key==='high'?'Originalvektoren (große Datei).':'Kartenbild eingebettet; Text bleibt Vektor.'}`};
 async function svgCanvas(svg,width,height){
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
  try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Kartenbild konnte nicht gerendert werden.'));img.src=url});const c=document.createElement('canvas');c.width=width;c.height=height;c.getContext('2d').drawImage(img,0,0,width,height);return c}finally{URL.revokeObjectURL(url)}
 }
 async function preparedSvg(key){
- const raw=exportSvg();if(key==='high')return raw;
+ await window.Standort?.ready();const raw=exportSvg();if(key==='high')return raw;
  const doc=new DOMParser().parseFromString(raw,'image/svg+xml'),map=doc.querySelector('g > svg');
  const width=Math.round(1020*exportLevels[key].width/1600),height=Math.round(930*exportLevels[key].width/1600);
  map.removeAttribute('x');map.removeAttribute('y');map.setAttribute('width',width);map.setAttribute('height',height);
@@ -145,12 +157,12 @@ async function preparedSvg(key){
 }
 async function exportFile(kind){
  const key=$('exportQuality').value,q=exportLevels[key],btn=$(kind+'Export');btn.disabled=true;
- try{const svg=await preparedSvg(key);let blob;if(kind==='svg')blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});else{const c=await svgCanvas(svg,q.width,q.width*7/8);blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erzeugt werden.')}download(blob,`Schutzgebiete_${state.region}_${state.definition}_${key}.${kind}`);toast(`${q.label}: ${kind.toUpperCase()} exportiert (${(blob.size/1024/1024).toFixed(2)} MB).`)}catch(e){toast('Export fehlgeschlagen: '+e.message)}finally{btn.disabled=false}
+ try{const svg=await preparedSvg(key);let blob;if(kind==='svg')blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});else{const c=await svgCanvas(svg,q.width,q.width);blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erzeugt werden.')}download(blob,`Schutzgebiete_${state.region}_${state.definition}_${key}.${kind}`);toast(`${q.label}: ${kind.toUpperCase()} exportiert (${(blob.size/1024/1024).toFixed(2)} MB).`)}catch(e){toast('Export fehlgeschlagen: '+e.message)}finally{btn.disabled=false}
 }
 $('svgExport').onclick=()=>exportFile('svg');$('pngExport').onclick=()=>exportFile('png');
 $('printBtn').onclick=async()=>{
  const btn=$('printBtn');btn.disabled=true;
- try{const canvas=await svgCanvas(await preparedSvg('medium'),2000,1750);let container=$('printOutput');if(!container){container=document.createElement('div');container.id='printOutput';document.body.append(container)}container.replaceChildren();const img=new Image();img.alt='Karte mit Kennzahlen, Legende und Quellen';await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=canvas.toDataURL('image/png')});container.append(img);window.print()}catch(e){toast('Druckansicht konnte nicht erstellt werden.')}finally{btn.disabled=false}
+ try{const canvas=await svgCanvas(await preparedSvg('medium'),2000,2000);let container=$('printOutput');if(!container){container=document.createElement('div');container.id='printOutput';document.body.append(container)}container.replaceChildren();const img=new Image();img.alt='Karte mit Kennzahlen, Legende und Quellen';await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=canvas.toDataURL('image/png')});container.append(img);window.print()}catch(e){toast('Druckansicht konnte nicht erstellt werden.')}finally{btn.disabled=false}
 };
 $('csvExport').onclick=()=>{const lines=[['Gebiet','Definition','Bezugsfläche','Schutztyp','Bezugsfläche ha','geschützt ha','Anteil Prozent']];for(const [id,rows]of Object.entries(definition().records)){const name=regionName(id);for(const r of rows)lines.push([name,definition().title,r.land_category,r.protection,r.denominator_ha,r.protected_ha,r.denominator_ha?100*r.protected_ha/r.denominator_ha:''])}const csv=lines.map(l=>l.map(v=>'"'+String(typeof v==='number'?String(v).replace('.',','):v).replaceAll('"','""')+'"').join(';')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`Kreise_${state.definition}.csv`)};
 function packageDefinition(){return {schema:D.root==='BW'?'schutzgebiete-bw-definition-v1':'schutzgebiete-de-definition-v1',boundary:D.boundary,protection:D.protection,title:definition().title,note:definition().note,year:definition().year,sources:definition().sources||sources.map(s=>({title:s[0],url:s[2]})),records:definition().records}}
@@ -182,3 +194,4 @@ new ResizeObserver(fitMapToViewport).observe(document.querySelector('body>header
 new ResizeObserver(fitMapToViewport).observe(document.querySelector('.workspace-top'));
 window.addEventListener('resize',fitMapToViewport);fitMapToViewport();
 configureData();document.body.classList.add('initial-loading');$('regionTitle').textContent='Deutschland';$('scope').value='DE';switchScope('DE');
+

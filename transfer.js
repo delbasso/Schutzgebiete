@@ -1,0 +1,105 @@
+'use strict';
+(() => {
+const T=window.TRANSFER_DATA;
+const groups={bakery:['Bäckereien','#a85a20','B'],mill:['Mühlen','#7253a0','M'],trade:['Agrarhandel','#bb3d57','H'],water:['Wasserversorger','#176ca1','W'],nature:['Naturschutz & Vermittlung','#39713b','N']};
+const specs={
+ none:{title:'Keine zusätzliche Flächenfärbung'},
+ agShare:{title:'Landwirtschaft / Kreisfläche',unit:'%',bins:[15,30,45,60],year:2021},
+ arableShare:{title:'Ackerland / Kreisfläche',unit:'%',bins:[10,20,35,50],year:2021},
+ overlapShare:{title:'Ackerland in Natur- ∩ Wasserschutzgebiet',unit:'% des Ackerlands',bins:[.1,1,3,7],year:2021},
+ overlapHa:{title:'Ackerland in Natur- ∩ Wasserschutzgebiet · ha',unit:'ha',bins:[10,100,500,1500],year:2021},
+ grain:{title:'Getreideanteil am Ackerland',unit:'%',bins:[25,40,55,70],year:2020},
+ maize:{title:'Maisanteil am Ackerland',unit:'%',bins:[5,15,25,40],year:2020},
+ grainMaize:{title:'Getreide + Silomais / Ackerland',unit:'%',bins:[40,55,70,85],year:2020},
+ density:{title:'Bevölkerungsdichte',unit:'EW/km²',bins:[75,150,300,1000],year:2023},
+ income:{title:'Verfügbares Einkommen pro Kopf',unit:'€/Jahr',bins:[23000,26000,29000,32000],year:2022},
+ farmSize:{title:'Durchschnittliche Betriebsgröße',unit:'ha LF/Betrieb',bins:[30,60,100,200],year:2020},
+ farms:{title:'Zahl landwirtschaftlicher Betriebe',unit:'Betriebe',bins:[100,500,1000,2000],year:2020},
+ middle:{title:'Gemeinden mit Mittelzentrumsfunktion',unit:'Gemeinden',bins:[1,3,5,8],year:2023},
+ upper:{title:'Gemeinden mit Oberzentrumsfunktion',unit:'Gemeinden',bins:[1,2,3,4],year:2023}
+};
+const palette=['#f3f5d8','#cee1c5','#91c3a9','#4f9a88','#1c625a'];
+const metricYear=k=>['agShare','arableShare','overlapShare','overlapHa'].includes(k)?definition().year:specs[k].year;
+let metric='none'; let active=new Set(Object.keys(groups)); let showCentres=false; let filter=''; let drawPending=false;
+const cid=id=>id.startsWith('county:')?id:/^\d{5}$/.test(id)?'county:'+id:id;
+function value(c,key){
+ if(['agShare','arableShare','overlapShare','overlapHa'].includes(key)){
+  const rows=definition().records[c.id]; if(!rows)return null;
+  const r=cat=>rows.find(r=>r.land_category===cat&&r.protection==='BOTH');
+  if(key==='overlapHa')return r('ARABLE')?.protected_ha??null;
+  const den=key==='overlapShare'?r('ARABLE')?.denominator_ha:r('TOTAL')?.denominator_ha;
+  const n=key==='agShare'?r('AGRICULTURE')?.denominator_ha:key==='arableShare'?r('ARABLE')?.denominator_ha:r('ARABLE')?.protected_ha;
+  return den>0&&n!=null?100*n/den:null;
+ }
+ return T.records[cid(c.id)]?.[key]??null;
+}
+function color(v){return v==null?'url(#transfer-missing)':palette[specs[metric].bins.filter(b=>v>=b).length]}
+const box=document.createElement('section');box.id='transferControls';
+box.innerHTML=`<label class="field" for="transferMetric">Suchkriterium · Kreisvergleich</label><select id="transferMetric">${Object.entries(specs).map(([k,s])=>`<option value="${k}">${esc(s.title)}</option>`).join('')}</select><p id="transferMetricNote" hidden></p><section id="partnerControls"><div class="section-title">Potenzielle Partner <button id="partnerList" class="text-btn">Liste ↗</button></div><div class="partner-grid">${Object.entries(groups).map(([k,[name,col,symbol]])=>`<label class="layer"><span><i class="partner-key" style="--swatch:${col}">${symbol}</i>${name}</span><input type="checkbox" data-partner-group="${k}" checked></label>`).join('')}</div><label class="sr-only" for="partnerSearch">Partner oder Ort suchen</label><input id="partnerSearch" type="search" placeholder="Partner oder Ort suchen"></section><label class="layer" id="centreControl"><span>◇ Mittel- und Oberzentren</span><input id="transferCentres" type="checkbox"></label>`;
+document.querySelector('.controls .section-title').before(box);
+const panel=document.createElement('section');panel.id='transferSummary';panel.className='transfer-summary';document.querySelector('.metrics').before(panel);
+const legend=document.createElement('div');legend.id='transferLegend';legend.className='transfer-legend';$('transferMetric').after(legend);
+const controls=document.querySelector('.controls');const orientation=controls.querySelectorAll('fieldset')[2];orientation.classList.add('orientation');orientation.before($('partnerControls'));orientation.append($('centreControl'));
+const dialog=document.createElement('dialog');dialog.id='transferDialog';dialog.innerHTML='<div class="dialog-head"><h2 id="transferDialogTitle"></h2><button id="transferClose" aria-label="Schließen">✕</button></div><div id="transferDialogBody"></div>';document.body.append(dialog);$('transferClose').onclick=()=>dialog.close();
+function show(title,html){$('transferDialogTitle').textContent=title;$('transferDialogBody').innerHTML=html;if(!dialog.open)dialog.showModal()}
+function partnerCard(p){return `<article class="source"><span class="transfer-tag" style="background:${groups[p.type][1]}">${esc(groups[p.type][0])}</span><h3>${esc(p.name)}</h3><p>${esc(p.role)} · ${esc(p.city)}</p>${p.address?`<p>${esc(p.address)}</p>`:''}<p><b>Kontakt:</b> ${esc(p.contact)}</p><p><a href="${esc(p.url)}" target="_blank" rel="noopener">Offizielle Quelle / Kontakt ↗</a></p><p class="hint">${esc(p.precision)}. Quelle geprüft: ${p.checked}. Eignung, Liefergebiet und Kooperationsbereitschaft offen.</p><button data-locate-partner="${p.id}">In der Karte zeigen</button></article>`}
+dialog.addEventListener('click',e=>{const b=e.target.closest('[data-locate-partner]');if(!b)return;const p=T.partners.find(p=>p.id===b.dataset.locatePartner);if(!p)return;dialog.close();const [x,y]=xy(p);setView([x-40,y-30,80,60]);});
+function partnerMatches(p){return active.has(p.type)&&(!filter||`${p.name} ${p.city} ${p.role}`.toLocaleLowerCase('de').includes(filter))}
+function xy(p){const [ox,oy]=D.root==='DE'?[4031.3,3551.5]:[4134.15,2964.4];return [p.x-ox,oy-p.y]}
+function inScope(p){return D.root==='DE'||p.isBW===true||p.county?.startsWith('county:08')}
+function drawTheme(){
+ const svg=$('map');svg.querySelector('#transferTheme')?.remove();
+ if(metric==='none'){legend.hidden=true;return}
+ const s=specs[metric];legend.hidden=false;
+ const n=D.counties.filter(c=>value(c,metric)!=null).length;
+ legend.innerHTML=`<strong>${esc(s.title)}</strong><small>${metricYear(metric)} · ${esc(s.unit)}</small>${palette.map((col,i)=>`<span><i style="--swatch:${col}"></i>${i===0?'unter '+format(s.bins[0]):i===4?'ab '+format(s.bins[3]):format(s.bins[i-1])+' bis unter '+format(s.bins[i])}</span>`).join('')}<span><i class="missing-swatch"></i>Keine vergleichbaren Daten</span><small>${n} von ${D.counties.length} Kreisen mit Wert</small>`;
+ const layer=svgEl('g',{id:'transferTheme','pointer-events':'none'});
+ const defs=svgEl('defs');const pat=svgEl('pattern',{id:'transfer-missing',width:5,height:5,patternUnits:'userSpaceOnUse'});pat.append(svgEl('rect',{width:5,height:5,fill:'#ecece8'}),svgEl('path',{d:'M0 5L5 0',stroke:'#c2c7c2','stroke-width':.5}));defs.append(pat);layer.append(defs);
+ for(const c of D.counties)layer.append(svgEl('path',{d:c.path,fill:color(value(c,metric)),'fill-rule':'evenodd'}));
+ svg.insertBefore(layer,svg.children[1]||null);
+}
+function drawPoints(){
+ if(drawPending)return;drawPending=true;requestAnimationFrame(()=>{drawPending=false;paintPoints()})
+}
+function paintPoints(){
+ const svg=$('map');svg.querySelector('#transferPoints')?.remove();
+ const [vx,vy,vw,vh]=state.view;const rect=svg.getBoundingClientRect();const unit=Math.max(vw/Math.max(rect.width,1),vh/Math.max(rect.height,1));
+ const all=T.partners.filter(partnerMatches).filter(inScope).map(p=>({...p,kind:'partner'}));
+ if(showCentres)all.push(...T.centres.filter(inScope).map(p=>({...p,kind:'centre'})));
+ const buckets=new Map();
+ for(const p of all){const [x,y]=xy(p);if(x<vx||x>vx+vw||y<vy||y>vy+vh)continue;const key=`${Math.round((x-vx)/(22*unit))}:${Math.round((y-vy)/(22*unit))}`;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push({...p,sx:x,sy:y})}
+ const layer=svgEl('g',{id:'transferPoints'});
+ for(const items of buckets.values()){
+  const p=items[0],x=items.reduce((s,p)=>s+p.sx,0)/items.length,y=items.reduce((s,p)=>s+p.sy,0)/items.length;
+  const multi=items.length>1,fill=multi?'#243b43':p.kind==='partner'?groups[p.type][1]:p.level==='upper'?'#272f58':'#69749d';
+  const g=svgEl('g',{transform:`translate(${x} ${y}) scale(${unit})`,class:'transfer-point',tabindex:'0',role:'button','aria-label':multi?`${items.length} Einträge anzeigen`:p.name});
+  const shape=!multi&&p.kind==='centre'?svgEl('path',{d:'M0 -8L8 0L0 8L-8 0Z',fill,stroke:'white','stroke-width':1.5}):svgEl('circle',{r:10,fill,stroke:'white','stroke-width':1.5});
+  g.append(shape);const text=svgEl('text',{x:0,y:3.5,'text-anchor':'middle','font-size':10,'font-family':'Arial, sans-serif','font-weight':700,fill:'white','pointer-events':'none'});text.textContent=multi?String(items.length):p.kind==='partner'?groups[p.type][2]:p.level==='upper'?'O':'M';g.append(text);
+  const tip=svgEl('title');tip.textContent=items.map(p=>p.name).join('\n');g.append(tip);
+  const open=()=>show(multi?`${items.length} Einträge im Kartenausschnitt`:p.name,items.sort((a,b)=>a.kind.localeCompare(b.kind)).map(p=>p.kind==='partner'?partnerCard(p):`<article class="source"><h3>${esc(p.name)}</h3><p>${esc(p.designation)} · Einstufung 2023</p><p>Gemeindepunkt zur Orientierung. Bei Verbundzentren ist dies ein Teilstandort, kein zusätzliches eigenständiges Zentrum.</p><a href="https://www.inkar.de/Default" target="_blank" rel="noopener">BBSR / INKAR ↗</a></article>`).join(''));
+  g.addEventListener('pointerdown',e=>e.stopPropagation());g.addEventListener('click',e=>{e.stopPropagation();open()});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();open()}});layer.append(g);
+ }
+ svg.append(layer);
+}
+function summary(){
+ const geo=['agShare','arableShare','overlapShare','overlapHa'].includes(metric);
+ $('transferMetricNote').textContent=metric==='none'?'Partnerpunkte lassen sich mit allen bestehenden Schutz- und Flächenebenen kombinieren.':geo?'Berechnet aus der gewählten Flächendefinition und Schutzkulisse. Die Färbung gilt für den gesamten Kreis.':'Kreisstatistik '+specs[metric].year+'. Gilt für den gesamten Kreis, nicht speziell für Schutzgebiete. Schraffur = fehlende, geschützte oder räumlich nicht vergleichbare Werte.';
+ const county=D.counties.find(c=>c.id===state.region);const v=T.records[cid(state.region)];
+ const table=county?`<div class="transfer-kpis">${['arableShare','overlapShare','grainMaize','density','income','farmSize'].map(k=>{const x=value(county,k);return `<div><span>${esc(specs[k].title)} · ${metricYear(k)}</span><strong>${x==null?'keine Daten':format(x,k==='income'||k==='density'?0:1)+' '+esc(specs[k].unit)}</strong></div>`}).join('')}</div>`:'';
+ let neighbours='';if(v?.neighbours?.length){neighbours=`<details><summary>Angrenzende Kreise · Bevölkerungsdichte 2023</summary><div class="transfer-neighbours">${v.neighbours.map(id=>{const c=window.ATLAS_DE?.counties.find(c=>c.id===id);const n=T.records[id]?.density;return `<button data-neighbour="${esc(id)}">${esc(c?.name||id)} · ${n==null?'keine Daten':format(n)+' EW/km²'}</button>`}).join('')}</div></details>`}
+ const sid=county?.state_id||(county?cid(county.id).slice(7,9):null)||(state.region.startsWith('state:')?state.region.slice(6):null);
+ const f=T.funding[sid];const fund=f?`<details><summary>Förderansatz · ${esc(f.name)}</summary><p><b>${esc(f.program)}</b></p><p>${esc(f.note)}</p><a href="${esc(f.url)}" target="_blank" rel="noopener">Amtliche Quelle ↗</a></details>`:'';
+ panel.innerHTML=`<div class="section-title">Regionsprofil · ${esc(regionName())}<button id="transferCompare" class="text-btn">Kreise vergleichen ↗</button></div>${table}${v?`<p class="hint">Zentralörtliche Funktionen 2023: ${v.middle??0} Mittel- / ${v.upper??0} Oberzentrums-Gemeinden. Verbundzentren werden hier als Teilgemeinden gezählt.</p>`:''}${neighbours}${fund}`;
+ $('transferCompare').onclick=compare;
+ panel.querySelectorAll('[data-neighbour]').forEach(b=>b.onclick=()=>{const c=D.counties.find(c=>cid(c.id)===b.dataset.neighbour);if(c)chooseRegion(c.id)});
+}
+function compare(){const key=metric==='none'?'overlapHa':metric;const arr=D.counties.map(c=>({c,v:value(c,key)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);show('Kreisvergleich · '+specs[key].title,`<p>${metricYear(key)} · ${esc(specs[key].unit)}. Sortierung nach einem Kriterium; keine Gesamtbewertung der Eignung.</p><table><thead><tr><th>Kreis</th><th>Wert</th></tr></thead><tbody>${arr.map(x=>`<tr><td><button data-region-link="${esc(x.c.id)}">${esc(x.c.name)}</button></td><td>${format(x.v,1)}</td></tr>`).join('')}</tbody></table>`);dialog.querySelectorAll('[data-region-link]').forEach(b=>b.onclick=()=>{dialog.close();chooseRegion(b.dataset.regionLink)})}
+function methodsHTML(){return `<h3>Regionssuche: Datenstand und offene Kriterien</h3><p>Ergänzung vom 9. Dezember 2026. Schutzgebiets- und Flächendaten der bestehenden Karte wurden nicht neu berechnet.</p><h3>Was ist bereits abgebildet?</h3><ul><li>Landwirtschafts- und Ackerflächen sowie Schutzgebietsüberschneidung: vorhandene GIS-Auswertung; Datengrundlage links wählbar.</li><li>Kulturartenanteile und Betriebsstruktur: 2020. Getreide enthält Körnermais/CCM; „Getreide + Silomais“ zählt Körnermais deshalb nur einmal. „Mais“ enthält Körnermais/CCM und Silomais/Grünmais.</li><li>Bevölkerungsdichte: 2023. Einkommen: verfügbares Einkommen pro Kopf 2022, kein Median und keine gemessene Zahlungsbereitschaft.</li><li>Mittel-/Oberzentren: BBSR 2023, INKAR 2025. Markiert werden Gemeinden einschließlich Teilzentren. Gemeindeanzahl ist nicht die Zahl eigenständiger Verbundzentren.</li><li>41 recherchierte Partnerstandorte/Anlaufstellen: Auswahl, kein vollständiges Branchenverzeichnis. Orts-/Gemeindepunkte ohne Standort- oder Einzugsgebietsgenauigkeit. Keine Kontaktaufnahme erfolgt.</li></ul><h3>Extensiver Ackerbau</h3><p>Geringerer Einsatz von Betriebsmitteln, insbesondere Düngung und Pflanzenschutz. Es gibt unterschiedliche Maßnahmen und Intensitätsstufen. Getreide-/Maisanteile, Betriebsgröße und die LBM-Klasse N214 beweisen keine extensive Bewirtschaftung eines Ackers. Deshalb gibt es hier keine als gesichert ausgegebene Extensitätskarte.</p><p>Für die nächste Ausbaustufe: Bewirtschaftungs-/Maßnahmendaten zu Dünge- und Pflanzenschutzaufwand, AUKM und Wasserschutzkooperationen auf geeigneter räumlicher Ebene beschaffen. Kulturarten innerhalb der Schutzkulisse benötigen schlagbezogene Daten beziehungsweise validierte Kulturartenkarten und eine neue Verschneidung.</p><h3>Grenzen des Kreisvergleichs</h3><p>Hanau und Main-Kinzig-Kreis: ältere Kreisstatistiken passen nicht zur Trennung im Grenzstand 2026 und bleiben leer. Wartburgkreis: Agrarwerte 2020 werden wegen der Eingliederung Eisenachs nicht übernommen. Geheim gehaltene oder nicht verfügbare Werte bleiben leer; „–“ als nichts vorhanden wird bei den Agrarflächen als null gelesen. Keine Schätzung.</p><h3>Förderung und Zuständigkeit</h3><p>Erste amtliche Förderansätze für Baden-Württemberg, Niedersachsen, Nordrhein-Westfalen und Bayern sind hinterlegt. Für andere Länder steht die Prüfung noch aus. Förderfähigkeit, Kombinationen, jährliche Antragsbedingungen und örtliche Zuständigkeiten müssen vor einer Antragstellung geklärt werden. Schutzgebietsüberlappung allein beweist weder zusätzliche Auflagen noch einen Förderanspruch.</p>${Object.values(T.sources).map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}${s.year?' · '+s.year:''} ↗</a></p>`).join('')}<p>Statistik: Statistische Ämter des Bundes und der Länder, dl-de/by-2-0. Zentrale Orte: BBSR, INKAR 2025. Ortspunkte: GeoNames (CC BY 4.0); Gemeindepunkte: BKG VG250 (dl-de/by-2-0). Quellen der Organisationen stehen an jedem Eintrag.</p>`}
+function refresh(){drawTheme();drawPoints();summary()}
+window.Transfer={methodsHTML,refresh,drawTheme,drawPoints,activeTheme:()=>metric!=='none',prepareExport:paintPoints,exportInfo:()=>({title:metric==='none'?'Keine zusätzliche Kreisfärbung':specs[metric].title+' · '+metricYear(metric)+' · '+specs[metric].unit,bins:metric==='none'?[]:palette.map((color,i)=>({color,label:i===0?'unter '+format(specs[metric].bins[0]):i===4?'ab '+format(specs[metric].bins[3]):format(specs[metric].bins[i-1])+' bis unter '+format(specs[metric].bins[i])})),groups:[...active].map(k=>({name:groups[k][0],color:groups[k][1],symbol:groups[k][2]})),centres:showCentres,filter,sources:T.sources,partners:T.partners.filter(partnerMatches).filter(inScope)})};
+controls.querySelectorAll('[data-partner-group]').forEach(b=>b.onchange=()=>{b.checked?active.add(b.dataset.partnerGroup):active.delete(b.dataset.partnerGroup);drawPoints()});
+ $('transferMetric').onchange=e=>{metric=e.target.value;render()};$('transferCentres').onchange=e=>{showCentres=e.target.checked;drawPoints()};$('partnerSearch').oninput=e=>{filter=e.target.value.trim().toLocaleLowerCase('de');drawPoints()};
+ $('partnerList').onclick=()=>{const list=T.partners.filter(partnerMatches).filter(inScope);show(`${list.length} Partnerstandorte / Anlaufstellen`,list.map(partnerCard).join('')||'<p>Keine Einträge für diese Auswahl.</p>')};
+ new ResizeObserver(drawPoints).observe($('map'));
+ render();
+})();

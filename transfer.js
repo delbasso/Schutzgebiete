@@ -18,11 +18,13 @@ const specs={
  middle:{title:'Gemeinden mit Mittelzentrumsfunktion',unit:'Gemeinden',bins:[1,3,5,8],year:2023},
  upper:{title:'Gemeinden mit Oberzentrumsfunktion',unit:'Gemeinden',bins:[1,2,3,4],year:2023}
 };
+Object.assign(specs,window.ProtectionStats?.specs||{});
 const palette=['#f3f5d8','#cee1c5','#91c3a9','#4f9a88','#1c625a'];
-const metricYear=k=>['agShare','arableShare','overlapShare','overlapHa'].includes(k)?definition().year:specs[k].year;
+const metricYear=k=>window.ProtectionStats?.specs[k]?window.ProtectionStats.year(k,definition().year):['agShare','arableShare','overlapShare','overlapHa'].includes(k)?definition().year:specs[k].year;
 let metric='none'; let active=new Set(Object.keys(groups)); let showCentres=false; let filter=''; let drawPending=false;
 const cid=id=>id.startsWith('county:')?id:/^\d{5}$/.test(id)?'county:'+id:id;
 function value(c,key){
+ if(window.ProtectionStats?.specs[key])return window.ProtectionStats.value(definition(),c.id,key);
  if(['agShare','arableShare','overlapShare','overlapHa'].includes(key)){
   const rows=definition().records[c.id]; if(!rows)return null;
   const r=cat=>rows.find(r=>r.land_category===cat&&r.protection==='BOTH');
@@ -84,7 +86,7 @@ function paintPoints(){
  svg.append(layer);
 }
 function summary(){
- const geo=['agShare','arableShare','overlapShare','overlapHa'].includes(metric);
+ const geo=['agShare','arableShare','overlapShare','overlapHa'].includes(metric)||!!window.ProtectionStats?.specs[metric];
  $('transferMetricNote').textContent=metric==='none'?'Partnerpunkte lassen sich mit allen bestehenden Schutz- und Flächenebenen kombinieren.':geo?'Berechnet aus der gewählten Flächendefinition und Schutzkulisse. Die Färbung gilt für den gesamten Kreis.':'Kreisstatistik '+specs[metric].year+'. Gilt für den gesamten Kreis, nicht speziell für Schutzgebiete. Schraffur = fehlende, geschützte oder räumlich nicht vergleichbare Werte.';
  const county=D.counties.find(c=>c.id===state.region);const v=T.records[cid(state.region)];
  const table=county?`<div class="transfer-kpis">${['arableShare','overlapShare','grainMaize','density','income','farmSize'].map(k=>{const x=value(county,k);return `<div><span>${esc(specs[k].title)} · ${metricYear(k)}</span><strong>${x==null?'keine Daten':format(x,k==='income'||k==='density'?0:1)+' '+esc(specs[k].unit)}</strong></div>`}).join('')}</div>`:'';

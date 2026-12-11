@@ -135,7 +135,7 @@ function exportSvg(){
  if(tr.catchment)extra+=text(40,gy+106,'Blaue Schraffur: Trinkwassereinzugsgebiete, nur Bayern · unvollständige Erfassung · 500-m-Kartenbild',13)+text(40,gy+127,tr.catchment.credit,13);
  (window.RegionSearch?.exportLines()||[]).forEach((line,i)=>{extra+=text(40,1540+i*22,line,13)});
  if(protection.length){
-  extra+=text(40,baseHeight,'Zusätzliche Schutzgebietsebenen · ohne Flächenberechnung',18,700);
+  extra+=text(40,baseHeight,'Zusätzliche Schutzgebietsebenen · Flächenanteile in der Regionssuche',18,700);
   protection.forEach((p,i)=>{const x=40+(i%2)*760,y=baseHeight+28+Math.floor(i/2)*26;extra+=`<rect x="${x}" y="${y-13}" width="16" height="16" fill="${p.color}"/>`+text(x+24,y,p.title+' · '+p.year,14)});
   extra+=text(40,baseHeight+50+Math.ceil(protection.length/2)*26,tr.additionalProtectionCredit+' · Abruf 10.12.2026',13);
  }

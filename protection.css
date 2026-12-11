@@ -3,3 +3,9 @@
 #extraProtectionControls .layer span{min-width:0}
 #extraProtectionControls .layer i{flex-shrink:0}
 #extraProtectionControls .hint{font-size:10px;margin:3px 0;line-height:1.35}
+#extraProtectionAreas{margin-top:10px;border:1px solid var(--line,#d5dfd5);border-radius:8px;padding:10px 14px;background:white}
+#extraProtectionAreas summary{font-size:12px;font-weight:650;cursor:pointer}
+.protection-table-scroll{overflow-x:auto}
+#extraProtectionAreas th,#extraProtectionAreas td{font-size:11px}
+#extraProtectionAreas tr:last-child td{font-weight:400;color:var(--ink)}
+#extraProtectionAreas th small{display:block;font-weight:400;font-size:10px;color:#63736a}

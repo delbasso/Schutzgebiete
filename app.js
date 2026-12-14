@@ -39,7 +39,7 @@ function drawMap(){
  for(const [id,key] of [['agriculture','AGRICULTURE'],['arable','ARABLE']])if($(id).checked&&rasters?.[key])svg.append(svgEl('image',{href:rasters[key],x:0,y:0,width:D.bounds[2],height:D.bounds[3],opacity:window.Transfer?.activeTheme() ? .12 : .82,'data-layer':id}));
  const opacity=Number($('opacity').value)/100;
  for(const [id,key] of [['wsg','WSG'],['nsg','NSG'],['overlap','BOTH']])if($(id).checked)svg.append(svgEl('path',{d:D.layers[key],fill:colors[key],opacity,'fill-rule':'evenodd','data-layer':id,...(key==='BOTH'&&!$('wsg').checked&&!$('nsg').checked?{stroke:colors.BOTH,'stroke-width':1.25,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}:{})}));
- for(const c of D.counties){const selected=state.region===c.id;const path=svgEl('path',{d:c.path,fill:selected?'#fff1a323':'transparent',stroke:selected?'#203e32':($('county').checked?'#465d50':'none'),'stroke-width':selected?.75:.2,'fill-rule':'evenodd','data-county':c.id,class:'county-hit','vector-effect':'non-scaling-stroke'});if($('county').checked||selected)path.setAttribute('stroke-width',selected?'2.2':'0.7');svg.append(path)}
+ for(const c of D.counties){const selected=state.region===c.id;const path=svgEl('path',{d:c.path,...(selected?{'data-selected':'true'}:{}),fill:selected?'#fff1a323':'transparent',stroke:selected?'#203e32':($('county').checked?'#465d50':'none'),'stroke-width':selected?.75:.2,'fill-rule':'evenodd','data-county':c.id,class:'county-hit','vector-effect':'non-scaling-stroke'});if($('county').checked||selected)path.setAttribute('stroke-width',selected?'2.2':'0.7');svg.append(path)}
  if($('stateLines').checked)for(const s of D.states||[])svg.append(svgEl('path',{d:s.path,fill:'none',stroke:'#213e32','stroke-width':1.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'}));
  if(state.region.startsWith('state:')){const s=D.states.find(s=>s.id===state.region);svg.append(svgEl('path',{d:s.path,fill:'none',stroke:'#132e24','stroke-width':2.8,'vector-effect':'non-scaling-stroke','pointer-events':'none'}))}
  setView(state.view);
@@ -57,7 +57,7 @@ function updateStats(){
  $('opacityValue').textContent=$('opacity').value+' %';
  const legend=document.querySelector('.map-legend');legend.replaceChildren();for(const [id,key,label]of [['agriculture','AGRICULTURE','Landwirtschaft'],['arable','ARABLE','Ackerland'],['nsg','NSG','Naturschutzgebiete'],['wsg','WSG','Wasserschutzgebiete'],['overlap','BOTH','Naturschutzgebiet ∩ Wasserschutzgebiet']]){if(!$(id).checked||(['AGRICULTURE','ARABLE'].includes(key)&&!def.rasters))continue;const span=document.createElement('span'),i=document.createElement('i');i.style.setProperty('--swatch',colors[key]);span.append(i,document.createTextNode(label));legend.append(span)}
 }
-function render(){window.AreaNames?.hide();drawMap();updateStats();window.Transfer?.refresh();if(!window.NocsPanel)drawCities()}
+function render(){window.AreaNames?.hide();drawMap();updateStats();window.Transfer?.refresh();window.LayerOpacity?.sync();if(!window.NocsPanel)drawCities()}
 function fillRegions(filter='all'){
  $('region').replaceChildren();const add=(id,name)=>{const o=document.createElement('option');o.value=id;o.textContent=name;$('region').append(o)};
   if(filter==='all')add(D.root,'Alle Kreise');else add(filter,'Alle Kreise im Land');
@@ -166,21 +166,22 @@ function criteriaKey(rules){
 function legendItems(map,tr){
  const items=[];
  const add=(label,color,kind='area',symbol='')=>items.push({label,color,kind,symbol});
- const theme=tr.environment;
- if(theme||map.querySelector('#transferTheme')){
+ const visible=selector=>map.querySelector(selector+':not([opacity="0"])');
+ const theme=tr.environment&&visible('#standortRaster')?tr.environment:null;
+ if(theme||visible('#transferTheme')){
   add(theme?theme.title+' · '+theme.unit:tr.title,null,'heading');
   for(const b of theme?theme.legend:tr.bins)add(b.label,b.color);
   if(theme)add(theme===SoilMix.info?'Keine Übereinstimmung oder fehlende Daten':'Keine Daten / nicht abgedeckt','#fafbf7');
   else if(map.querySelector('[fill="url(#transfer-missing)"]'))add('Keine Daten','#adb4af','hatch');
  }
  for(const [id,key,label] of [['agriculture','AGRICULTURE','Landwirtschaftsfläche'],['arable','ARABLE','Ackerland'],['nsg','NSG','Naturschutzgebiete'],['wsg','WSG','Wasserschutzgebiete'],['overlap','BOTH','Natur- ∩ Wasserschutzgebiet']]){
-  if(map.querySelector('[data-layer="'+id+'"]'))add(label,colors[key]);
+  if(visible('[data-layer="'+id+'"]'))add(label,colors[key]);
  }
  for(const p of tr.additionalProtection||[]){
   const path=map.querySelector('[data-protection-layer="'+p.key+'"]');
-  if(path)add(p.key==='ffh'?'FFH-Gebiete':p.title,p.color,'outline',path.getAttribute('stroke-dasharray'));
+  if(path&&path.getAttribute('opacity')!=='0')add(p.key==='ffh'?'FFH-Gebiete':p.title,p.color,'outline',path.getAttribute('stroke-dasharray'));
  }
- if(map.querySelector('#standortCatchment'))add('Trinkwassereinzugsgebiete · Bayern','#437cff','hatch');
+ if(visible('#standortCatchment'))add('Trinkwassereinzugsgebiete · Bayern','#437cff','hatch');
  if($('stateLines').checked&&D.states?.length)add('Landesgrenzen','#213e32','line');
  if($('county').checked)add('Kreisgrenzen','#465d50','thin');
  if(state.region!==D.root)add(regionName(),'#203e32','outline');
@@ -210,7 +211,7 @@ function legendSymbol({kind,color,symbol}){
   const shape=kind==='point'?'<circle cx="12" r="12"':'<path d="M12 -14L26 0 12 14 -2 0Z"';
   return shape+' fill="'+color+'"/><text x="12" y="5" text-anchor="middle" fill="white" font-size="14" font-weight="700">'+esc(symbol)+'</text>';
  }
- if(kind==='match')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="#70b29b" stroke="#084f40" stroke-width="2.4"/>';
+ if(kind==='match')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="#198466" fill-opacity="'+(window.LayerOpacity?.matchAlpha()??.62)+'" stroke="#006146" stroke-width="3"/>';
  if(kind==='hatch')return '<rect x="1" y="-9" width="22" height="18" fill="white" stroke="'+color+'"/><path d="M1 0l9 -9M1 8l17 -17M8 9L23 -6M16 9l7 -7" stroke="'+color+'" stroke-width="1.6"/>';
  if(kind==='outline')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+color+'" fill-opacity=".14" stroke="'+color+'" stroke-width="2.5"'+dash+'/>';
  return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+color+'" stroke="#203e32" stroke-opacity=".22"/>';
@@ -337,6 +338,7 @@ function exportLayout(items,tr,{frame,ratio,height},credits){
 function exportSnapshot(){
  const map=$('map'),rect=map.getBoundingClientRect();
  if(!rect.width||!rect.height||$('scope').disabled||$('definition').disabled)throw Error('Die Karte wird noch geladen.');
+ window.LayerOpacity?.sync();
  const tr=window.Transfer.exportInfo(),items=outputEnabled('outLegend')?legendItems(map,tr):[];
  const clone=map.cloneNode(true);
  for(const attr of ['id','role','tabindex','aria-label'])clone.removeAttribute(attr);

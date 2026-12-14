@@ -31,7 +31,7 @@ function draw(){
  const layer=svgEl('g',{id:'extraProtection','clip-path':'url(#extraProtectionClip)','pointer-events':'none'});
  const origin=D.root==='DE'?[4031.3,3551.5]:[4134.15,2964.4];
  const group=svgEl('g',{transform:`matrix(1 0 0 -1 ${-origin[0]} ${origin[1]})`});layer.append(group);
- for(const k of keys){const p=P[k];for(const d of window.PROTECTION_PATHS[k])group.append(svgEl('path',{d,fill:p.color,'fill-opacity':.14*Number($('opacity').value)/80,stroke:p.color,'stroke-opacity':.8,'stroke-width':.85,'stroke-dasharray':k==='spa'?'4 2':k==='nup'?'2 2':'none','vector-effect':'non-scaling-stroke','fill-rule':'evenodd','data-protection-layer':k}));}
+ for(const k of keys){const p=P[k];for(const d of window.PROTECTION_PATHS[k])group.append(svgEl('path',{d,fill:p.color,'fill-opacity':.175,opacity:Number($('opacity').value)/100,stroke:p.color,'stroke-width':.85,'stroke-dasharray':k==='spa'?'4 2':k==='nup'?'2 2':'none','vector-effect':'non-scaling-stroke','fill-rule':'evenodd','data-protection-layer':k}));}
  svg.insertBefore(layer,svg.querySelector('.county-hit')||svg.querySelector('#transferPoints')||null);
 }
 function status(message){const s=$('extraProtectionStatus');s.textContent=message||'';s.hidden=!s.textContent;}
@@ -39,7 +39,7 @@ async function update(){
  const missing=[...selected].filter(k=>!window.PROTECTION_PATHS?.[k]);status(missing.length?'Gebietsgrenzen werden geladen …':'');
  const results=await Promise.allSettled(missing.map(load));
  results.forEach((r,i)=>{if(r.status==='rejected'){const k=missing[i];selected.delete(k);field.querySelector(`[data-protection="${k}"]`).checked=false;toast(P[k].title+': Laden fehlgeschlagen. Bitte erneut auswählen.');}});
- draw();status();$('exportQuality').dispatchEvent(new Event('change'));
+ draw();window.LayerOpacity?.sync();status();$('exportQuality').dispatchEvent(new Event('change'));
 }
 field.querySelectorAll('[data-protection]').forEach(e=>e.addEventListener('change',()=>{e.checked?selected.add(e.dataset.protection):selected.delete(e.dataset.protection);update();}));
 $('defaults').addEventListener('click',()=>{selected.clear();field.querySelectorAll('input').forEach(e=>e.checked=false);draw();status();$('exportQuality').dispatchEvent(new Event('change'));});

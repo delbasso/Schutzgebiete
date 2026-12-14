@@ -77,21 +77,23 @@ function drawRows(){
 function mapOutlines(){
  const svg=$('map');svg.querySelector('#searchOutlines')?.remove();const g=svgEl('g',{id:'searchOutlines','pointer-events':'none'});
  const active=report.valid&&report.rules.length>0;
+ if(active)g.setAttribute('data-active','true');
  if(active&&report.unknown.length){
   const defs=svgEl('defs'),pattern=svgEl('pattern',{id:'searchMissing',width:5,height:5,patternUnits:'userSpaceOnUse'});
-  pattern.append(svgEl('rect',{width:5,height:5,fill:'#f6f7f5','fill-opacity':.85}),svgEl('path',{d:'M0 5L5 0',stroke:'#a4afaa','stroke-width':1.4}));
+  pattern.append(svgEl('path',{d:'M0 5L5 0',stroke:'#556860','stroke-opacity':.65,'stroke-width':.85}));
   defs.append(pattern);g.append(defs);
  }
  for(const x of report.all){const marked=$('showSaved').checked&&saved.has(T.cid(x.c.id)),match=active&&x.status==='match';
   if(active){
    const attrs={d:x.c.path,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'};
-   if(match)g.append(svgEl('path',{...attrs,fill:'#198466','fill-opacity':.62,stroke:'#084f40','stroke-width':1.35,'data-search-match':x.c.id}));
-   else if(x.status==='unknown')g.append(svgEl('path',{...attrs,fill:'url(#searchMissing)','data-search-unknown':x.c.id}));
-   else g.append(svgEl('path',{...attrs,fill:'#f1f3ef','fill-opacity':.78,stroke:'#c7d2ca','stroke-width':.35}));
+   if(match){
+    g.append(svgEl('path',{...attrs,fill:'none',stroke:'#fff','stroke-width':4.5,'stroke-linejoin':'round'}),
+     svgEl('path',{...attrs,fill:'#198466','fill-opacity':.62,stroke:'#006146','stroke-width':2.5,'stroke-linejoin':'round','data-search-match':x.c.id}));
+   }else if(x.status==='unknown')g.append(svgEl('path',{...attrs,fill:'url(#searchMissing)',stroke:'#556860','stroke-width':1,'stroke-dasharray':'3 3','data-search-unknown':x.c.id}));
   }
   if(marked)g.append(svgEl('path',{d:x.c.path,fill:'none',stroke:'#9a6018','stroke-width':2.8,'stroke-dasharray':'5 3','vector-effect':'non-scaling-stroke','data-search-saved':x.c.id}));
  }
- svg.insertBefore(g,svg.querySelector('.county-hit')||svg.querySelector('#transferPoints')||null);
+ svg.insertBefore(g,svg.querySelector('[data-layer="countyNames"],[data-layer="cities"],#transferPoints'));
  $('showSavedRow').hidden=!saved.size;
  if(!saved.size)$('showSaved').checked=false;
  $('showSavedRow').querySelector('span').textContent='Gemerkte Kreise anzeigen ('+saved.size+')';
@@ -109,7 +111,7 @@ function refresh(){
  const county=D.counties.find(c=>c.id===state.region);$('regionSave')?.remove();
  if(county){const b=document.createElement('button');b.id='regionSave';b.className='text-btn';b.textContent=saved.has(T.cid(county.id))?'★ Gemerkt':'☆ Region merken';b.setAttribute('aria-pressed',String(saved.has(T.cid(county.id))));b.onclick=()=>toggle(county.id);$('transferSummary').querySelector('.section-title').append(b)}
  if($('transferCompare')){$('transferCompare').textContent='Kreise vergleichen ↗';$('transferCompare').onclick=()=>open('results')}
- mapOutlines();window.NocsPanel?.sync(rows,report);window.AtlasViews?.refresh();
+ mapOutlines();window.LayerOpacity?.sync();window.NocsPanel?.sync(rows,report);window.AtlasViews?.refresh();
  $('exportQuality').onchange?.();
 }
 function toggle(id){const k=T.cid(id);saved.has(k)?saved.delete(k):saved.add(k);persist();refresh()}

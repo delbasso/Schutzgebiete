@@ -43,8 +43,8 @@
 .no-map-key td{font-weight:650;text-align:right;width:36%;font-variant-numeric:tabular-nums}
 .no-map-key small{display:block;color:#526960;font:400 10.5px/1.35 system-ui}
 .no-map-key[hidden]{display:none}
-.no-map-key i{width:12px;height:12px;background:#70b29b;border:1px solid #084f40;border-radius:2px}
-.no-map-key i.unknown{background:repeating-linear-gradient(135deg,#a4afaa 0 2px,#f6f7f5 2px 5px);border-color:#929f99;margin-left:4px}
+.no-map-key i{width:12px;height:12px;background:rgba(25,132,102,var(--match-alpha,.62));border:2px solid #006146;border-radius:2px}
+.no-map-key i.unknown{border:1px solid #556860;background:repeating-linear-gradient(135deg,#a4afaa 0 2px,#f6f7f5 2px 5px);border-color:#929f99;margin-left:4px}
 #topicCards .soil-fields label{display:block;font-size:11px;margin:3px 0;color:#315643}
 #topicCards .soil-fields select{width:100%;display:block;font-size:11px;margin:2px 0 6px}
 #topicCards .soil-fields small{display:block;color:#50695b;font-size:10.5px}
@@ -84,3 +84,17 @@
  #nocsPanel .no-stepper{--step-width:26px}
  #nocsPanel .no-stepper input[type=text]{height:44px;padding-right:calc(var(--step-width) + 4px)}
 }
+#layerOpacity{position:absolute;top:10px;right:10px;z-index:5;max-width:calc(100% - 68px);font:12px/1.3 system-ui;color:#23483d;background:#fff;border:1px solid #c8d8cf;box-shadow:0 2px 6px #19372914;border-radius:7px}
+#layerOpacity[hidden]{display:none}
+#layerOpacity summary{display:flex;align-items:center;gap:8px;list-style:none;padding:8px 10px;cursor:pointer;font-weight:600}
+#layerOpacity summary::-webkit-details-marker{display:none}
+#layerOpacity summary:after{content:'▾';margin-left:auto}
+#layerOpacity[open] summary:after{content:'▴'}
+#layerOpacity[open]{width:260px}
+#layerOpacity .opacity-body{max-height:min(56dvh,420px);overflow-y:auto;overscroll-behavior:contain;padding:0 10px 6px}
+#layerOpacity .opacity-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 5px;padding:5px 0;border-top:1px solid #e1e9e3}
+#layerOpacity label{font-size:11.5px;line-height:1.3;overflow-wrap:anywhere}
+#layerOpacity output{font-size:11px;color:#245942;font-weight:600;font-variant-numeric:tabular-nums}
+#layerOpacity input{grid-column:1/-1;width:100%;margin:0;accent-color:#21654e;cursor:pointer;height:18px}
+#layerOpacity button{font-size:11.5px;padding:4px 0}
+@media print{#layerOpacity{display:none!important}}

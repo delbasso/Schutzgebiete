@@ -28,9 +28,10 @@
   <div class="card-content">
    <div class="no-result"><strong id="noCount" role="status"></strong><button type="button" class="text-btn" id="noTable">Kreise ansehen ↗</button></div>
    <div id="noScope"></div>
-   <div class="no-options"><div id="noPresetBox"><select id="noPreset" aria-label="Vorgaben für die Grenzwerte" aria-describedby="noPresetTip">
+   <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche" aria-describedby="noExample">
     ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
-   </select><button type="button" id="noPresetInfo" aria-label="Grenzwerte erklärt" aria-describedby="noPresetTip" aria-controls="noPresetTip" aria-expanded="false">i</button></div><div class="no-actions"><button type="button" id="noAll">Alle 9</button><button type="button" id="noClear">Abwählen</button></div></div>
+   </select><div class="no-actions"><button type="button" id="noAll">Alle 9</button><button type="button" id="noClear">Abwählen</button></div></div>
+   <small id="noExample">Frei gewählte Beispiele · keine Eignungsbewertung</small>
    <div id="noManual"><span>≤ 0 erlaubt nur den Wert 0.</span><button type="button" class="text-btn" id="noZero">Alle Werte auf 0</button></div>
    <div id="noRules"></div><div id="noExtras" hidden></div>
    <small id="noHint">WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet</small>
@@ -39,7 +40,8 @@
     <li>Treffer nur bei Erfüllung aller angehakten Kriterien</li>
     <li>≥ Mindestwert · ≤ Höchstwert</li>
     <li>Pfeiltasten ↑ und ↓ · 0,5 Prozentpunkte, 0,5 dt/ha oder 100 Mio. € je Schritt</li>
-    <li>Bundesweite Vergleichswerte, auch bei Auswahl eines Bundeslands</li>
+    <li>Niedrig, mittel und hoch beschreiben die Strenge der Filter. Alle Grenzwerte sind frei änderbar.</li>
+    <li>Gleiche Beispielwerte für alle Bundesländer</li>
     <li>Vorstudie auf Kreisebene · keine Bewertung einzelner Schläge</li>
    </ul>
    <dl></dl></details></div>`;
@@ -51,62 +53,6 @@
  const preset=$('noPreset'),list=$('noRules');
  let source=[],level=1;
  const decimal=v=>String(v).replace('.',',');
- function initPresetInfo(){
-  const box=$('noPresetBox'),button=$('noPresetInfo');
-  const tip=document.createElement('div');
-  tip.id='noPresetTip';tip.hidden=true;tip.setAttribute('role','tooltip');
-  const examples=presetNames.map((name,i)=>
-   `<tr data-level="${i}"><th scope="row">${name}</th><td>${[75,70,58][i]} %</td><td>≥ ${decimal(thresholds.arableShare[i])} %</td><td>≤ ${decimal(thresholds.yield5[i])}</td></tr>`).join('');
-  tip.innerHTML=`<strong>Wie streng ist die Auswahl?</strong>
-   <table aria-label="Vorgaben mit zwei Beispielen">
-   <thead><tr><th scope="col">Auswahl</th><th scope="col">Je Kriterium<br>passend*</th><th scope="col">Ackeranteil<br>im Kreis</th><th scope="col">Winterweizen<br>Ertrag in dt/ha</th></tr></thead>
-   <tbody>${examples}<tr data-level="custom"><th scope="row">Eigene Grenzwerte</th><td colspan="3">Bei Auswahl starten alle Werte bei 0. Einzelne Änderungen lassen die übrigen Werte bestehen.</td></tr></tbody></table>
-   <div class="no-scale">≥ mindestens &nbsp; · &nbsp; ≤ höchstens</div>
-   <div>Mit jeder Stufe steigen die Mindestwerte und sinken die Höchstwerte.</div>
-   <small>* Ungefährer Anteil der Kreise mit gültigem Wert in Deutschland</small>
-   <small>Treffer = alle angehakten Kriterien erfüllt</small>`;
-  document.body.append(tip);
-  let pinned=false,timer;
-  function place(){
-   if(tip.hidden)return;
-   const r=box.getBoundingClientRect(),side=card.getBoundingClientRect();
-   if(!box.getClientRects().length||r.bottom<0||r.top>innerHeight){hide();return}
-   const right=side.right+14,w=tip.offsetWidth,h=tip.offsetHeight;
-   const beside=right+w<=innerWidth-8;
-   const left=beside?right:Math.max(8,Math.min(r.left,innerWidth-w-8));
-   const top=beside?r.top-12:r.bottom+h+12<=innerHeight?r.bottom+6:r.top-h-6;
-   tip.style.left=left+'px';
-   tip.style.top=Math.max(8,Math.min(top,innerHeight-h-8))+'px';
-  }
-  function show(){
-   clearTimeout(timer);
-   tip.hidden=false;
-   for(const tr of tip.querySelectorAll('tr[data-level]'))tr.classList.toggle('current',tr.dataset.level===preset.value);
-   button.setAttribute('aria-expanded','true');
-   place();
-  }
-  function hide(){
-   clearTimeout(timer);pinned=false;tip.hidden=true;button.setAttribute('aria-expanded','false');
-  }
-  function leave(){
-   clearTimeout(timer);
-   timer=setTimeout(()=>{if(!pinned&&!box.matches(':focus-visible, :has(:focus-visible)'))hide()},240);
-  }
-  for(const el of [box,tip]){
-   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});
-   el.addEventListener('pointerleave',leave);
-  }
-  box.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))show()});
-  box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))leave()});
-  button.onclick=()=>{if(pinned)hide();else{pinned=true;show()}};
-  preset.addEventListener('change',()=>{if(!tip.hidden)show()});
-  document.addEventListener('pointerdown',e=>{if(!tip.hidden&&!box.contains(e.target)&&!tip.contains(e.target))hide()},true);
-  document.addEventListener('keydown',e=>{if(!tip.hidden&&(e.key==='Escape'||(pinned&&e.key==='Tab')))hide()});
-  window.addEventListener('resize',place);
-  window.addEventListener('scroll',e=>{if(!tip.hidden&&e.target!==tip)hide()},true);
-  card.addEventListener('toggle',()=>{if(!card.open)hide()});
- }
- initPresetInfo();
  const suggest=key=>level===null?'0':decimal(thresholds[key][level]);
  function chip(el,txt){if(el.textContent!==txt)el.textContent=txt}
  const fields=definitions.map(([key,name,side,description,unit='%'])=>{

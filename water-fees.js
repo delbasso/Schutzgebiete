@@ -414,18 +414,17 @@
   $('feesCount').textContent=rows.length+(rows.length===1?' Land':' Länder');
   $('feesNote').textContent=notes[filter.value];
   details.reset(rows.map(r=>({name:r.name,links:r.links,fields:[
-   ['Mittelverwendung',r.use],['Empfänger',r.recipient],['Zugang',r.access],['Einordnung',r.note]
+   ['Finanzierungsweg',r.route],['Mittelverwendung',r.use],['Empfänger',r.recipient],['Zugang',r.access],['Einordnung',r.note]
   ]})));
   body.innerHTML=rows.map((r,i)=>{
    const cells=r.brief.map((s,j)=>'<td data-label="'+esc(headers[j+1])+'">'+esc(s)+'</td>').join('');
-   return '<tr class="fees-main"><th scope="row">'+esc(r.name)+
-    '<span class="fees-route'+(r.cooperation?' fees-coop':'')+'">'+esc(r.route)+'</span></th>'+cells+
+   return '<tr class="fees-main"><th scope="row">'+esc(r.name)+'</th>'+cells+
     '<td>'+details.trigger(r.name,i)+'</td></tr>';
   }).join('');
   document.querySelector('#wasserentnahme .fees-table').scrollTop=0;
  }
  function populate(){
-  stateSelect.replaceChildren(new Option('Alle Länder der Auswahl',''));
+  stateSelect.replaceChildren(new Option('Alle Länder',''));
   for(const r of group())stateSelect.add(new Option(r.name,r.id));
   render();
  }

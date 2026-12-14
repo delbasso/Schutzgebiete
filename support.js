@@ -42,16 +42,17 @@ window.SupportTable=(()=>{
  function render(){
   const list=selected(),head=headings();
   $('supportCount').textContent=list.length===1?'1 Eintrag':list.length+' Einträge';
-  $('fundColumns').innerHTML='<tr>'+head.map((s,i)=>'<th scope="col">'+(i===3?'Details':i===2&&!isBaker()?'Kernbedingung':s)+'</th>').join('')+'</tr>';
+  $('fundColumns').innerHTML='<tr><th scope="col">'+head[0]+'</th>'+(isBaker()?'<th colspan="2" scope="colgroup">Schwerpunkt</th>':'<th scope="col">'+head[1]+'</th><th scope="col">Kernbedingung</th>')+'<th scope="col">Details</th></tr>';
   details.reset(list.map(r=>({name:r.name,links:r.links,fields:[
    [isBaker()?'Weitere Marken':'Gebiet',r.region],
    [head[1],[r.amount,r.route,r.year].filter(Boolean).join(' · ')],[head[2],r.detail]
   ]})));
   $('fundBody').innerHTML=list.map((r,i)=>{
    const title='<strong>'+esc(r.name)+'</strong>'+(!isBaker()&&r.region?'<span>'+esc(r.region)+'</span>':'');
-   const amount='<b>'+esc(r.amount)+'</b>'+(!isBaker()?'<span>'+esc([r.route,r.year].filter(Boolean).join(' · '))+'</span>':'');
-   const brief=r.brief||(isBaker()&&!r.hint?'–':r.detail);
-   return '<tr><th scope="row">'+title+'</th><td data-label="'+head[1]+'">'+amount+'</td><td data-label="'+head[2]+'">'+esc(brief)+'</td><td>'+details.trigger(r.name,i)+'</td></tr>';
+   const amount='<b>'+esc(r.amount)+'</b>'+(!isBaker()&&r.year?'<span>'+esc(r.year)+'</span>':'');
+   const cells=isBaker()?'<td colspan="2" data-label="Schwerpunkt">'+amount+'</td>':
+    '<td data-label="'+head[1]+'">'+amount+'</td><td data-label="Kernbedingung">'+esc(r.brief||r.detail)+'</td>';
+   return '<tr><th scope="row">'+title+'</th>'+cells+'<td>'+details.trigger(r.name,i)+'</td></tr>';
   }).join('')||'<tr><td colspan="4">Keine Treffer. Suche oder Themenfilter ändern.</td></tr>';
   scroll.scrollTop=0;
  }

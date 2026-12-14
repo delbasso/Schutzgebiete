@@ -12,7 +12,7 @@ window.tableDetails=function(body,panel){
   }
  }
  function trigger(label,index){
-  return '<button type="button" class="entry-open" data-entry="'+index+'" aria-label="Details und Quellen für '+esc(label)+'" aria-expanded="false" aria-controls="'+panel.id+'">Details &amp; Quellen ↓</button>';
+  return '<button type="button" class="entry-open" data-entry="'+index+'" aria-label="Details und Quellen für '+esc(label)+'" aria-expanded="false" aria-controls="'+panel.id+'">Details ↓</button>';
  }
  let items=[];
  function reset(list){close();items=list}

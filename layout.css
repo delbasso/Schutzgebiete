@@ -3,12 +3,9 @@
 #atlasLayout.table-only{display:block}
 #atlasLayout>.controls[hidden]{display:none!important}
 #atlasLayout>#tablesView{margin-block:0;align-self:start}
-#tablesView #farmScope{display:flex;align-items:center;gap:6px;max-width:100%;font-size:11.5px}
-#farmScope select{margin:0;min-width:0;width:auto}
 #tablesView #farmTable .farm-tools input{min-width:min(100%,180px)}
 @media(max-width:740px){
  #tablesView #wasserentnahme .fees-table{max-height:none;overflow:visible}
- #tablesView #farmScope{flex:1 1 235px}
 }
 #atlasLayout .controls{min-width:0;padding:8px 12px 12px;scrollbar-width:thin}
 #atlasLayout .region-pickers{display:grid;grid-template-columns:42% 1fr;gap:6px}
@@ -73,17 +70,14 @@
 #tablesView .search-toolbar select,#tablesView .farm-tools select,#tablesView .farm-tools input{padding:4px 6px;font-size:11px}
 #tablesView .search-toolbar label{max-width:min(320px,100%)}
 #tablesView .search-toolbar select{max-width:100%}
-#tablesView .search-table-wrap{max-height:calc(100vh - 263px);min-height:145px}
+#tablesView .search-table-wrap{max-height:calc(100dvh - 250px);min-height:0}
 #tablesView #foerderung,#tablesView #wasserentnahme{margin:0}
 #tablesView .fund-top,#tablesView .fund-tabs,#tablesView .fund-tools,#tablesView .fees-head,#tablesView .fees-bar{padding:5px 10px 3px;gap:5px}
 #tablesView .fund-foot,#tablesView .fees-foot{padding:6px 10px}
 #tablesView #fundGuide,#tablesView .fees-note{margin:5px 10px;padding:5px 8px}
 #tablesView .fund-scroll,#tablesView .fees-table{max-height:max(210px,calc(100dvh - 213px))}
-#tablesView .farm-summary{margin:6px 0;gap:5px}
-#tablesView .farm-summary div{padding:5px 8px;font-size:11px}
-#tablesView .farm-summary strong{font-size:15px}
 #tablesView #farmTable p,#tablesView #farmTable small{font-size:11px}
-#tablesView #farmTable .farm-scroll{max-height:max(230px,calc(100dvh - 287px))}
+#tablesView #farmTable .farm-scroll{max-height:max(230px,calc(100dvh - 248px))}
 #tablesView #foerderung .fund-top{padding:6px 9px 0;gap:4px 10px}
 #tablesView #foerderung .fund-tabs{padding:0;border:0;gap:4px}
 #foerderung .fund-actions{display:flex;align-items:center;margin-left:auto;gap:8px}
@@ -123,8 +117,6 @@
 #tablesView #wasserentnahme .fees-bar{padding-bottom:7px}
 #tablesView .farm-head{margin-bottom:5px}
 #tablesView .farm-tools{margin-bottom:7px}
-#tablesView #farmTable .farm-summary strong{font-size:12px;display:inline;margin-left:6px}
-#tablesView #farmTable .farm-summary div{padding:5px 7px}
 #tablesView .fees-main td:last-child:before{display:none}
 @media(max-width:740px){
  #tablesView .entry-note dl{display:block}
@@ -132,4 +124,29 @@
  #tablesView .entry-head{align-items:flex-start}
  #tablesView #foerderung .fund-scroll{max-height:none;overflow:visible}
  #tablesView .entry-open{min-height:26px}
+}
+/* Filters stay above the active table. The full criteria menu stays on the map. */
+#tablesView .table-scope{justify-content:flex-start;gap:6px 12px;flex-wrap:wrap}
+#tablesView .table-scope .text-btn{margin-left:auto}
+#tablesView #searchTitle{order:-1}
+#atlasLayout #tablesView .region-pickers{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;max-width:100%}
+#tablesView .region-pickers label{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;max-width:100%}
+#tablesView .region-pickers select{width:auto;min-width:0;max-width:240px;padding:4px 6px;font:12px system-ui;margin:0}
+#tablesView #tableContext{color:#4d6257}
+#tablesView #farmTable .farm-tools{gap:6px}
+#tablesView #farmTable .farm-tools select{flex:0 1 auto;max-width:100%}
+#tablesView #farmTable .farm-tools input{min-width:min(165px,100%)}
+#tablesView .farm-scroll details summary{color:#205d46;font-size:11.5px;font-weight:550;cursor:pointer}
+#tablesView .farm-scroll details div{margin-top:5px}
+#tablesView .farm-links{margin-top:6px;flex-wrap:wrap}
+#tablesView #farmGap{font-weight:550;color:#65542e}
+#tablesView .search-toolbar label{font-size:11.5px}
+#tablesView .search-toolbar button{font-size:11.5px;padding:5px 8px}
+#tablesView .table-notes,#tablesView #farmTable>details,#tablesView .search-conditions{padding-block:5px}
+@media(max-width:680px){
+ #tablesView #farmTable .farm-tools>*{flex:1 1 144px!important}
+ #tablesView .region-pickers label{flex:1 1 100%;justify-content:space-between}
+ #atlasLayout #tablesView .region-pickers{width:100%}
+ #tablesView .region-pickers select{max-width:60%;width:60%}
+ #tablesView #comparisonTable .search-toolbar label{min-width:0;max-width:100%}
 }

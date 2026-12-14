@@ -36,11 +36,13 @@
   const list=county?(picks.length?picks:['arableShare','wsgShare','wheatArable','yield5','disposable','nitrate','overlapShare','grainMaize','density','income','farmSize']):[];
   const items=list.map(k=>[T.specs[k].title,T.metricYear(k),T.value(county,k),T.specs[k].unit]);
   const cards=panel.querySelector('.transfer-kpis');
-  if(cards)cards.innerHTML=items.map(([t,y,v,u])=>'<div><span>'+esc(t)+' · '+esc(y)+'</span><strong>'+(v==null?'Keine Daten':format(v,2)+' '+esc(u.startsWith('%')?'%':u))+'</strong></div>').join('');
+  panel.hidden=!county;
+  $('metricNote').textContent=currentProtection()?titles[currentProtection()]:'';
+  if(cards)cards.innerHTML=items.map(([t,y,v,u])=>'<div><span>'+esc(t)+(y&&!t.includes(String(y))?' · '+esc(y):'')+'</span><strong>'+(v==null?'–':format(v,2)+' '+esc(u.startsWith('%')?'%':u))+'</strong></div>').join('');
   button.hidden=!county;
   button.onclick=()=>serialize('Regionsprofil',['Kriterium','Stand','Wert','Einheit','Quellen'],items.map(v=>[...v,Regional.credits(list).join(' · ')]));
   const lead=$('tableContext');
-  lead.textContent=county?(picks.length?'Gewählter Kreis · aktive Kriterien':'Gewählter Kreis · Übersicht')+' · '+definition().title:'Gebietssummen · '+definition().title+' · Einzelne Kreiswerte im Kreisvergleich';
+  lead.textContent=definition().title;
  }
  window.RegionTables={profile};
 })();

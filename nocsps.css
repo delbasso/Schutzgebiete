@@ -13,6 +13,11 @@
 #nocsPanel .no-actions button{flex:auto}
 #nocsPanel .no-options button,#nocsPanel .no-options select{padding:3px;font-size:11px;min-width:0;white-space:nowrap;margin:0}
 #nocsPanel #noPreset{flex:1 0 min(100%,155px);width:auto;min-width:0}
+#noBasis,#nocsPanel .no-extra-title{font-size:10.5px;line-height:1.35;color:#416456;padding:1px 0 4px}
+#noBasis:empty{display:none}
+#nocsPanel .no-extra-title{font-weight:650;padding-top:5px}
+#nocsPanel .no-name:has(>span) label{min-height:0}
+#nocsPanel .no-rule .no-name>span{display:block;white-space:normal;line-height:1.2}
 #nocsPanel .no-rule{display:grid;grid-template-columns:14px minmax(0,1fr) 29px 50px 30px;align-items:center;gap:2px;padding:1px;border-top:1px solid #e1e9e3;line-height:1.24}
 #nocsPanel .no-rule.is-chosen{background:#edf6ef}
 #nocsPanel .no-rule input[type=checkbox]{width:14px;height:14px;cursor:pointer;margin:0;accent-color:#21654e}

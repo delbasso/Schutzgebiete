@@ -23,11 +23,11 @@ const palette=['#f3f5d8','#cee1c5','#91c3a9','#4f9a88','#1c625a'];
 const metricYear=k=>specs[k]?.year==='land'?definition().year:window.ProtectionStats?.specs[k]?window.ProtectionStats.year(k,definition().year):['agShare','arableShare','overlapShare','overlapHa'].includes(k)?definition().year:specs[k].year;
 let metric='none'; let active=new Set(); let filter=''; let drawPending=false;
 const cid=id=>id.startsWith('county:')?id:/^\d{5}$/.test(id)?'county:'+id:id;
-function value(c,key){
- if(Regional.specs[key])return Regional.value(c.id,key,D.root,definition());
- if(window.ProtectionStats?.specs[key])return window.ProtectionStats.value(definition(),c.id,key);
+function value(c,key,scope=D.root,def=definition()){
+ if(Regional.specs[key])return Regional.value(c.id,key,scope,def);
+ if(window.ProtectionStats?.specs[key])return window.ProtectionStats.value(def,c.id,key);
  if(['agShare','arableShare','overlapShare','overlapHa'].includes(key)){
-  const rows=definition().records[c.id]; if(!rows)return null;
+  const rows=def.records[c.id]; if(!rows)return null;
   const r=cat=>rows.find(r=>r.land_category===cat&&r.protection==='BOTH');
   if(key==='overlapHa')return r('ARABLE')?.protected_ha??null;
   const den=key==='overlapShare'?r('ARABLE')?.denominator_ha:r('TOTAL')?.denominator_ha;

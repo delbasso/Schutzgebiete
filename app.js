@@ -162,17 +162,20 @@ function criteriaKey(rules){
   yield5:'Winterweizenertrag 2021–2025',eitherRisk:'WSG-Acker mit hoher Erosionsgefahr oder schwerem Boden',
   risk:'WSG-Acker mit hoher Erosionsgefahr',clay:'WSG-Acker mit schwerem Boden',
   disposable:'Verfügbares Einkommen 2024',eitherShare:'Acker in NSG oder WSG / Acker gesamt',
-  nitrate:'Grundwasserfläche mit schlechtem Zustand wegen Nitrat'
+  nitrate:'Grundwasserfläche mit schlechtem Zustand wegen Nitrat',
+  farmAPct:'Messstellen mit Wirkstoffen oder rM/xM > 0,1 µg/l (1973–2021)',
+  fusDensityWheat:'Starke bis sehr starke Fusariengefahr auf WSG-Winterweizen (JKI 1999)'
  };
  const number=v=>v.toLocaleString('de-DE',{maximumFractionDigits:9});
- const entries=rules.map(({key,min,max})=>{
+ const entries=rules.map(({key,min,max,strictMin})=>{
   const spec=window.Transfer.specs[key];
-  const value=min!=null&&max!=null?(min===max?'= '+number(min):number(min)+' bis '+number(max)):min!=null?'≥ '+number(min):'≤ '+number(max);
-  const label=compact[key]||spec.title;
+  const value=strictMin?'> '+number(min)+(max!=null?' bis ≤ '+number(max):''):min!=null&&max!=null?(min===max?'= '+number(min):number(min)+' bis '+number(max)):min!=null?'≥ '+number(min):'≤ '+number(max);
+  const label=key==='fusDensityWheat'&&min==null&&max===0?'WSG-Winterweizen · Fusariengefahr nur gering oder mittel (JKI 1999), Anteil stark bis sehr stark':compact[key]||spec.title;
   const unit=compact[key]&&spec.unit.startsWith('%')?'%':spec.unit;
   return {label,value:value+' '+unit};
  });
  const notes=[];
+ if(rules.some(r=>r.key==='farmAPct'))notes.push('rM/xM = relevante bzw. potenziell relevante Metaboliten');
  if(entries.some(r=>/WSG/.test(r.label)))notes.push('WSG = Wasserschutzgebiet');
  if(entries.some(r=>/NSG/.test(r.label)))notes.push('NSG = Naturschutzgebiet');
  return {title:rules.length===1?'Kriterium erfüllt':'Alle '+rules.length+' Kriterien erfüllt',entries,notes};

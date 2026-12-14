@@ -2,7 +2,7 @@
 (() => {
 const T=window.Transfer,C=window.RegionSearchCore,specs=T.specs,keys=Object.keys(specs).filter(k=>k!=='none');
 const storageKey='schutzgebiete-region-search-v1';let rows=[],saved=new Set(),storageOK=true,report=null,dialogMode='results',resultMode='match',sortKey='name',descending=false,previous=[];
-try{const old=JSON.parse(localStorage.getItem(storageKey)||'{}');previous=Array.isArray(old.rows)?old.rows.slice(0,keys.length).map(r=>({q:['low','midlow','midhigh','high'].includes(r.q)?r.q:'',key:keys.includes(r.key)?r.key:'',min:String(r.min??'').slice(0,30),max:String(r.max??'').slice(0,30)})).filter(r=>r.key):[];saved=new Set(Array.isArray(old.saved)?old.saved.filter(x=>/^county:\d{5}$/.test(x)):[])}catch{storageOK=false}
+try{const old=JSON.parse(localStorage.getItem(storageKey)||'{}');previous=Array.isArray(old.rows)?old.rows.slice(0,keys.length).map(r=>({strictMin:r.strictMin===true&&!r.q,q:['low','midlow','midhigh','high'].includes(r.q)?r.q:'',key:keys.includes(r.key)?r.key:'',min:String(r.min??'').slice(0,30),max:String(r.max??'').slice(0,30)})).filter(r=>r.key):[];saved=new Set(Array.isArray(old.saved)?old.saved.filter(x=>/^county:\d{5}$/.test(x)):[])}catch{storageOK=false}
 const ui=document.querySelector('.controls');
 const restore=document.createElement('button');
 restore.className='text-btn';restore.type='button';restore.hidden=!previous.length;
@@ -24,7 +24,7 @@ const fmt=(n,d=2)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:d}).form
 function name(c){return c.name+' · '+c.kind}
 function val(c,k){const v=T.value(c,k);return v==null||!Number.isFinite(v)?null:v}
 function valueHTML(c,k){const v=val(c,k);return v===null?'<span class="search-missing" title="Keine Daten">–</span>':`<span title="Wert: ${esc(fmt(v,9))}">${fmt(v,['income','farms','middle','upper'].includes(k)?0:2)}</span>`}
-function bounds(r){return (r.min!==null&&r.max!==null?fmt(r.min,9)+' bis '+fmt(r.max,9):r.min!==null?'mindestens '+fmt(r.min,9):'höchstens '+fmt(r.max,9))+' '+specs[r.key].unit}
+function bounds(r){if(r.strictMin)return 'mehr als '+fmt(r.min,9)+(r.max===null?'':' bis einschließlich '+fmt(r.max,9))+' '+specs[r.key].unit;return (r.min!==null&&r.max!==null?fmt(r.min,9)+' bis '+fmt(r.max,9):r.min!==null?'mindestens '+fmt(r.min,9):'höchstens '+fmt(r.max,9))+' '+specs[r.key].unit}
 function ruleText(r){return specs[r.key].title+': '+bounds(r)+' · '+T.metricYear(r.key)}
 function context(){return GeoScope.name()+' · '+definition().title}
 let baseStamp='';
@@ -37,6 +37,7 @@ function limits(k){
 }
 function preset(r){
  if(!r.q)return;
+ r.strictMin=false;
  const q=limits(r.key).find(x=>x[0]===r.q);
   const num=x=>x===''?'':x.toLocaleString('de-DE',{maximumSignificantDigits:17,useGrouping:false});
  r.min=q?num(q[2]):'';r.max=q?num(q[3]):'';if(!q)r.q='';
@@ -47,7 +48,7 @@ function setRules(changes,remember=true){
   if(!keys.includes(change.key))continue;
   const i=rows.findIndex(r=>r.key===change.key);
   if(change.remove){if(i>=0)rows.splice(i,1);continue}
-  const row={key:change.key,min:String(change.min??''),max:String(change.max??''),q:''};
+  const row={key:change.key,strictMin:change.strictMin===true,min:String(change.min??''),max:String(change.max??''),q:''};
   if(i<0)rows.push(row);else rows[i]=row;
  }
  if(remember)persist(true);drawRows();refresh();
@@ -71,7 +72,7 @@ function drawRows(){
  ui.querySelectorAll('.search-rule').forEach(el=>el.remove());
  restore.hidden=!previous.length||!!rows.length;
  restore.textContent='Letzte Filter laden ('+previous.length+')';
- rows.forEach((r,i)=>$('filter-'+r.key)?.insertAdjacentHTML('beforeend',`<div class="search-rule ${r.q?'preset-rule':''}" data-rule="${i}"><div class="rule-name" id="ruleKey${i}">Grenzwerte</div><button data-remove-rule="${i}" class="rule-remove" aria-label="Filter für ${esc(specs[r.key].title)} entfernen">×</button><select id="rulePreset${i}" aria-label="Quartil für ${esc(specs[r.key].title)}" data-preset="${i}"><option value="">${limits(r.key).length?'Quartil wählen / freie Grenzen':'Unter 4 Werten · frei eingeben'}</option>${limits(r.key).map(([v,t])=>`<option value="${v}" ${r.q===v?'selected':''}>${esc(t)}</option>`).join('')}</select><label>Mindestens<input id="ruleMin${i}" data-rule-min="${i}" type="text" inputmode="decimal" maxlength="30" placeholder="offen" value="${esc(r.min)}" aria-describedby="ruleError${i}"></label><label>Höchstens<input id="ruleMax${i}" data-rule-max="${i}" type="text" inputmode="decimal" maxlength="30" placeholder="offen" value="${esc(r.max)}" aria-describedby="ruleError${i}"></label><small class="rule-unit" id="ruleUnit${i}">${r.key?esc(specs[r.key].unit+' · '+T.metricYear(r.key)):''}</small><small class="rule-error" id="ruleError${i}"></small><button class="text-btn rule-results" type="button" data-results id="ruleResults${i}"></button></div>`));
+ rows.forEach((r,i)=>$('filter-'+r.key)?.insertAdjacentHTML('beforeend',`<div class="search-rule ${r.q?'preset-rule':''}" data-rule="${i}"><div class="rule-name" id="ruleKey${i}">Grenzwerte</div><button data-remove-rule="${i}" class="rule-remove" aria-label="Filter für ${esc(specs[r.key].title)} entfernen">×</button><select id="rulePreset${i}" aria-label="Quartil für ${esc(specs[r.key].title)}" data-preset="${i}"><option value="">${limits(r.key).length?'Quartil wählen / freie Grenzen':'Unter 4 Werten · frei eingeben'}</option>${limits(r.key).map(([v,t])=>`<option value="${v}" ${r.q===v?'selected':''}>${esc(t)}</option>`).join('')}</select><label>${r.strictMin?'Mehr als':'Mindestens'}<input id="ruleMin${i}" data-rule-min="${i}" type="text" inputmode="decimal" maxlength="30" placeholder="offen" value="${esc(r.min)}" aria-describedby="ruleError${i}"></label><label>Höchstens<input id="ruleMax${i}" data-rule-max="${i}" type="text" inputmode="decimal" maxlength="30" placeholder="offen" value="${esc(r.max)}" aria-describedby="ruleError${i}"></label><small class="rule-unit" id="ruleUnit${i}">${r.key?esc(specs[r.key].unit+' · '+T.metricYear(r.key)):''}</small><small class="rule-error" id="ruleError${i}"></small><button class="text-btn rule-results" type="button" data-results id="ruleResults${i}"></button></div>`));
  window.TopicCards?.sync();
 }
 function mapOutlines(){
@@ -151,7 +152,7 @@ function csv(){
  const quote=v=>'"'+String(typeof v==='number'?String(v).replace('.',','):v).replaceAll('"','""')+'"';
  download(new Blob(['\ufeff'+matrix.map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`Regionen_${dialogMode}_${D.root}_${state.definition}.csv`);
 }
-ui.addEventListener('change',e=>{if(e.target.dataset.preset===undefined)return;const i=+e.target.dataset.preset,r=rows[i];r.q=e.target.value;if(r.q)preset(r);else{r.min='';r.max=''}persist(true);drawRows();refresh()});
+ui.addEventListener('change',e=>{if(e.target.dataset.preset===undefined)return;const i=+e.target.dataset.preset,r=rows[i];r.q=e.target.value;r.strictMin=false;if(r.q)preset(r);else{r.min='';r.max=''}persist(true);drawRows();refresh()});
 ui.addEventListener('input',e=>{for(const field of ['min','max']){const i=e.target.dataset[field==='min'?'ruleMin':'ruleMax'];if(i!==undefined){rows[+i].q='';$('rulePreset'+i).value='';rows[+i][field]=e.target.value;persist(true);refresh();break}}});
 ui.addEventListener('click',e=>{const b=e.target.closest('[data-remove-rule]');if(b){rows.splice(+b.dataset.removeRule,1);persist(true);drawRows();refresh()}});
 ui.addEventListener('click',e=>{if(e.target.closest('[data-results]')){resultMode='match';open('results')}});
@@ -172,7 +173,7 @@ $('searchBody').addEventListener('change',e=>{if(e.target.id==='searchResultMode
 function exportData(){report=compute();return {scope:GeoScope.name(),definition:definition().title,valid:report.valid,rules:report.valid?report.rules.map(r=>({...r,title:specs[r.key].title,unit:specs[r.key].unit,year:T.metricYear(r.key),label:ruleText(r)})):[],matches:report.valid&&report.rules.length?report.matching.length:null,unknown:report.unknown.length,saved:report.all.filter(x=>saved.has(T.cid(x.c.id))).map(x=>({id:x.c.id,name:name(x.c)}))}}
 function exportLines(){const d=exportData();if(!$('showSaved').checked)d.saved=[];if(!d.rules.length&&!d.saved.length)return [];return [d.rules.length?`Umrandung: ${d.matches} Kreise erfüllen alle ${d.rules.length} Grenzen · ${d.unknown} mit offenen Daten.`:d.valid?'Keine Suchgrenzen gesetzt.':'Filter unvollständig – keine Treffer markiert.',...(d.saved.length?[`Gestrichelt: ${d.saved.length} gemerkte Kreise in dieser Ansicht.`]:[]),...d.rules.map(r=>r.label)]}
 const oldRefresh=T.refresh,oldMethods=T.methodsHTML,oldExport=T.exportInfo;
-T.refresh=()=>{oldRefresh();refresh()};T.methodsHTML=()=>`<h3>Eigene Kriterien und Regionenvergleich</h3><p>Quartile werden je Kriterium aus allen vorhandenen Kreiswerten der gewählten Gebietskulisse ohne Vorfilter berechnet. Die sortierten Werte werden an den gerundeten Rangpositionen für 25, 50 und 75 Prozent geteilt. Unten und oben bleibt je eine Grenze offen. Unter vier gültigen Werten stehen nur freie Grenzen zur Verfügung. Bei Gebietswechsel werden Quartile neu bestimmt, freie Grenzen bleiben fest. Gleiche Werte an den Grenzen können mehreren Quartilen angehören. Unter- und Obergrenzen gelten einschließlich und werden mit UND verknüpft. Es gibt keine Gewichtung und keinen Gesamtscore. Ein Kreis mit mindestens einer nachweislich verletzten Grenze liegt außerhalb der Auswahl. Wenn keine bekannte Grenze verletzt wird, aber ein benötigter Wert fehlt, steht er unter „Offene Daten“. Sortierung und Farbgebung verändern die Filter nicht. Verglichen wird innerhalb der aktuellen Ansicht und Datengrundlage; ein Wechsel berechnet die Ergebnisse neu. Merkliste und letzte Grenzwerte bleiben im Browser gespeichert. Die Karte startet ohne aktive Filter. Über „Orientierung“ lassen sich die letzten Filter wieder laden. Die Standortkarten dienen der Orientierung. Für die Ährenfusariose gibt es zusätzlich filterbare Flächenanteile im Kreis und auf Winterweizen im Wasserschutzgebiet.</p>`+oldMethods();T.exportInfo=()=>({...oldExport(),search:exportData()});
+T.refresh=()=>{oldRefresh();refresh()};T.methodsHTML=()=>`<h3>Eigene Kriterien und Regionenvergleich</h3><p>In den Themenfiltern werden Quartile je Kriterium aus allen vorhandenen Kreiswerten der gewählten Gebietskulisse ohne Vorfilter berechnet. Die sortierten Werte werden an den gerundeten Rangpositionen für 25, 50 und 75 Prozent geteilt. Unten und oben bleibt je eine Grenze offen. Unter vier gültigen Werten stehen nur freie Grenzen zur Verfügung. Bei Gebietswechsel werden Quartile neu bestimmt, freie Grenzen bleiben fest. Gleiche Werte an den Grenzen können mehreren Quartilen angehören. Alle Grenzen gelten gleichzeitig. ≥ und ≤ schließen den Grenzwert ein, > schließt ihn aus. Die bundesweiten NOcsPS-Quartile sind separat erläutert. Es gibt keine Gewichtung und keinen Gesamtscore. Ein Kreis mit mindestens einer nachweislich verletzten Grenze liegt außerhalb der Auswahl. Wenn keine bekannte Grenze verletzt wird, aber ein benötigter Wert fehlt, steht er unter „Offene Daten“. Sortierung und Farbgebung verändern die Filter nicht. Verglichen wird innerhalb der aktuellen Ansicht und Datengrundlage; ein Wechsel berechnet die Ergebnisse neu. Merkliste und letzte Grenzwerte bleiben im Browser gespeichert. Die Karte startet ohne aktive Filter. Über „Orientierung“ lassen sich die letzten Filter wieder laden. Die Standortkarten dienen der Orientierung. Für die Ährenfusariose gibt es zusätzlich filterbare Flächenanteile im Kreis und auf Winterweizen im Wasserschutzgebiet.</p>`+oldMethods();T.exportInfo=()=>({...oldExport(),search:exportData()});
 window.RegionSearch={setRules,showMatches:()=>{resultMode='match';open('results')},update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
 window.addEventListener('atlascontext',refresh);
 drawRows();refresh();

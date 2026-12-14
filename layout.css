@@ -75,6 +75,21 @@
 #tablesView .farm-summary strong{font-size:15px}
 #tablesView #farmTable p,#tablesView #farmTable small{font-size:11px}
 #tablesView #farmTable .farm-scroll{max-height:max(230px,calc(100vh - 385px))}
+#tablesView #foerderung .fund-top{padding:6px 9px 0;gap:4px 10px}
+#tablesView #foerderung .fund-tabs{padding:0;border:0;gap:4px}
+#foerderung .fund-actions{display:flex;align-items:center;margin-left:auto;gap:8px}
+#tablesView #foerderung .fund-tools{padding:5px 9px 6px;gap:8px}
+#tablesView #foerderung .fund-tools input[type=search],#tablesView #foerderung .fund-tools select{height:28px;padding:3px 7px;font-size:12px}
+#tablesView #foerderung .fund-tools select{max-width:min(36%,255px)}
+#tablesView #foerderung #fundGuide{margin:0 9px 6px;padding:5px 8px;line-height:1.35}
+#tablesView #foerderung .fund-scroll{max-height:max(230px,calc(100dvh - 180px))}
+#tablesView #foerderung:has(#fundGuide:not([hidden])) .fund-scroll{max-height:max(230px,calc(100dvh - 240px))}
+@container(max-width:610px){
+ #tablesView #foerderung .fund-tools{gap:4px 8px}
+ #tablesView #foerderung .fund-tools input[type=search]{min-width:min(170px,100%)}
+ #tablesView #foerderung .fund-tools select{max-width:48%}
+ #tablesView #foerderung .fund-tabs button{padding:5px}
+}
 #tablesView .farm-links{gap:5px;font-size:11px}
 @media(min-width:721px){#atlasLayout>.controls{max-height:calc(100dvh - 51px);top:0}body.table-mode #atlasLayout>.controls{top:50px}}
 @media(max-width:720px){#tablesView{padding:8px}.table-mode #tablesView{order:1}#atlasLayout .controls{padding:7px 11px}.table-mode .controls{max-height:42vh;overflow:auto}#topicGroups summary,.controls .map-topic>summary{padding:7px 0}#tablesView .transfer-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#tablesView .table-nav{display:flex}#tablesView .table-nav button{height:auto}#tablesView .metrics{grid-template-columns:1fr}}

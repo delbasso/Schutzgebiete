@@ -15,9 +15,9 @@ window.SupportTable=(()=>{
  const card=p=>forPoint(p).map(r=>'<section class="fund-card"><strong>'+esc(r.topic+' · '+r.amount)+'</strong><div>'+esc(r.route+' · '+r.year)+'</div><p>'+esc(r.region)+' · '+esc(r.detail)+'</p>'+linksHTML(r)+'</section>').join('');
  const records={water:model.water,programs:model.programs,bakery:[]};
  const hints={
-  water:'Die Tabelle unterscheidet Eigenmittel, Kooperationen und öffentliche Finanzierung. Beträge aus früheren Jahren sind Vergleichswerte. „Offen“ bedeutet, dass sich keine eigene Zahlung bestätigen ließ.',
-  programs:'Auswahl für den Ackerbau. Die Öko-Regelungen der ersten Säule und mehrjährige Agrarumweltmaßnahmen der zweiten Säule haben unterschiedliche Vorgaben. Prämien nicht addieren. Vor Beginn Kultur, Förderkulisse, Antragsfenster und Doppelförderung prüfen.',
-  bakery:'Eine Zeile je Unternehmen oder bekannter Gruppe. Die Angaben stammen von den Unternehmen selbst. Sie können einzelne Marken oder Produkte betreffen und enthalten keine Zusage zur Abnahme von Getreide.'
+  water:'Die Tabelle trennt Eigenmittel, Kooperationen und öffentliche Gelder. Ältere Beträge dienen dem Vergleich. „Offen“ bedeutet, dass eine eigene Zahlung nicht belegt ist.',
+  programs:'Ackerbau · Prämien nicht addieren. Für Öko-Regelungen und mehrjährige Agrarumweltmaßnahmen gelten unterschiedliche Vorgaben. Kultur, Gebiet, Antragsfrist und mögliche Doppelförderung vorab prüfen.',
+  bakery:'Eine Zeile je Unternehmen oder Gruppe. Eigenangaben können einzelne Marken oder Produkte betreffen. Sie belegen keine Abnahmezusage für Getreide.'
  };
  const search=$('supportQuery'),topic=$('supportTopic'),evidence=$('supportEvidence');
  const tabs=[...document.querySelectorAll('[data-fund]')];
@@ -99,6 +99,12 @@ window.SupportTable=(()=>{
   for(const b of tabs)b.onclick=()=>switchTo(b.dataset.fund);
   topic.onchange=evidence.onchange=search.oninput=render;
   $('supportCSV').onclick=csv;
+  $('fundHelp').onclick=()=>{
+   const guide=$('fundGuide'),button=$('fundHelp');
+   guide.hidden=!guide.hidden;
+   button.setAttribute('aria-expanded',String(!guide.hidden));
+   button.textContent=guide.hidden?'Hinweise ▾':'Hinweise ▴';
+  };
   switchTo('water');
  }
  return {init,forPoint,searchText,card,switchTo};

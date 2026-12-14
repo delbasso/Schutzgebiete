@@ -14,7 +14,7 @@
  function draw(){
   const selected=new Set(chosen().map(s=>s.value)),used=new Set(selected);
   if(menu.value!=='none')used.add(menu.value);
-  const layer=$('standortTheme').value;if(Fusarium.layers[layer])used.add(layer+'Map');
+  const layer=$('standortTheme').value;if(Fusarium.layers[layer]||Farm.layers[layer])used.add(layer+'Map');
   $('myTopics').textContent='Auswahl ('+used.size+')';
   $('myTopics').setAttribute('aria-pressed',String(activeOnly));
   $('allTopics').setAttribute('aria-pressed',String(!activeOnly));
@@ -24,17 +24,17 @@
   const result=[];
   for(const [group,keys] of Regional.catalogue(T.specs)){
    const items=[];
-   const fus=group===Fusarium.group;
-   const aliases='Fusarium Fusarien Fusariose Befallswahrscheinlichkeit Befall Ährenfusariose Weizen Winterweizen JKI';
-   if(fus)for(const [id,entry] of Object.entries(Fusarium.layers)){
+   const fus=group===Fusarium.group,farm=group===Farm.group;
+   const aliases=farm?'PSM Pflanzenschutzmittel Pestizide Grundwasser Messstellen FARM Wirkstoffe relevante Metaboliten rM nrM xM Belastung':'Fusarium Fusarien Fusariose Befallswahrscheinlichkeit Befall Ährenfusariose Weizen Winterweizen JKI';
+   if(fus||farm)for(const [id,entry] of Object.entries(farm?Farm.layers:Fusarium.layers)){
     if(activeOnly&&layer!==id)continue;
     if(!terms.every(t=>fold(aliases+' '+entry.title+' Flächenkarte').includes(t)))continue;
-    items.push(`<div class="topic-row"><button data-fus-map="${id}" aria-pressed="${layer===id}">${esc(entry.title)}<small>Flächenkarte · JKI 1999 · vier Stufen</small></button></div>`);
+    items.push(`<div class="topic-row"><button data-fus-map="${id}" aria-pressed="${layer===id}">${esc(entry.title)}<small>${farm?'Berichtskarte · ungefähre Lage 1973–2021':'Flächenkarte · JKI 1999 · vier Stufen'}</small></button></div>`);
    }
    for(const k of keys){
     if(activeOnly&&!used.has(k))continue;
     const s=T.specs[k],name=s.title;
-    const tags=[fus?aliases:"",group,name,s.unit,T.metricYear(k),s.type||'',({
+    const tags=[fus||farm?aliases:"",group,name,s.unit,T.metricYear(k),s.type||'',({
       rootsArable:'hackfrüchte',rootsWSG:'hackfrüchte',clay:'schwere Böden',eitherRisk:'schwere Böden',disposable:'Einwohner Kaufkraft',pesticides:'Pflanzenschutzmittel Pestizide',
       nsgShare:'NSG',nsgHa:'NSG',wsgHa:'WSG',wsgShare:'WSG',wsgLand:'WSG'
     })[k]||'',/WSG|Wasserschutz/.test(name)?'WSG Wasserschutzgebiet':'',/extra_(spa|ffh)/.test(k)?'Natura 2000':''].join(' ');
@@ -87,7 +87,7 @@
   elements[0].before(block);block.append(...elements);
   sections.push(block);return block;
  }
- const site=wrap('Standort, Wasser & Fusarien',[$('standortControls')]);
+ const site=wrap('Standort, Wasser, PSM & Fusarien',[$('standortControls')]);
  wrap('Schutzgebiete',[$('nsg').closest('fieldset'),$('extraProtectionControls'),scope.querySelector('label[for="opacity"]'),$('opacity')],true);
  wrap('Flächennutzung',[$('arable').closest('fieldset')]);
  wrap('Partner & Nachhaltigkeit',[$('partnerControls')]);

@@ -14,6 +14,7 @@
   }
   $('tableContext').textContent=regionName()+' · '+definition().title+' · '+currentLabel();
   if(active===tabs[1]&&table===tables[1])RegionSearch.renderTable();
+  if(active===tabs[1]&&target(table).id==='farmTable')Farm.refresh();
   if(active===tabs[2])openSources();
  }
  function currentLabel(){

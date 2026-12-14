@@ -96,7 +96,7 @@
    if(k==='none')return;
    const s=T.specs[k];
    add(s.title.replace(/ · ha$/,'')+' ['+s.unit+' · '+T.metricYear(k)+']',r=>known(T.value(r.c,k)),k);
-   for(const extra of Fusarium.related[k]||[])metric(extra);
+   for(const extra of Fusarium.related[k]||Farm.related[k]||[])metric(extra);
   };
   search.rules.forEach(r=>metric(r.key));
   metric(T.selectedMetric());
@@ -130,6 +130,7 @@
   }
   for(const layer of [info.environment,info.catchment].filter(Boolean)){
    if(layer.fusKey){metric(layer.fusKey);metric(layer.fusKey+'Wheat');continue}
+   if(layer.farmKey){metric(layer.farmKey+'Pct');add(layer.title+' · Bezug',()=>layer.credit+' · Kreiswerte aus separater Rohdatenauswertung');continue}
    add(layer.title+' · '+layer.stamp,()=>'Nur Kartenebene, kein Kreiswert');
   }
   if(partners.types.length){
@@ -182,7 +183,7 @@
    partner.disabled=!data.count;
    const scope=select.value==='selection'?regionName()+' · ':'';
    hint.textContent=scope+data.rows.length+(data.rows.length===1?' Kreis · ':' Kreise · ')+data.count+(data.count===1?' Partnerstandort':' Partnerstandorte')+
-    (data.info.environment?.fusKey?' · Mit JKI-Flächenanteilen und Abdeckung.':data.info.environment||data.info.catchment?' · Standortkarten und Einzugsgebiete nur als Hinweis, ohne Kreiswerte.':'');
+    (data.info.environment?.farmKey?' · Mit FARM-Kreiswerten, sofern zuordenbar.':data.info.environment?.fusKey?' · Mit JKI-Flächenanteilen und Abdeckung.':data.info.environment||data.info.catchment?' · Standortkarten und Einzugsgebiete nur als Hinweis, ohne Kreiswerte.':'');
   }catch(e){region.disabled=partner.disabled=true;hint.textContent=e.message}
  }
  window.IndicatorCSV={save};

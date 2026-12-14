@@ -42,6 +42,7 @@
  add(harvest,'yield5','Winterweizenertrag · Mittel 2021–2025','dt/ha',yieldBins,'2021–2025',s=>s.slice(7).every(Number.isFinite)?Number((s.slice(7).reduce((a,b)=>a+b,0)/5).toFixed(6)):null,yieldHint);
  for(let y=2025;y>=2021;y--)add(harvest,'yield'+y,'Winterweizenertrag '+y,'dt/ha',yieldBins,y,s=>s[7+y-2021],yieldHint);
  Fusarium.register(add,pct);
+ Farm.register(add,pct);
  function value(id,key,scope,def){
   const k=id.slice(-5),s=stats[k],z=zones[scope+k];
   if(!s||!z)return null;
@@ -50,7 +51,7 @@
  }
  function catalogue(all){
   if(groups.size)return groups;
-  for(const g of [area,crop,harvest,Fusarium.group,site,water,market,'Landwirtschaft im Kreis','Weitere Schutzgebiete'])groups.set(g,[]);
+  for(const g of [area,crop,harvest,Fusarium.group,site,Farm.group,water,market,'Landwirtschaft im Kreis','Weitere Schutzgebiete'])groups.set(g,[]);
   for(const [key,s] of Object.entries(all)){
    if(key==='none')continue;
    const g=s.group||(key.startsWith('extra_')?'Weitere Schutzgebiete':['agShare','arableShare','overlapHa','overlapShare'].includes(key)?area:['density','income','middle','upper'].includes(key)?market:'Landwirtschaft im Kreis');
@@ -76,12 +77,13 @@
   ['VGR der Länder, Reihe 2 Band 3','https://www.statistikportal.de/de/vgrdl/ergebnisse-kreisebene/einkommen-kreise'],
   ['Regionalstatistik 12411-01-01-4 (CSV)','https://www.regionalstatistik.de/genesisws/downloader/00/tables/12411-01-01-4_00.csv'],
   ['BKG VG250-EW','https://gdz.bkg.bund.de/index.php/default/digitale-geodaten/verwaltungsgebiete/verwaltungsgebiete-1-250-000-mit-einwohnerzahlen-stand-31-12-vg250-ew-31-12.html'],
-  ['JKI · Ährenfusariose im Winterweizen',Fusarium.source]
+  ['JKI · Ährenfusariose im Winterweizen',Fusarium.source],...Farm.sources
  ].map(([title,url])=>({title,url}));
  function credits(keys){
   const active=new Set(keys.map(k=>specs[k]?.group));
   return [
    active.has(Fusarium.group)&&Fusarium.credit,
+   active.has(Farm.group)&&Farm.credit,
    (active.has(crop)||active.has(site)||keys.some(k=>/^fus(Density|Climate)(Wheat|Base)/.test(k)))&&'DLR CropTypes 2025 V2.1 · Gessner et al. (2025), Asam et al. (2022) · CC BY 4.0',
    active.has(site)&&'BÜK250 V6.0 und Datenbank V1.0 (2024), PEGWasser1000_250 · © BGR, Hannover',
    active.has(water)&&'WasserBLIcK/BfG & Länder · WRRL 2022–2027 · CC BY 4.0',
@@ -93,6 +95,7 @@
  const link=i=>'<a target="_blank" rel="noopener" href="'+esc(sources[i].url)+'">'+esc(sources[i].title)+' ↗</a>';
  const methods=`<h3 id="regionalMethods">Kreisindikatoren · 14.12.2026</h3>
  ${Fusarium.methods}
+ ${Farm.methods}
  <p>Die Farbe stellt jeweils einen Wert für den ganzen Kreis dar. Filter lassen sich unabhängig davon kombinieren. Die Klassengrenzen dienen der Darstellung. Schraffur bedeutet fehlende oder räumlich nicht vergleichbare Daten.</p>
  <p><b>Acker und Schutzflächen.</b> Die Flächenbilanz verwendet die gewählte Datengrundlage. „In Natur- oder Wasserschutzgebieten“ zählt die Vereinigung von NSG und WSG, die Schnittmenge nur einmal. FFH und Vogelschutz sind getrennt auswählbar. Ihre Anteile können sich überlappen. Für WSG gelten die Schutzgebiete der jeweiligen Kartenansicht mit allen verfügbaren Zonen zusammen. Auch ${link(3)} behandelt die Zonen gemeinsam. Die Studie ersetzt hier keine amtlichen Grenzen. Ein Schutzgebiet ist kein Nachweis für das tatsächliche Einzugsgebiet eines Brunnens.</p>
  <p><b>Kulturen im Wasserschutzgebiet (WSG).</b> Eigene Verschneidung der unvereinfachten WSG je Kreis mit ${link(0)} (CC BY 4.0, ${link(1)}, ${link(2)}). Maßgeblich ist der Mittelpunkt der 10-m-Zelle. 100 Zellen entsprechen ungefähr einem Hektar. Winterweizen hat Code 11, Kartoffeln 50, Zuckerrüben 60 und Raps 71. Die Summe der letzten drei zählt jede Zelle einmal.</p>

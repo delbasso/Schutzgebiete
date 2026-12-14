@@ -1,13 +1,13 @@
 'use strict';
 (() => {
-const S={...Fusarium.layers,...window.STANDORT_DATA}, cache=new Map();let selected='none',catchment=false;
+const S={...Farm.layers,...Fusarium.layers,...window.STANDORT_DATA}, cache=new Map();let selected='none',catchment=false;
 const box=document.createElement('section');box.id='standortControls';
 box.innerHTML=`<label class="field" for="standortTheme">Standort & Wasser · Flächenebene</label><select id="standortTheme"><option value="none">Keine zusätzliche Standortebene</option>${Object.entries(S).filter(([k])=>k!=='catchment').map(([k,s])=>`<option value="${k}">${esc(s.title)}</option>`).join('')}</select><p id="standortStatus" role="status" hidden></p><details id="standortLegend" hidden><summary>Legende</summary><div class="transfer-legend"></div></details><label class="layer"><span><i class="catchment-key"></i>Trinkwassereinzugsgebiete · Bayern</span><input id="catchmentLayer" type="checkbox"></label><small id="catchmentCoverage" hidden></small>`;
 $('transferControls').append(box);
 function load(key){
  if(window.STANDORT_IMAGES?.[key])return Promise.resolve();
  if(cache.has(key))return cache.get(key);
- const promise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=S[key].file+(S[key].fusKey?'?v=20261214-fus1':'?v=20261210-standort1');script.onload=()=>window.STANDORT_IMAGES?.[key]?resolve():reject(Error('Ebene enthält kein Kartenbild.'));script.onerror=()=>{script.remove();cache.delete(key);reject(Error('Ebene konnte nicht geladen werden.'))};document.head.append(script)});
+ const promise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=S[key].file+(S[key].farmKey?'?v=20261214-farm1':S[key].fusKey?'?v=20261214-fus1':'?v=20261210-standort1');script.onload=()=>window.STANDORT_IMAGES?.[key]?resolve():reject(Error('Ebene enthält kein Kartenbild.'));script.onerror=()=>{script.remove();cache.delete(key);reject(Error('Ebene konnte nicht geladen werden.'))};document.head.append(script)});
  cache.set(key,promise);return promise;
 }
 async function update(){
@@ -24,17 +24,19 @@ function draw(){
  const svg=$('map');svg.querySelectorAll('#standortRaster,#standortCatchment,#standortDefs').forEach(x=>x.remove());
  const details=$('standortLegend');details.hidden=selected==='none';
  if(selected!=='none'){
-  const s=S[selected];details.querySelector('summary').textContent=s.fusKey?'Winterweizen · '+s.stamp:'Legende · '+s.unit+' · '+s.stamp;
-  details.querySelector('div').innerHTML=`${s.fusKey?'':'<small>'+esc(s.stamp)+'</small>'}${s.legend.map(b=>`<span><i style="--swatch:${b.color}"></i>${esc(b.label)}</span>`).join('')}<small>Ungefärbt: keine Daten / nicht abgedeckt</small>`;
+  const s=S[selected];details.querySelector('summary').textContent=s.farmKey?s.title:s.fusKey?'Winterweizen · '+s.stamp:'Legende · '+s.unit+' · '+s.stamp;
+  details.querySelector('div').innerHTML=`${s.fusKey?'':'<small>'+esc(s.stamp)+'</small>'}${s.legend.map(b=>`<span><i style="--swatch:${b.color}"></i>${esc(b.label)}</span>`).join('')}${s.farmKey?'':'<small>Ungefärbt: keine Daten / nicht abgedeckt</small>'}`;
   details.title=s.note;
   if(s.fusKey)details.querySelector('div').insertAdjacentHTML('beforeend','<small>Historische Gefährdung bei Winterweizen. Keine aktuelle Prognose.</small><small>'+esc(s.credit)+'</small>');
+  if(s.farmKey)details.querySelector('div').insertAdjacentHTML('beforeend','<small>'+esc(s.note)+'</small><small>'+esc(s.credit)+'</small><small class="farm-map-actions"><button type="button" class="text-btn" data-farm-table>PSM-Tabelle ↗</button><button type="button" class="text-btn" data-hide-partners></button></small>');
+  if(s.farmKey)syncFarmButtons();
  }
  $('catchmentCoverage').hidden=!catchment;$('catchmentCoverage').textContent=D.root==='BW'?'Nur Bayern verfügbar – in der BW-Detailansicht keine Darstellung.':'Nur Bayern · laufende Erfassung; fehlende Schraffur ist kein Negativnachweis.';
  if(selected==='none'&&!catchment)return;
  const defs=svgEl('defs',{id:'standortDefs'}),clip=svgEl('clipPath',{id:'standortClip',clipPathUnits:'userSpaceOnUse'});
  clip.append(svgEl('path',{d:D.layers[D.root],'fill-rule':'evenodd','clip-rule':'evenodd'}));defs.append(clip);svg.append(defs);
  if(selected!=='none'){
-  const img=image(selected,'standortClip');if(img){img.id='standortRaster';img.setAttribute('pointer-events','none');svg.insertBefore(img,svg.children[1]||null)}
+  const img=image(selected,'standortClip');if(img){img.id='standortRaster';img.setAttribute('pointer-events','none');svg.insertBefore(img,(S[selected].farmKey?svg.querySelector('.county-hit'):svg.children[1])||null)}
  }
  if(catchment&&D.root==='DE'){
   const img=image('catchment','standortClip');if(img){img.id='standortCatchment';img.setAttribute('pointer-events','none');svg.insertBefore(img,svg.querySelector('.county-hit')||null)}
@@ -46,7 +48,22 @@ window.Transfer.refresh=()=>{refresh();draw()};window.Transfer.activeTheme=()=>a
 window.Transfer.methodsHTML=()=>methods()+methodsHTML();
 window.Transfer.exportInfo=()=>({...exportInfo(),environment:selected==='none'?null:S[selected],catchment:catchment&&D.root==='DE'?S.catchment:null});
 window.Standort={clear:()=>{selected='none';$('standortTheme').value='none';$('standortStatus').hidden=true},ready:()=>Promise.all([...(selected==='none'?[]:[selected]),...(catchment?['catchment']:[])].map(load)).then(draw)};
-$('standortTheme').onchange=e=>{const next=e.target.value;if(next!=='none'){$('transferMetric').value='none';$('transferMetric').dispatchEvent(new Event('change'))}selected=next;if(S[next]?.fusKey)$('standortLegend').open=true;$('standortTheme').value=next;update()};
+$('standortTheme').onchange=e=>{const next=e.target.value;if(next!=='none'){$('transferMetric').value='none';$('transferMetric').dispatchEvent(new Event('change'))}selected=next;if(S[next]?.fusKey||S[next]?.farmKey)$('standortLegend').open=true;$('standortTheme').value=next;update()};
 $('catchmentLayer').onchange=e=>{catchment=e.target.checked;update()};
+let previousGroups=[];
+const partnerBoxes=()=>[...document.querySelectorAll('input[data-partner-group]')];
+function syncFarmButtons(){
+ const button=box.querySelector('[data-hide-partners]');
+ if(button)button.textContent=partnerBoxes().some(el=>el.checked)?'Partner ausblenden':'Partner einblenden';
+}
+box.addEventListener('click',e=>{
+ if(e.target.closest('[data-farm-table]'))document.querySelector('.table-nav [aria-controls="farmTable"]').click();
+ if(!e.target.closest('[data-hide-partners]'))return;
+ const all=partnerBoxes(),on=all.filter(el=>el.checked);
+ if(on.length)previousGroups=on;
+ for(const el of on.length?on:previousGroups.length?previousGroups:all)el.click();
+ syncFarmButtons();
+});
+partnerBoxes().forEach(el=>el.addEventListener('change',syncFarmButtons));
 render();
 })();

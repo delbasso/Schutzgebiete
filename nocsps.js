@@ -41,7 +41,9 @@
    </ul>
    <dl></dl></details></div>`;
  $('topicCards').prepend(card);
- const keyBox=document.createElement('div');keyBox.className='no-map-key';keyBox.hidden=true;
+ const keyBox=document.createElement('details');keyBox.className='no-map-key';keyBox.hidden=true;
+ keyBox.innerHTML='<summary></summary><div class="key-body"></div>';
+ keyBox.addEventListener('keydown',e=>{if(e.key==='Escape'){keyBox.open=false;keyBox.firstElementChild.focus()}});
  document.querySelector('.map-wrap').append(keyBox);
  const preset=$('noPreset'),list=$('noRules');
  let source=[],level=1;
@@ -215,7 +217,12 @@
   $('noAll').disabled=fields.every(f=>f.check.checked);
   $('noHint').textContent=active&&!n?'Kein Treffer. Grenze lockern, Kriterium abwählen oder „Weit“ wählen.':'WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet';
   keyBox.hidden=!active;
-  keyBox.innerHTML=active?'<i></i>'+n+' Treffer'+(unknown?'<i class="unknown"></i>'+unknown+' offen':''):'';
+  if(active){
+   const key=criteriaKey(report.rules);
+   keyBox.firstElementChild.innerHTML='<i></i>'+n+(n===1?' Kreis':' Kreise')+' · '+key.title+(unknown?'<i class="unknown"></i>'+unknown+' offen':'');
+   keyBox.lastElementChild.innerHTML='<table aria-label="Aktive Kreiskriterien"><tbody>'+key.entries.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+esc(r.value)+'</td></tr>').join('')+'</tbody></table>'+
+    key.notes.map(note=>'<small>'+esc(note)+'</small>').join('');
+  }else keyBox.open=false;
  }
  window.NocsPanel={sync,reset:()=>{
   level=1;preset.value='1';

@@ -141,6 +141,29 @@ function updateOrientation(){
  const hint='PNG '+width+' × '+Math.round(width*height/exportWidth)+' px · SVG '+(key==='high'?'mit Originalvektoren':'mit eingebettetem Kartenbild');
  if($('exportHint').textContent!==hint)$('exportHint').textContent=hint;
 }
+// Keep the interactive key and all export formats on the same filter snapshot.
+function criteriaKey(rules){
+ const compact={
+  arableShare:'Ackeranteil im Kreis',wsgShare:'Acker im WSG / Acker gesamt',
+  wheatArable:'Winterweizen am WSG-Acker',rootsArable:'Kartoffeln, Zuckerrüben und Raps am WSG-Acker',
+  yield5:'Winterweizenertrag 2021–2025',eitherRisk:'WSG-Acker mit hoher Erosionsgefahr oder schwerem Boden',
+  risk:'WSG-Acker mit hoher Erosionsgefahr',clay:'WSG-Acker mit schwerem Boden',
+  disposable:'Verfügbares Einkommen 2024',eitherShare:'Acker in NSG oder WSG / Acker gesamt',
+  nitrate:'Grundwasserfläche mit schlechtem Zustand wegen Nitrat'
+ };
+ const number=v=>v.toLocaleString('de-DE',{maximumFractionDigits:9});
+ const entries=rules.map(({key,min,max})=>{
+  const spec=window.Transfer.specs[key];
+  const value=min!=null&&max!=null?(min===max?'= '+number(min):number(min)+' bis '+number(max)):min!=null?'≥ '+number(min):'≤ '+number(max);
+  const label=compact[key]||spec.title;
+  const unit=compact[key]&&spec.unit.startsWith('%')?'%':spec.unit;
+  return {label,value:value+' '+unit};
+ });
+ const notes=[];
+ if(entries.some(r=>/WSG/.test(r.label)))notes.push('WSG = Wasserschutzgebiet');
+ if(entries.some(r=>/NSG/.test(r.label)))notes.push('NSG = Naturschutzgebiet');
+ return {title:rules.length===1?'Kriterium erfüllt':'Alle '+rules.length+' Kriterien erfüllt',entries,notes};
+}
 function legendItems(map,tr){
  const items=[];
  const add=(label,color,kind='area',symbol='')=>items.push({label,color,kind,symbol});
@@ -162,10 +185,6 @@ function legendItems(map,tr){
  if($('stateLines').checked&&D.states?.length)add('Landesgrenzen','#213e32','line');
  if($('county').checked)add('Kreisgrenzen','#465d50','thin');
  if(state.region!==D.root)add(regionName(),'#203e32','outline');
- if(tr.search?.rules?.length){
-  add('Treffer · '+tr.search.matches+' von '+GeoScope.counties().length+' Kreisen','#70b29b');
-  if(tr.search.unknown)add('Offene Daten · '+tr.search.unknown+' Kreise','#929f99','hatch');
- }
  if(map.querySelector('[data-search-saved]'))add('Gemerkt','#9a6018','line','6 4');
  if(map.querySelector('.county-label'))add('Kreisnamen','#2e453a','type');
  if(map.querySelector('[data-place]'))add('Städte und Orte','#26372f','dot');
@@ -192,6 +211,7 @@ function legendSymbol({kind,color,symbol}){
   const shape=kind==='point'?'<circle cx="12" r="12"':'<path d="M12 -14L26 0 12 14 -2 0Z"';
   return shape+' fill="'+color+'"/><text x="12" y="5" text-anchor="middle" fill="white" font-size="14" font-weight="700">'+esc(symbol)+'</text>';
  }
+ if(kind==='match')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="#70b29b" stroke="#084f40" stroke-width="2.4"/>';
  if(kind==='hatch')return '<rect x="1" y="-9" width="22" height="18" fill="white" stroke="'+color+'"/><path d="M1 0l9 -9M1 8l17 -17M8 9L23 -6M16 9l7 -7" stroke="'+color+'" stroke-width="1.6"/>';
  if(kind==='outline')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+color+'" fill-opacity=".14" stroke="'+color+'" stroke-width="2.5"'+dash+'/>';
  return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+color+'" stroke="#203e32" stroke-opacity=".22"/>';
@@ -216,7 +236,8 @@ function exportLayout(items,tr,{frame,ratio,height},credits){
  }
  const text=(x,y,s,size,weight=400,color='#233c36')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+weight+'" fill="'+color+'">'+esc(s)+'</text>';
  const columns=[];let col={svg:'',h:0};
- const colWidth=365,inner=colWidth-44;
+ const showCriteria=tr.search?.rules?.length&&(outputEnabled('outLegend')||outputEnabled('outRules'));
+ const colWidth=showCriteria?425:365,inner=colWidth-44;
  const sourceRows=outputEnabled('outSources')?lines('Quellen · '+credits.join(' · '),exportWidth-50,16,400):[];
  const contentHeight=height-(sourceRows.length?sourceRows.length*21+23:0);
  const wrapHeight=contentHeight;
@@ -230,6 +251,20 @@ function exportLayout(items,tr,{frame,ratio,height},credits){
   const headHeight=rows.length*25+9;
   const parts=[];
   for(const [i,item] of entries.entries()){
+   if(item.value){
+    const size=17,step=21;
+    ctx.font='600 '+size+'px Arial, sans-serif';
+    const valueWidth=Math.ceil(ctx.measureText(item.value).width);
+    const stacked=valueWidth>inner*.49;
+    const labels=lines(item.label,stacked?inner:inner-valueWidth-16,size,400);
+    const values=stacked?lines(item.value,inner,size,600):[item.value];
+    const y=i?0:headHeight;
+    const height=y+(labels.length+(stacked?values.length:0))*step+10;
+    const label=labels.map((v,j)=>text(0,y+size+j*step,v,size)).join('');
+    const value=values.map((v,j)=>'<text x="'+inner+'" y="'+(y+size+(j+(stacked?labels.length:0))*step)+'" font-weight="600" font-size="'+size+'" text-anchor="end" fill="#154e39">'+esc(v)+'</text>').join('');
+    parts.push([(i?'':head)+label+value+'<path d="M0 '+(height-5)+'h'+inner+'" stroke="#d7e4dc"/>',height]);
+    continue;
+   }
    const indent=item.kind?35:0,size=item.size||19;
    const content=lines(item.label,inner-indent,size,item.bold?600:400);
    const y=i?0:headHeight;
@@ -249,6 +284,14 @@ function exportLayout(items,tr,{frame,ratio,height},credits){
   col.h+=14;
  }
  if(outputEnabled('outRegion')&&!areaOptions.some(([id])=>outputEnabled(id)))section('Region',[{label:regionName()}]);
+ if(showCriteria){
+  const search=tr.search,key=criteriaKey(search.rules),total=GeoScope.counties().length;
+  const counts=search.matches+' von '+total+' Kreisen · '+search.scope;
+  const rows=[{kind:'match',label:key.title,bold:true,colorText:'#154e39'},{label:counts,size:17},...key.entries];
+  if(search.unknown)rows.push({kind:'hatch',color:'#929f99',label:'Offene Daten · '+search.unknown+(search.unknown===1?' Kreis':' Kreise'),size:17});
+  rows.push(...key.notes.map(label=>({label,size:15,colorText:'#516a5b'})));
+  section('Kreisauswahl',rows);
+ }
  if(items.length){
   const theme=items[0].kind==='heading';
   const n=theme?1+(tr.environment?tr.environment.legend.length:tr.bins.length):0;
@@ -269,7 +312,6 @@ function exportLayout(items,tr,{frame,ratio,height},credits){
   }
   section('Flächenbilanz',fields);
  }
- if(outputEnabled('outRules')&&tr.search?.rules?.length)section('Suchgrenzen',tr.search.rules.map(r=>({label:r.label,size:17})));
  if(col.h)columns.push(col);
  // Fit the unrotated map and the right-hand legend on one fixed-size page.
  const sideWidth=columns.length===2?600:columns.length*colWidth;
@@ -334,14 +376,16 @@ $('exportQuality').onchange=()=>{
  const p=currentProtection();
  for(const [id] of areaOptions)$(id).disabled=!p;
  const rules=window.Transfer?.exportInfo().search?.rules||[];
- $('outRules').disabled=!rules.length;
- $('outRules').parentElement.title=rules.length?'Aktive Suchgrenzen ausgeben':'Zuerst Suchgrenzen festlegen';
+ const withLegend=outputEnabled('outLegend');
+ $('outRules').disabled=!rules.length||withLegend;
+ $('outRules').parentElement.hidden=$('outRules').disabled;
+ $('criteriaHint').hidden=!rules.length||!withLegend;
  $('outStatsHint').textContent=!p?'Dafür Natur- oder Wasserschutzgebiete aktivieren.':areaOptions.some(([id])=>outputEnabled(id))?regionName()+' · '+titles[p]:'';
  $('outStatsHint').hidden=!$('outStatsHint').textContent;
  updateOrientation();
 };
-document.querySelector('.export-menu').addEventListener('change',()=>$('exportQuality').onchange());
-document.querySelector('.export-menu').addEventListener('toggle',()=>$('exportQuality').onchange());
+$('mapExportMenu').addEventListener('change',()=>$('exportQuality').onchange());
+$('mapExportMenu').addEventListener('toggle',()=>$('exportQuality').onchange());
 $('exportQuality').onchange();
 async function svgCanvas(svg,width,height){
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
@@ -393,7 +437,7 @@ $('previewBtn').onclick=async()=>{
   preview.style.width='min(96vw,1350px,max(370px,calc((95dvh - 100px) * '+(width/height)+' + 40px)))';
   preview.showModal();
  }catch(e){toast('Vorschau konnte nicht erstellt werden. '+e.message)}
- finally{btn.disabled=false;btn.textContent='Vorschau'}
+ finally{btn.disabled=false;btn.textContent='Kartenvorschau'}
 };
 $('previewEdit').onclick=()=>$('exportPreview').close();
 $('previewPrint').onclick=()=>{$('exportPreview').close();$('printBtn').click()};

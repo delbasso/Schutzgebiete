@@ -25,7 +25,18 @@
 #nocsPanel .no-info dt{font-weight:650;margin-top:6px}
 #nocsPanel .no-info dd{margin:1px 0}
 #noExtras button{display:block;text-align:left;white-space:normal}
-.no-map-key{position:absolute;right:10px;bottom:10px;pointer-events:none;display:flex;align-items:center;gap:5px;background:#fffffff5;padding:6px 9px;border-radius:6px;color:#23483d;font:600 11px system-ui;border:1px solid #d5e0d7}
+.no-map-key{position:absolute;right:10px;bottom:10px;max-width:calc(100% - 20px);background:#fffffff7;border-radius:6px;color:#23483d;font:600 11px system-ui;border:1px solid #c3d6c9;box-shadow:0 2px 6px #19372912}
+.no-map-key summary{display:flex;align-items:center;gap:5px;cursor:pointer;list-style:none;padding:7px 9px}
+.no-map-key summary::-webkit-details-marker{display:none}
+.no-map-key summary:after{content:'▴';margin-left:auto}
+.no-map-key[open] summary:after{content:'▾'}
+.no-map-key[open] summary{background:#e8f3ec}
+.no-map-key .key-body{width:min(330px,100%);box-sizing:border-box;padding:0 9px 8px;overflow:auto;max-height:min(50vh,385px);overscroll-behavior:contain}
+.no-map-key[open]{width:min(330px,calc(100% - 20px))}
+.no-map-key table{border-collapse:collapse;width:100%;margin-bottom:3px}
+.no-map-key th,.no-map-key td{border-bottom:1px solid #dfe9e1;background:none;color:#254938;text-align:left;white-space:normal;overflow-wrap:anywhere;vertical-align:top;padding:4px 2px;font:400 11px/1.35 system-ui}
+.no-map-key td{font-weight:650;text-align:right;width:36%;font-variant-numeric:tabular-nums}
+.no-map-key small{display:block;color:#526960;font:400 10.5px/1.35 system-ui}
 .no-map-key[hidden]{display:none}
 .no-map-key i{width:12px;height:12px;background:#70b29b;border:1px solid #084f40;border-radius:2px}
 .no-map-key i.unknown{background:repeating-linear-gradient(135deg,#a4afaa 0 2px,#f6f7f5 2px 5px);border-color:#929f99;margin-left:4px}

@@ -74,3 +74,10 @@
 #topicCards .map-topic>summary span{min-width:0}
 #topicCards #partnerControls .section-title{margin:1px 0 3px}
 #topicCards>#transferControls[hidden]{display:none}
+
+.table-mode #topicCards>#mapExportMenu{display:none}
+#topicCards #mapExportMenu .exports{grid-template-columns:1fr 1fr 1.6fr}
+#topicCards #mapExportMenu #printBtn{background:#215641;color:white;border-color:#215641;font-weight:600}
+#topicCards #mapExportMenu #criteriaHint{color:#245942;margin:0}
+#topicCards #csvOptions button{font-size:11px;padding:6px 3px}
+#topicCards .export-menu summary{color:#174a39}

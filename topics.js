@@ -3,7 +3,7 @@
  const T=window.Transfer,scope=document.querySelector('.controls'),tone=$('transferMetric'),layer=$('standortTheme');
  const deck=document.createElement('div'), cards=[], metrics=new Map(), maps=new Map();
  deck.id='topicCards';
- const reset=$('resetTools'),exportsMenu=scope.querySelector('.export-menu');
+ const reset=$('resetTools');
  scope.prepend(deck);
  function card(title,...parts){
   const block=document.createElement('details'),head=document.createElement('summary'),body=document.createElement('div');
@@ -113,7 +113,7 @@
  tableLink(water,'Wasserentnahmeentgelte','wasserentnahme');
  group(other,'Bevölkerung & Einkommen','Bevölkerung & Einkommen');
  tableLink(other,'Nachhaltigkeit der Bäckereien','foerderung','bakery');
- exportsMenu.classList.add('map-topic');deck.append(exportsMenu);scope.append(reset);
+ deck.append($('mapExportMenu'),$('csvMenu'));scope.append(reset);
  function change(el,value){
   el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
  }

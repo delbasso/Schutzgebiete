@@ -26,15 +26,19 @@
   <div class="card-content">
    <div class="no-result"><strong id="noCount" role="status"></strong><button type="button" class="text-btn" id="noTable">Kreise ansehen ↗</button></div>
    <div id="noScope"></div>
-   <div class="no-options"><select id="noPreset" aria-label="Vorgaben für die Grenzwerte">
+   <div class="no-options"><div id="noPresetBox"><select id="noPreset" aria-label="Vorgaben für die Grenzwerte" aria-describedby="noPresetTip">
     <option value="1">Mitte · Median</option><option value="0">Weit · Quartile</option><option value="2">Eng · Quartile</option><option value="custom" disabled>Individuell</option>
-   </select><button type="button" id="noAll">Alle 9</button><button type="button" id="noClear">Abwählen</button></div>
+   </select><button type="button" id="noPresetInfo" aria-label="Grenzwerte erklärt" aria-describedby="noPresetTip" aria-controls="noPresetTip" aria-expanded="false">i</button></div><button type="button" id="noAll">Alle 9</button><button type="button" id="noClear">Abwählen</button></div>
    <div id="noRules"></div><div id="noExtras" hidden></div>
    <small id="noHint">WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet</small>
    <details class="no-info"><summary>Grenzen und Bezugsflächen</summary>
-   <p>Alle Häkchen gelten gleichzeitig. ≥ setzt ein Minimum, ≤ ein Maximum. „Ohne Haken“ gibt an, wie viele Kreise dazukämen, wenn du nur dieses Kriterium abwählst.</p>
-   <p>Vorschläge aus den bundesweiten Kreiswerten, gerundet. „Weit“ lässt je Kriterium ungefähr drei Viertel zu, „Mitte“ die Hälfte und „Eng“ ein Viertel. Jeder Wert ist änderbar.</p>
-   <p>Die Auswahl ist eine Vorstudie auf Kreisebene. Die Merkmale können unterschiedliche Flächen betreffen.</p>
+   <ul class="no-summary">
+    <li>Treffer nur bei Erfüllung aller angehakten Kriterien</li>
+    <li>≥ Mindestwert · ≤ Höchstwert</li>
+    <li>„Ohne Haken +n“ · zusätzliche Treffer beim Abwählen dieses Kriteriums</li>
+    <li>Bundesweite Vergleichswerte, auch bei Auswahl eines Bundeslands</li>
+    <li>Vorstudie auf Kreisebene · keine Bewertung einzelner Schläge</li>
+   </ul>
    <dl></dl></details></div>`;
  $('topicCards').prepend(card);
  const keyBox=document.createElement('div');keyBox.className='no-map-key';keyBox.hidden=true;
@@ -42,6 +46,63 @@
  const preset=$('noPreset'),list=$('noRules');
  let source=[],level=1;
  const decimal=v=>String(v).replace('.',',');
+ function initPresetInfo(){
+  const box=$('noPresetBox'),button=$('noPresetInfo');
+  const tip=document.createElement('div');
+  tip.id='noPresetTip';tip.hidden=true;tip.setAttribute('role','tooltip');
+  const examples=['Weit','Mitte','Eng'].map((name,i)=>
+   `<tr data-level="${i}"><th scope="row">${name}</th><td>${[75,50,25][i]} %</td><td>≥ ${decimal(quartiles.arableShare[i])} %</td><td>≤ ${decimal(quartiles.yield5[2-i])}</td></tr>`).join('');
+  tip.innerHTML=`<strong>Grenzwerte je Kriterium</strong>
+   <table aria-label="Vorgaben mit zwei Beispielen">
+   <thead><tr><th scope="col">Auswahl</th><th scope="col">Passende<br>Kreise*</th><th scope="col">Ackeranteil<br>im Kreis</th><th scope="col">Winterweizen<br>Ertrag in dt/ha</th></tr></thead>
+   <tbody>${examples}<tr data-level="custom"><th scope="row">Individuell</th><td colspan="3">Automatisch bei Änderung von Wert oder Richtung</td></tr></tbody></table>
+   <div class="no-scale">≥ mindestens &nbsp; · &nbsp; ≤ höchstens</div>
+   <div>Median · mittlerer Wert der sortierten Kreiswerte</div>
+   <div>Unteres und oberes Quartil · Grenzen bei 25 % und 75 %</div>
+   <small>* Richtwert pro Kriterium · bundesweit nur Kreise mit gültigem Wert</small>
+   <small>Treffer = alle angehakten Kriterien erfüllt</small>`;
+  document.body.append(tip);
+  let pinned=false,timer;
+  function place(){
+   if(tip.hidden)return;
+   const r=box.getBoundingClientRect(),side=card.getBoundingClientRect();
+   if(!box.getClientRects().length||r.bottom<0||r.top>innerHeight){hide();return}
+   const right=side.right+14,w=tip.offsetWidth,h=tip.offsetHeight;
+   const beside=right+w<=innerWidth-8;
+   const left=beside?right:Math.max(8,Math.min(r.left,innerWidth-w-8));
+   const top=beside?r.top-12:r.bottom+h+12<=innerHeight?r.bottom+6:r.top-h-6;
+   tip.style.left=left+'px';
+   tip.style.top=Math.max(8,Math.min(top,innerHeight-h-8))+'px';
+  }
+  function show(){
+   clearTimeout(timer);
+   tip.hidden=false;
+   for(const tr of tip.querySelectorAll('tr[data-level]'))tr.classList.toggle('current',tr.dataset.level===preset.value);
+   button.setAttribute('aria-expanded','true');
+   place();
+  }
+  function hide(){
+   clearTimeout(timer);pinned=false;tip.hidden=true;button.setAttribute('aria-expanded','false');
+  }
+  function leave(){
+   clearTimeout(timer);
+   timer=setTimeout(()=>{if(!pinned&&!box.matches(':focus-visible, :has(:focus-visible)'))hide()},240);
+  }
+  for(const el of [box,tip]){
+   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});
+   el.addEventListener('pointerleave',leave);
+  }
+  box.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))show()});
+  box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))leave()});
+  button.onclick=()=>{if(pinned)hide();else{pinned=true;show()}};
+  preset.addEventListener('change',()=>{if(!tip.hidden)show()});
+  document.addEventListener('pointerdown',e=>{if(!tip.hidden&&!box.contains(e.target)&&!tip.contains(e.target))hide()},true);
+  document.addEventListener('keydown',e=>{if(!tip.hidden&&(e.key==='Escape'||(pinned&&e.key==='Tab')))hide()});
+  window.addEventListener('resize',place);
+  window.addEventListener('scroll',e=>{if(!tip.hidden&&e.target!==tip)hide()},true);
+  card.addEventListener('toggle',()=>{if(!card.open)hide()});
+ }
+ initPresetInfo();
  const suggest=(key,side)=>decimal(quartiles[key][side==='min'?level:2-level]);
  function chip(el,txt){if(el.textContent!==txt)el.textContent=txt}
  const fields=definitions.map(([key,name,side,description,unit='%'])=>{

@@ -47,3 +47,24 @@
 #nocsPanel .no-name .no-site-label{display:block;color:#385947;font-size:10px}
 #nocsPanel .no-rule:has(.no-dir:disabled) small{cursor:pointer;text-decoration:underline}
 #nocsPanel .no-rule:has(.no-dir:disabled) select.no-dir,#nocsPanel .no-rule input[type=text]:disabled{color:#5d7064;background:#e6eeea}
+
+#noPresetBox{display:flex;flex:1;align-items:center;gap:4px;min-width:0}
+#nocsPanel #noPresetBox select{min-width:0;width:100%;padding-inline:3px}
+#nocsPanel .no-options #noPresetInfo{display:grid;place-items:center;flex:none;width:22px;height:22px;padding:0;border:1px solid #91b1a1;border-radius:50%;color:#235841;background:#eff6f1;font:italic 700 15px/1 Georgia,serif;cursor:help}
+#nocsPanel .no-options #noPresetInfo:is(:hover,[aria-expanded=true]){background:#215641;color:white}
+#nocsPanel .no-summary{margin:5px 0;padding-left:15px}
+#nocsPanel .no-summary li{margin:3px 0}
+#noPresetTip{position:fixed;z-index:1100;box-sizing:border-box;width:min(368px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px;background:white;border:1px solid #bbd0c3;border-radius:9px;box-shadow:0 6px 24px #163f3024;font:12px/1.4 system-ui;color:#26473b}
+#noPresetTip[hidden]{display:none}
+#noPresetTip strong{font-size:14px}
+#noPresetTip table{width:100%;margin:7px 0 8px;table-layout:auto;border-collapse:collapse;line-height:1.28}
+#noPresetTip th,#noPresetTip td{padding:5px 4px;white-space:normal;font-size:11.5px;text-align:right;font-weight:450;border:0;border-bottom:1px solid #dfe7df;color:inherit;background:transparent;font-variant-numeric:tabular-nums}
+#noPresetTip th{font-weight:620}
+#noPresetTip thead{background:#e8f0ea}
+#noPresetTip th:first-child,#noPresetTip td[colspan]{text-align:left}
+#noPresetTip .current{background:#215641;color:white}
+#noPresetTip .no-scale{font-weight:600}
+#noPresetTip small{display:block;color:#475f54;font-size:11.5px;margin-top:5px}
+@media(max-width:1050px) and (min-width:721px){#nocsPanel .no-options button{padding-inline:3px}}
+@media(max-width:360px){#noPresetTip{padding:8px}#noPresetTip th,#noPresetTip td{padding:4px 2px;font-size:10px}}
+@media print{#noPresetTip{display:none!important}}

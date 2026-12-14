@@ -30,7 +30,7 @@ function pct(v){return v===null?'–':format(v,2)+' %'}
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').hidden=true,4500)}
 function svgEl(tag,attrs={}){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
 function drawCities(){window.PlaceLabels.draw($('map'),{data:D.root==='DE'?window.ATLAS_PLACES_DE:window.ATLAS_PLACES_BW,transform:{origin:D.root==='DE'?[4031.3,3551.5]:[4134.15,2964.4]},view:state.view,enabled:$('cities').checked})}
-function setView(v){state.view=v;$('map').setAttribute('viewBox',v.join(' '));drawCities();window.Transfer?.drawPoints()}
+function setView(v){state.view=v;$('map').setAttribute('viewBox',v.join(' '));drawCities();window.Transfer?.drawPoints();if($('exportOrientation').closest('details').open)updateOrientation()}
 function padded(b,p=.07){return [b[0]-b[2]*p,b[1]-b[3]*p,b[2]*(1+2*p),b[3]*(1+2*p)]}
 function drawMap(){
  const svg=$('map');svg.replaceChildren();
@@ -112,6 +112,33 @@ $('sourcesBtn').onclick=openSources;$('dataBtn').onclick=()=>{$('sourcesDialog')
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 const exportLevels={small:{width:1200,label:'Kompakt'},medium:{width:2000,label:'Standard'},high:{width:3200,label:'Hoch'}};
 const exportWidth=1600;
+// SVG uses xMidYMid meet. Include the visible margins of a zoomed view,
+// which can contain neighbouring districts outside the nominal viewBox.
+function exportFrame(rect=$('map').getBoundingClientRect()){
+ const [x,y,w,h]=state.view;
+ const scale=Math.min(rect.width/w,rect.height/h)||1;
+ const vw=rect.width/scale||w,vh=rect.height/scale||h;
+ let frame=[x+(w-vw)/2,y+(h-vh)/2,vw,vh];
+ const [bx,by,bw,bh]=D.bounds;
+ const whole=frame[0]<=bx&&frame[1]<=by&&frame[0]+vw>=bx+bw&&frame[1]+vh>=by+bh;
+ // Only remove empty space outside the full atlas. Keep its markers clear of the edge.
+ if(whole)frame=padded(D.bounds,.045);
+ const ratio=frame[3]/frame[2];
+ const automatic=ratio>=1?'portrait':'landscape';
+ const choice=$('exportOrientation').value;
+ const orientation=choice==='auto'?automatic:choice;
+ const height=Math.round(exportWidth*(orientation==='portrait'?Math.SQRT2:1/Math.SQRT2));
+ return {frame,ratio,automatic,orientation,height};
+}
+function updateOrientation(){
+ const {automatic,height}=exportFrame();
+ const label='Automatisch · '+(automatic==='portrait'?'Hochformat':'Querformat');
+ const option=$('exportOrientation').options[0];
+ if(option.textContent!==label)option.textContent=label;
+ const key=$('exportQuality').value,width=exportLevels[key].width;
+ const hint='PNG '+width+' × '+Math.round(width*height/exportWidth)+' px · SVG '+(key==='high'?'mit Originalvektoren':'mit eingebettetem Kartenbild');
+ if($('exportHint').textContent!==hint)$('exportHint').textContent=hint;
+}
 function legendItems(map,tr){
  const items=[];
  const add=(label,color,kind='area',symbol='')=>items.push({label,color,kind,symbol});
@@ -166,7 +193,7 @@ function legendSymbol({kind,color,symbol}){
 }
 const areaOptions=[['outTotal','TOTAL','Gesamtfläche'],['outAg','AGRICULTURE','Landwirtschaft'],['outArable','ARABLE','Ackerland']];
 function outputEnabled(id){return $(id).checked&&!$(id).disabled}
-function exportLayout(items,tr,ratio,credits){
+function exportLayout(items,tr,{frame,ratio,height},credits){
  const ctx=document.createElement('canvas').getContext('2d');
  function lines(value,limit,size,weight){
   ctx.font=weight+' '+size+'px Arial, sans-serif';
@@ -185,8 +212,9 @@ function exportLayout(items,tr,ratio,credits){
  const text=(x,y,s,size,weight=400,color='#233c36')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+weight+'" fill="'+color+'">'+esc(s)+'</text>';
  const columns=[];let col={svg:'',h:0};
  const colWidth=365,inner=colWidth-44;
- const baseHeight=(exportWidth-colWidth)*ratio;
- const wrapHeight=Math.max(780,baseHeight);
+ const sourceRows=outputEnabled('outSources')?lines('Quellen · '+credits.join(' · '),exportWidth-50,16,400):[];
+ const contentHeight=height-(sourceRows.length?sourceRows.length*21+23:0);
+ const wrapHeight=contentHeight;
  function block(svg,h){
   if(col.h&&col.h+h>wrapHeight-36&&columns.length===0){columns.push(col);col={svg:'',h:0}}
   col.svg+='<g transform="translate(0 '+col.h+')">'+svg+'</g>';col.h+=h;
@@ -238,29 +266,27 @@ function exportLayout(items,tr,ratio,credits){
  }
  if(outputEnabled('outRules')&&tr.search?.rules?.length)section('Suchgrenzen',tr.search.rules.map(r=>({label:r.label,size:17})));
  if(col.h)columns.push(col);
- // Keep the map aspect ratio even when many options require two columns.
+ // Fit the unrotated map and the right-hand legend on one fixed-size page.
  const sideWidth=columns.length===2?600:columns.length*colWidth;
- const mapWidth=exportWidth-sideWidth,mapHeight=Math.round(mapWidth*ratio);
- const factor=sideWidth?Math.max(.82,Math.min(sideWidth/(columns.length*colWidth),mapHeight/(Math.max(...columns.map(c=>c.h))+30))):1;
- let height=Math.max(mapHeight,...columns.map(c=>Math.ceil((c.h+30)*factor)));
+ const available=exportWidth-sideWidth;
+ const mapWidth=Math.min(available,contentHeight/ratio),mapHeight=mapWidth*ratio;
+ const mapX=(available-mapWidth)/2,mapY=(contentHeight-mapHeight)/2;
+ const tallest=Math.max(0,...columns.map(c=>c.h));
+ const factor=sideWidth?Math.min(sideWidth/(columns.length*colWidth),(contentHeight-34)/tallest):1;
+ const top=Math.max(17,Math.min(mapY+17,contentHeight-tallest*factor-17));
  let svg=columns.map((c,i)=>{
-  const left=mapWidth+i*sideWidth/columns.length;
-  return '<path d="M'+left+' 0v'+height+'" stroke="#d7e0da"/><g transform="translate('+(left+18)+' 17) scale('+factor+')">'+c.svg+'</g>';
+  const left=available+i*sideWidth/columns.length;
+  return '<path d="M'+left+' 0v'+contentHeight+'" stroke="#d7e0da"/><g transform="translate('+(left+18)+' '+top+') scale('+factor+')">'+c.svg+'</g>';
  }).join('');
- const mapY=Math.round((height-mapHeight)/2);
  if(outputEnabled('outScale')){
-  const scale=Math.min(mapWidth/state.view[2],mapHeight/state.view[3]);
+  const scale=mapWidth/frame[2];
   const max=160/scale,unit=10**Math.floor(Math.log10(max));
   const km=([5,2,1].find(n=>n*unit<=max)||1)*unit,len=km*scale;
   const label=km<1?format(km*1000)+' m':format(km)+' km';
-  svg+='<g transform="translate(18 '+(mapY+mapHeight-66)+')"><rect width="'+(len+26)+'" height="50" rx="5" fill="white" opacity=".92"/>'+text(13,22,label,17,600)+'<path d="M13 31v10m0 -5h'+len+'m0 -5v10" fill="none" stroke="#233c36" stroke-width="2"/></g>';
+  svg+='<g transform="translate('+(mapX+18)+' '+(mapY+mapHeight-66)+')"><rect width="'+(len+26)+'" height="50" rx="5" fill="white" opacity=".92"/>'+text(13,22,label,17,600)+'<path d="M13 31v10m0 -5h'+len+'m0 -5v10" fill="none" stroke="#233c36" stroke-width="2"/></g>';
  }
- if(outputEnabled('outSources')){
-  const rows=lines('Quellen · '+credits.join(' · '),exportWidth-50,16,400);
-  svg+=rows.map((s,i)=>text(22,height+28+i*21,s,16,400,'#50615b')).join('');
-  height+=rows.length*21+23;
- }
- return {mapWidth,mapHeight,mapY,height,svg};
+ svg+=sourceRows.map((s,i)=>text(22,contentHeight+28+i*21,s,16,400,'#50615b')).join('');
+ return {mapWidth,mapHeight,mapX,mapY,available,contentHeight,height,svg};
 }
 function exportSnapshot(){
  const map=$('map'),rect=map.getBoundingClientRect();
@@ -270,7 +296,9 @@ function exportSnapshot(){
  for(const attr of ['id','role','tabindex','aria-label'])clone.removeAttribute(attr);
 
  clone.setAttribute('overflow','hidden');
- // Retain the current viewBox and label positions. Convert screen strokes to map units once.
+ const page=exportFrame(rect);
+ clone.setAttribute('viewBox',page.frame.join(' '));
+ // Retain label positions and convert screen strokes to map units once.
  const scale=map.getScreenCTM().a;
  for(const p of clone.querySelectorAll('[vector-effect="non-scaling-stroke"]')){
   p.removeAttribute('vector-effect');
@@ -289,22 +317,22 @@ function exportSnapshot(){
  const credits=[D.root==='DE'?'WasserBLIcK/BfG & Länder · BfN nach Angaben der Länder · © BKG (2026) · CC BY 4.0 / dl-de/by-2-0':'Grundlage: UIS der LUBW · MLR (2026), dl-de/by-2-0 · © BKG (2026), dl-de/by-2-0 / LBM: CC BY 4.0',
   window.BAKERY_NETWORKS?.attribution,tr.additionalProtection?.length&&tr.additionalProtectionCredit,tr.environment?.credit,tr.catchment?.credit,
   map.querySelector('[data-place]')&&'GeoNames (CC BY 4.0) · https://www.geonames.org/', 'Eigene Darstellung · https://delbasso.github.io/Schutzgebiete/'].filter(Boolean);
- const layout=exportLayout(items,tr,rect.height/rect.width,credits);
+ const layout=exportLayout(items,tr,page,credits);
  clone.setAttribute('width',layout.mapWidth);clone.setAttribute('height',layout.mapHeight);
- const meta=JSON.stringify({credits,definition:definition().title,region:regionName(),viewBox:clone.getAttribute('viewBox'),
+ const meta=JSON.stringify({credits,orientation:page.orientation,definition:definition().title,region:regionName(),viewBox:clone.getAttribute('viewBox'),
   legend:items.map(i=>i.label),sources:[...sources.map(s=>({title:s[0],url:s[2]})),...(definition().sources||[])],
   additionalProtection:tr.additionalProtection,environment:tr.environment,catchment:tr.catchment,criteria:tr.search?.rules});
  return {clone,...layout,meta,filename:'Schutzgebiete_'+state.region+'_'+state.definition};
 }
 $('exportQuality').onchange=()=>{
- const key=$('exportQuality').value,p=currentProtection();
+ const p=currentProtection();
  for(const [id] of areaOptions)$(id).disabled=!p;
  const rules=window.Transfer?.exportInfo().search?.rules||[];
  $('outRules').disabled=!rules.length;
  $('outRules').parentElement.title=rules.length?'Aktive Suchgrenzen ausgeben':'Zuerst Suchgrenzen festlegen';
  $('outStatsHint').textContent=!p?'Dafür Natur- oder Wasserschutzgebiete aktivieren.':areaOptions.some(([id])=>outputEnabled(id))?regionName()+' · '+titles[p]:'';
  $('outStatsHint').hidden=!$('outStatsHint').textContent;
- $('exportHint').textContent='PNG '+exportLevels[key].width+' px breit · SVG '+(key==='high'?'mit Originalvektoren':'mit eingebettetem Kartenbild');
+ updateOrientation();
 };
 document.querySelector('.export-menu').addEventListener('change',()=>$('exportQuality').onchange());
 document.querySelector('.export-menu').addEventListener('toggle',()=>$('exportQuality').onchange());
@@ -324,7 +352,7 @@ async function preparedSvg(key,embed=false){
  }
  const svg='<svg xmlns="'+NS+'" width="'+exportWidth+'" height="'+height+'" viewBox="0 0 '+exportWidth+' '+height+'">'+
   '<metadata>'+esc(meta)+'</metadata><rect width="100%" height="100%" fill="white"/>'+
-  '<g transform="translate(0 '+mapY+')"><rect width="'+mapWidth+'" height="'+mapHeight+'" fill="#eff2eb"/>'+map+'</g>'+
+  '<rect width="'+shot.available+'" height="'+shot.contentHeight+'" fill="#eff2eb"/><g transform="translate('+shot.mapX+' '+mapY+')">'+map+'</g>'+
   '<g font-family="Arial, sans-serif" fill="#233c36">'+shot.svg+'</g></svg>';
  return {svg,width,height:Math.round(width*height/exportWidth),meta,filename:shot.filename};
 }
@@ -354,7 +382,10 @@ $('previewBtn').onclick=async()=>{
   const {svg,width,height}=await preparedSvg('medium');
   const canvas=await svgCanvas(svg,width,height);
   const img=$('previewImage');img.src=canvas.toDataURL('image/png');await img.decode();
-  $('exportPreview').showModal();
+  const preview=$('exportPreview');
+  // Match the image height limit in export.css while leaving space for the controls.
+  preview.style.width='min(96vw,1350px,max(370px,calc((95dvh - 100px) * '+(width/height)+' + 40px)))';
+  preview.showModal();
  }catch(e){toast('Vorschau konnte nicht erstellt werden. '+e.message)}
  finally{btn.disabled=false;btn.textContent='Vorschau'}
 };
@@ -368,7 +399,14 @@ $('printBtn').onclick=async()=>{
   let container=$('printOutput');
   if(!container){container=document.createElement('div');container.id='printOutput';document.body.append(container)}
   const img=new Image();img.alt='Kartenausschnitt mit ausgewählten Angaben';
-  img.src=canvas.toDataURL('image/png');await img.decode();container.replaceChildren(img);window.print();
+  img.src=canvas.toDataURL('image/png');await img.decode();container.replaceChildren(img);
+  // A single page rule also works in print engines that ignore named pages.
+  let page=$('mapPrintFormat');
+  if(!page){page=document.createElement('style');page.id='mapPrintFormat';document.head.append(page)}
+  const portrait=height>width;
+  page.textContent='@media print{@page{size:A4 '+(portrait?'portrait':'landscape')+';margin:8mm}'+
+   'html,body,#printOutput{width:'+(portrait?190:280)+'mm!important;height:'+(portrait?280:190)+'mm!important}}';
+  window.print();
  }catch(e){toast('Druckansicht konnte nicht erstellt werden.')}finally{btn.disabled=false}
 };
 $('csvExport').onclick=()=>{const lines=[['Gebiet','Definition','Bezugsfläche','Schutztyp','Bezugsfläche ha','geschützt ha','Anteil Prozent']];for(const [id,rows]of Object.entries(definition().records)){const name=regionName(id);for(const r of rows)lines.push([name,definition().title,r.land_category,r.protection,r.denominator_ha,r.protected_ha,r.denominator_ha?100*r.protected_ha/r.denominator_ha:''])}const csv=lines.map(l=>l.map(v=>'"'+String(typeof v==='number'?String(v).replace('.',','):v).replaceAll('"','""')+'"').join(';')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`Kreise_${state.definition}.csv`)};
@@ -390,7 +428,7 @@ function validateDefinition(x){
 }
 $('dataUpload').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>12000000)throw Error('Datei ist größer als 12 MB.');const def=validateDefinition(JSON.parse(await f.text()));D.definitions.custom=def;let o=$('customOption');if(!o){o=document.createElement('option');o.id='customOption';o.value='custom';$('definition').append(o)}o.textContent='Eigene Daten · '+def.title;state.definition='custom';$('definition').value='custom';if(!def.records[state.region])state.region=D.root;$('region').value=state.region;$('removeCustom').hidden=false;$('importMessage').textContent='Definition geladen. Formale Prüfungen bestanden; keine amtliche Validierung.';render();toast('Eigene Definition geladen. Landwirtschaftsgeometrien sind für diesen Import nicht verfügbar.')}catch(err){$('importMessage').textContent=err.message}finally{e.target.value=''}};
 $('removeCustom').onclick=()=>{delete D.definitions.custom;$('customOption')?.remove();state.definition=D.defaultDefinition;$('definition').value=state.definition;$('removeCustom').hidden=true;$('importMessage').textContent='Eigene Definition entfernt.';render()};
-new ResizeObserver(()=>drawCities()).observe($('map'));
+new ResizeObserver(()=>{drawCities();updateOrientation()}).observe($('map'));
 function fitMapToViewport(){
  const header=document.querySelector('body>header'),top=document.querySelector('.workspace-top');
  // Document layout is independent of scroll position, so scrolling never resizes the map.

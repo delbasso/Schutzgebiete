@@ -2,13 +2,13 @@
 (()=>{
  const T=Transfer,C=RegionSearchCore,search=RegionSearch;
  // Fixed national reference, LBM 2021 incl. N214. Each row holds low, medium and high
- // requirements in that order. National percentiles 25/30/35 for minima,
- // 75/70/65 for maxima, interpolated and rounded to the control precision.
+ // requirements in that order. National percentiles 25/30/42 for minima,
+ // 75/70/58 for maxima, interpolated and rounded to the control precision.
  const thresholds={
-  arableShare:[15,17.5,20],wsgShare:[2.2,3,3.7],wheatArable:[7.5,9.4,11.3],
-  rootsArable:[17.4,16.2,14.9],yield5:[79.3,78.5,77.2],eitherRisk:[62.8,55.6,49.5],
-  risk:[54.2,49.2,41.4],clay:[2.4,0.7,0],disposable:[3065,3390,3775],
-  eitherShare:[2.5,3.3,3.9],nitrate:[53.1,46.4,37.5]
+  arableShare:[15,17.5,23.9],wsgShare:[2.2,3,4.6],wheatArable:[7.5,9.4,13.5],
+  rootsArable:[17.4,16.2,13.1],yield5:[79.3,78.5,75.7],eitherRisk:[62.8,55.6,39.8],
+  risk:[54.2,49.2,35.2],clay:[2.4,0.7,0],disposable:[3065,3390,4182],
+  eitherShare:[2.5,3.3,5],nitrate:[53.1,46.4,27.7]
  };
  const definitions=[
   ['arableShare','Ackerland im Kreis','min','Ackerfläche geteilt durch Kreisfläche.'],
@@ -56,7 +56,7 @@
   const tip=document.createElement('div');
   tip.id='noPresetTip';tip.hidden=true;tip.setAttribute('role','tooltip');
   const examples=presetNames.map((name,i)=>
-   `<tr data-level="${i}"><th scope="row">${name}</th><td>${[75,70,65][i]} %</td><td>≥ ${decimal(thresholds.arableShare[i])} %</td><td>≤ ${decimal(thresholds.yield5[i])}</td></tr>`).join('');
+   `<tr data-level="${i}"><th scope="row">${name}</th><td>${[75,70,58][i]} %</td><td>≥ ${decimal(thresholds.arableShare[i])} %</td><td>≤ ${decimal(thresholds.yield5[i])}</td></tr>`).join('');
   tip.innerHTML=`<strong>Wie streng ist die Auswahl?</strong>
    <table aria-label="Vorgaben mit zwei Beispielen">
    <thead><tr><th scope="col">Auswahl</th><th scope="col">Je Kriterium<br>passend*</th><th scope="col">Ackeranteil<br>im Kreis</th><th scope="col">Winterweizen<br>Ertrag in dt/ha</th></tr></thead>
@@ -264,8 +264,8 @@
   }
  }};
  // An explicitly opened demonstration must not overwrite previously saved filters.
- if(location.hash==='#nocsps-weit'){
-  card.open=true;level=0;preset.value='0';
+ if(location.hash==='#nocsps-weit'||location.hash==='#nocsps-hoch'){
+  card.open=true;level=location.hash==='#nocsps-hoch'?2:0;preset.value=String(level);
   for(const f of fields)f.val.value=suggest(f.key);
   apply(true,false);
  }else{

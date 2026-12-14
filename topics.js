@@ -46,7 +46,6 @@
  const protection=card('Schutzgebiete',$('nsg').closest('fieldset'),$('extraProtectionControls'),scope.querySelector('label[for="opacity"]'),$('opacity'));
  const agriculture=card('Landwirtschaft'), water=card('Wasser'),climate=card('Klima & Boden'),other=card('Weitere Kriterien');
  const catchment=$('catchmentLayer').closest('label');
- mirror(water,$('wsg'));
  water.append(catchment,$('catchmentCoverage'));
  mirror(water,scope.querySelector('[data-partner-group="water"]'));
  const partners=subsection(other,'Partner & Nachhaltigkeit',$('partnerControls'));
@@ -170,25 +169,7 @@
   }
  });
 
- let restored=null;
- function isolate(){
-  const nodes=[...scope.querySelectorAll('#nsg,#wsg,#overlap,#agriculture,#arable,[data-partner-group],[data-protection],#transferCentres,#catchmentLayer')];
-  const reset=!!restored;
-  const before=restored||{checks:nodes.map(n=>n.checked),tone:tone.value,layer:$('standortTheme').value};
-  const picks=reset?before.checks:nodes.map(n=>n.id==='overlap');
-  restored=reset?null:before;
-  for(const [i,n] of nodes.entries()){
-   if(n.checked===picks[i])continue;
-   if(layerIds.includes(n.id))n.checked=picks[i];else n.click();
-  }
-  if(tone.value!==(reset?before.tone:'none'))change(tone,reset?before.tone:'none');
-  if($('standortTheme').value!==(reset?before.layer:'none'))change($('standortTheme'),reset?before.layer:'none');
-  $('onlyBoth').textContent=reset?'Nur Schnittmenge anzeigen':'Vorherige Ebenen wiederherstellen';
-  $('overlap').dispatchEvent(new Event('change',{bubbles:true}));
- }
- $('onlyBoth').onclick=isolate;
  $('defaults').addEventListener('click',async()=>{
-  restored=null;$('onlyBoth').textContent='Nur Schnittmenge anzeigen';
   for(const el of deck.querySelectorAll('[data-partner-group]:checked,#transferCentres:checked,#catchmentLayer:checked,#bakeryTowns:checked'))el.click();
   $('showSaved').checked=false;
   $('partnerSearch').value='';$('partnerSearch').dispatchEvent(new Event('input'));

@@ -100,7 +100,6 @@ fillRegions();
 $('definition').addEventListener('change',async e=>{const data=D,key=e.target.value;$('definition').disabled=true;try{await ensureRasters(data,key);if(data===D){state.definition=key;render()}}catch(err){$('definition').value=state.definition;toast(err.message)}finally{$('definition').disabled=false;window.dispatchEvent(new Event('atlascontext'))}});$('region').addEventListener('change',e=>chooseRegion(e.target.value,true,false));
 for(const id of layerIds)$(id).addEventListener('change',render);$('opacity').addEventListener('input',render);
 $('defaults').onclick=()=>{for(const id of layerIds)$(id).checked=defaultVisibleLayers.has(id);$('opacity').value=80;render()};
-// The selection panel handles isolation and restoration of the intersection.
 function zoom(factor,point){const [x,y,w,h]=state.view;const nw=Math.max(2,Math.min(D.bounds[2]*1.6,w*factor)),k=nw/w;const p=point||{x:x+w/2,y:y+h/2};setView([p.x+(x-p.x)*k,p.y+(y-p.y)*k,nw,h*k])}
 $('zoomIn').onclick=()=>zoom(.75);$('zoomOut').onclick=()=>zoom(1.3);$('resetView').onclick=()=>chooseRegion(D.root);
 function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse())}

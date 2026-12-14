@@ -8,7 +8,7 @@
 #nocsPanel .no-options{margin:6px 0}
 #nocsPanel .no-options button,#nocsPanel .no-options select{padding:5px 6px;font-size:11px;min-width:0;white-space:nowrap;margin:0}
 #noPreset{flex:1;width:auto}
-#nocsPanel .no-rule{display:grid;grid-template-columns:14px minmax(0,1fr) 36px 46px 32px;align-items:center;gap:3px;padding:5px 1px;border-top:1px solid #e1e9e3;line-height:1.24}
+#nocsPanel .no-rule{display:grid;grid-template-columns:14px minmax(0,1fr) 35px 65px 32px;align-items:center;gap:3px;padding:5px 1px;border-top:1px solid #e1e9e3;line-height:1.24}
 #nocsPanel .no-rule.is-chosen{background:#edf6ef}
 #nocsPanel .no-rule input[type=checkbox]{width:14px;height:14px;cursor:pointer;margin:0;accent-color:#21654e}
 #nocsPanel .no-name label{font-size:11px;cursor:pointer;display:block;padding:2px 0}
@@ -44,13 +44,13 @@
 #topicCards .soil-fields select{width:100%;display:block;font-size:11px;margin:2px 0 6px}
 #topicCards .soil-fields small{display:block;color:#50695b;font-size:10.5px}
 @media(max-width:1050px){
- #nocsPanel .no-rule{grid-template-columns:14px minmax(0,1fr) 31px 43px 31px}
+ #nocsPanel .no-rule{grid-template-columns:14px minmax(0,1fr) 31px 62px 31px}
  #nocsPanel .no-options{flex-wrap:wrap}
  #nocsPanel .no-options select{min-width:95px}
  .no-map-key{bottom:38px}
 }
 @media(max-width:720px){
- #nocsPanel .no-rule{grid-template-columns:16px minmax(0,1fr) 40px 53px 34px}
+ #nocsPanel .no-rule{grid-template-columns:16px minmax(0,1fr) 40px 75px 34px}
  #nocsPanel .no-rule input[type=checkbox]{width:16px;height:16px}
  #nocsPanel .no-rule select,#nocsPanel .no-rule input[type=text],#nocsPanel .no-name label{font-size:12px;min-height:28px}
 }
@@ -79,3 +79,22 @@
 @media(max-width:1050px) and (min-width:721px){#nocsPanel .no-options button{padding-inline:3px}}
 @media(max-width:360px){#noPresetTip{padding:8px}#noPresetTip th,#noPresetTip td{padding:4px 2px;font-size:10px}}
 @media print{#noPresetTip{display:none!important}}
+
+#nocsPanel .no-stepper{position:relative;min-width:0;--step-width:22px}
+#nocsPanel .no-stepper input[type=text]{height:32px;padding:2px 4px;line-height:1.2}
+#nocsPanel .no-arrows{position:absolute;inset:1px 1px 1px auto;width:var(--step-width);display:grid;grid-template-rows:1fr 1fr;visibility:hidden}
+#nocsPanel .no-stepper:is(:focus-within,:hover) .no-arrows{visibility:visible}
+#nocsPanel .no-stepper:is(:focus-within,:hover) input[type=text]{padding-right:calc(var(--step-width) + 4px)}
+#nocsPanel .no-arrows button{display:grid;place-items:center;min-height:0;min-width:0;margin:0;padding:0;border:0;border-left:1px solid #c7d7cc;border-radius:0;background:#edf5ef;box-shadow:none;color:#275c44;font:10px/1 Arial;cursor:pointer;touch-action:manipulation}
+#nocsPanel .no-arrows button:first-child{border-bottom:1px solid #c7d7cc;border-radius:0 3px 0 0}
+#nocsPanel .no-arrows button:last-child{border-radius:0 0 3px 0}
+#nocsPanel .no-arrows button:hover:not([aria-disabled=true]){color:white;background:#236548}
+#nocsPanel .no-arrows button[aria-disabled=true]{color:#8fa89a;cursor:default}
+#nocsPanel .no-stepper:has(input:disabled) .no-arrows{display:none}
+#nocsPanel .no-stepper input[type=text]:disabled{padding-right:4px}
+#nocsPanel .no-rule .no-dir{height:32px}
+@media(pointer:coarse){
+ #nocsPanel .no-arrows{visibility:visible}
+ #nocsPanel .no-stepper{--step-width:26px}
+ #nocsPanel .no-stepper input[type=text]{height:44px;padding-right:calc(var(--step-width) + 4px)}
+}

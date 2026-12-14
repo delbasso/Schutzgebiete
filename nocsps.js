@@ -35,7 +35,7 @@
    <ul class="no-summary">
     <li>Treffer nur bei Erfüllung aller angehakten Kriterien</li>
     <li>≥ Mindestwert · ≤ Höchstwert</li>
-    <li>„Ohne Haken +n“ · zusätzliche Treffer beim Abwählen dieses Kriteriums</li>
+    <li>Pfeiltasten ↑ und ↓ · 0,5 Prozentpunkte, 0,5 dt/ha oder 100 Mio. € je Schritt</li>
     <li>Bundesweite Vergleichswerte, auch bei Auswahl eines Bundeslands</li>
     <li>Vorstudie auf Kreisebene · keine Bewertung einzelner Schläge</li>
    </ul>
@@ -112,7 +112,10 @@
   const label=key==='eitherRisk'?'<select aria-label="Bodenrisiko im WSG" class="no-soil">'+Object.entries(soils).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select>':'<label for="no-'+key+'">'+name+'</label>';
   row.innerHTML=`<input type="checkbox" id="no-${key}" aria-label="${name}"><div class="no-name">${label}<small hidden></small></div>
    <select class="no-dir" aria-label="Grenzrichtung für ${name}"><option value="min">≥</option><option value="max">≤</option></select>
-   <input type="text" inputmode="decimal" autocomplete="off" maxlength="24" aria-label="Grenzwert für ${name} in ${unit}"><span>${unit}</span>`;
+   <div class="no-stepper">
+    <input type="text" role="spinbutton" aria-valuemin="0" inputmode="decimal" autocomplete="off" maxlength="24">
+    <div class="no-arrows"><button type="button" tabindex="-1" data-step="1">▲</button><button type="button" tabindex="-1" data-step="-1">▼</button></div>
+   </div><span>${unit}</span>`;
   row.title=description;
   if(key==='eitherRisk')row.querySelector('.no-soil').insertAdjacentHTML('beforebegin','<span class="no-site-label">Risiko im WSG</span>');
   list.append(row);
@@ -120,7 +123,42 @@
   const check=row.querySelector('input'),dir=row.querySelector('.no-dir'),val=row.querySelector('input[type=text]'),soil=row.querySelector('.no-soil'),note=row.querySelector('small');
   const f={row,check,dir,val,note,soil,key,side,name};
   dir.value=side;val.value=suggest(key,side);
+  const step=key==='disposable'?100:0.5, max=unit==='%'?100:Infinity;
+  const stepLabel=decimal(step)+' '+(unit==='%'?'Prozentpunkte':unit);
+  const control=row.querySelector('.no-stepper'),buttons=control.querySelectorAll('button');
+  if(Number.isFinite(max))val.setAttribute('aria-valuemax',String(max));
+  f.updateStepper=()=>{
+   const title=soil?soils[f.key]:name,number=C.number(val.value);
+   val.setAttribute('aria-label','Grenzwert für '+title+' in '+unit);
+   if(Number.isFinite(number))val.setAttribute('aria-valuenow',String(number));
+   else val.removeAttribute('aria-valuenow');
+   val.setAttribute('aria-valuetext',val.value?val.value+' '+unit:'Offen');
+   for(const b of buttons){
+    const up=b.dataset.step==='1';
+    b.disabled=val.disabled;
+    b.setAttribute('aria-label',title+' um '+stepLabel+(up?' erhöhen':' senken'));
+    b.title=(up?'+':'−')+stepLabel;
+    b.setAttribute('aria-disabled',String(val.disabled||(up?number>=max:number===0)));
+   }
+  };
+  function adjust(direction){
+   if(val.disabled)return;
+   const current=C.number(val.value);
+   if(Number.isNaN(current)){val.focus();val.select();return}
+   // Increment relative to the entered value (2,2 -> 2,7), not a fixed grid.
+   const next=Math.max(0,Math.min(max,Number(((current??0)+direction*step).toFixed(10))));
+   if(next===current)return;
+   val.value=decimal(next);
+   val.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  for(const b of buttons)b.onclick=()=>adjust(Number(b.dataset.step));
+  control.onkeydown=e=>{
+   if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+   e.preventDefault();adjust(e.key==='ArrowUp'?1:-1);
+  };
+  f.updateStepper();
   function edit(){
+   f.updateStepper();
    preset.value='custom';
    if(check.checked)search.setRules([rule(f)]);
   }
@@ -149,35 +187,19 @@
  }
  preset.onchange=()=>{
   level=Number(preset.value);
-  for(const f of fields){f.dir.value=f.side;f.val.value=suggest(f.key,f.side)}
+  for(const f of fields){f.dir.value=f.side;f.val.value=suggest(f.key,f.side);f.updateStepper()}
   apply(false);
  };
  $('noAll').onclick=()=>apply(true);
  $('noClear').onclick=()=>search.setRules(fields.map(f=>({key:f.key,remove:true})));
  $('noTable').onclick=()=>search.showMatches();
  $('noExtras').onclick=e=>{if(e.target.dataset.extra)TopicCards.reveal(e.target.dataset.extra)};
- // A county becomes a match after removing one rule only if that rule
- // was the sole reason for rejection or missing data.
- function gain(report){
-  const result=new Map();
-  if(report.valid)for(const {c,status} of report.all){
-   if(status==='match')continue;
-   let miss=null;
-   for(const r of report.rules){
-    if(C.status([r],k=>T.value(c,k))==='match')continue;
-    if(miss){miss=null;break}
-    miss=r.key;
-   }
-   if(miss)result.set(miss,(result.get(miss)||0)+1);
-  }
-  return result;
- }
  let lastReport;
  function sync(rows,report){
   source=rows;lastReport=report;
   const byKey=new Map(rows.map((r,i)=>[r.key,{r,error:report.errors[i]}]));
   const total=report.all.length,n=report.matching.length,unknown=report.unknown.length;
-  const gains=gain(report),active=rows.length&&report.valid;
+  const active=rows.length&&report.valid;
   const missing=unknown?' · '+unknown+' offen':'';
   const status=!rows.length?total+' Kreise':!report.valid?'Grenzen prüfen':n+' von '+total+' Kreisen';
   chip($('noCount'),status);$('noTable').disabled=!report.valid;
@@ -206,8 +228,8 @@
     if(f.dir.value!==f.side||C.number(f.val.value)!==C.number(suggest(f.key,f.side))||two)preset.value='custom';
     if(item.error)hint=item.error;
     else if(two)hint='bis '+decimal(r.max)+' · Im Thema ändern ↗';
-    else if(gains.get(f.key))hint='Ohne Haken +'+gains.get(f.key);
    }
+   f.updateStepper();
    f.note.hidden=!hint;chip(f.note,hint);
   }
   const others=rows.filter(r=>!fields.some(f=>f.key===r.key));
@@ -228,7 +250,7 @@
   level=1;preset.value='1';
   for(const f of fields){
    if(f.soil){f.key=f.soil.value='eitherRisk';f.check.setAttribute('aria-label',f.name)}
-   f.dir.value=f.side;f.val.value=suggest(f.key,f.side);
+   f.dir.value=f.side;f.val.value=suggest(f.key,f.side);f.updateStepper();
   }
  }};
  // An explicitly opened demonstration must not overwrite previously saved filters.

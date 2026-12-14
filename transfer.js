@@ -45,7 +45,7 @@ const controls=document.querySelector('.controls');const orientation=controls.qu
 const dialog=document.createElement('dialog');dialog.id='transferDialog';dialog.innerHTML='<div class="dialog-head"><h2 id="transferDialogTitle"></h2><button id="transferClose" aria-label="Schließen">✕</button></div><div id="transferDialogBody"></div>';document.body.append(dialog);$('transferClose').onclick=()=>dialog.close();
 function show(title,html){$('transferDialogTitle').textContent=title;$('transferDialogBody').innerHTML=html;if(!dialog.open)dialog.showModal()}
 const bakeryData=window.BAKERY_NETWORKS;
-const partners=[...T.partners],byPartnerId=new Map(partners.map(p=>[p.id,p]));
+const partners=[...T.partners,{id:'pbad',type:'water',name:'Badenova Netze',city:'Freiburg im Breisgau',county:'county:08311',isBW:true,x:4157.11,y:2766.11,role:'Wasserschutz und Agrarförderung',precision:'Gemeindepunkt (BKG VG250), kein Brunnenstandort',checked:'2026-12-14',url:'https://www.badenova.de/privatkunden/wasser/wasserschutz-landwirtschaft#foerderungen',contact:'agrarfoerderung@badenovanetze.de'}],byPartnerId=new Map(partners.map(p=>[p.id,p]));
 function osmLink(ref){return 'https://www.openstreetmap.org/'+({n:'node',w:'way',r:'relation'})[ref[0]]+'/'+ref.slice(1)}
 const towns=[];
 for(const b of bakeryData.catalog){
@@ -64,6 +64,11 @@ for(const b of bakeryData.catalog){
   towns.push(t);byPartnerId.set(t.id,t);
  }
 }
+const support=window.SupportTable||{init(){},switchTo(){},searchText(){return ''},card(){return ''},forPoint(){return []}};
+const fundJump=document.createElement('a');
+fundJump.href='#foerderung';fundJump.textContent='Nachhaltigkeit und Förderung ↓';
+fundJump.className='fund-jump';$('partnerSearch').after(fundJump);
+fundJump.onclick=()=>support.switchTo(active.has('bakery')&&!active.has('water')?'bakery':'water');
 let showTowns=false;
 const townControl=document.createElement('label');
 townControl.className='layer';townControl.innerHTML='<span><i class="partner-key" style="--swatch:#89562f">F</i>Filialorte zusätzlich anzeigen</span><input id="bakeryTowns" type="checkbox">';
@@ -106,7 +111,7 @@ function partnerMatches(p){
  const d=profile(p),t=topicSelect.value;
  if(p.type==='bakery'&&t&&(!d||!(t.includes(d.tag)||(d.more&&t.includes(d.more)))))return false;
  if(!filter)return true;
- const extra=d?[d.name,topicText(d),d.detail].filter(Boolean).join(' '):'';
+ const extra=d?[d.name,topicText(d),d.detail].filter(Boolean).join(' '):support.searchText(p);
  return [p.name,p.city,p.role,extra].join(' ').toLocaleLowerCase('de').includes(filter);
 }
 function selectedPoints(){
@@ -137,7 +142,7 @@ dialog.addEventListener('click',e=>{
  const p=byPartnerId.get(button.dataset.bakeryParent);
  show(p.name,partnerCard(p));dialog.scrollTop=0;
 });
-function partnerCard(p){if(p.branch)return branchCard(p);return `<article class="source"><span class="transfer-tag" style="background:${groups[p.type][1]}">${esc(groups[p.type][0])}</span><h3>${esc(p.name)}</h3><p>${esc(p.role)} · ${esc(p.city)}</p>${p.address?`<p>${esc(p.address)}</p>`:''}${researchCard(p)}${p.network?networkInfo(p.network):''}<p><b>Kontakt:</b> ${esc(p.contact)}</p><p><a href="${esc(p.url)}" target="_blank" rel="noopener">Quelle / Kontakt ↗</a></p><p class="hint">${esc(p.precision)}. Quelle geprüft: ${p.checked}. Eignung, Liefergebiet und Kooperationsbereitschaft offen.</p><button data-locate-partner="${p.id}" ${inScope(p)?'':'disabled title="In der Deutschlandansicht verfügbar"'}>In der Karte zeigen</button></article>`}
+function partnerCard(p){if(p.branch)return branchCard(p);return `<article class="source"><span class="transfer-tag" style="background:${groups[p.type][1]}">${esc(groups[p.type][0])}</span><h3>${esc(p.name)}</h3><p>${esc(p.role)} · ${esc(p.city)}</p>${p.address?`<p>${esc(p.address)}</p>`:''}${researchCard(p)}${support.card(p)}${p.network?networkInfo(p.network):''}<p><b>Kontakt:</b> ${esc(p.contact)}</p><p><a href="${esc(p.url)}" target="_blank" rel="noopener">Quelle / Kontakt ↗</a></p><p class="hint">${esc(p.precision)}. Quelle geprüft: ${p.checked}. Eignung, Liefergebiet und Kooperationsbereitschaft offen.</p><button data-locate-partner="${p.id}" ${inScope(p)?'':'disabled title="In der Deutschlandansicht verfügbar"'}>In der Karte zeigen</button></article>`}
 dialog.addEventListener('click',e=>{const b=e.target.closest('[data-locate-partner]');if(!b)return;const p=byPartnerId.get(b.dataset.locatePartner);if(!p)return;dialog.close();const [x,y]=xy(p);setView([x-40,y-30,80,60]);});
 
 function xy(p){const [ox,oy]=D.root==='DE'?[4031.3,3551.5]:[4134.15,2964.4];return [p.x-ox,oy-p.y]}
@@ -202,7 +207,7 @@ function csvSelection(){
   topic:active.has('bakery')&&topicSelect.value?topicSelect.selectedOptions[0].textContent:'',
   details(p){
    const parent=p.branch?byPartnerId.get(p.parent):p,d=profile(parent);
-   return {parent,d,topic:d?topicText(d):'',label:groups[p.type][0],url:p.branch?osmLink(p.ref):p.url,
+   return {support:support.forPoint(p),parent,d,topic:d?topicText(d):'',label:groups[p.type][0],url:p.branch?osmLink(p.ref):p.url,
     proof:d?.proofById?.[companyKey(parent)]||d?.proof,date:d?research.date:''};
   }};
 }
@@ -212,4 +217,5 @@ controls.querySelectorAll('[data-partner-group]').forEach(b=>b.onchange=()=>{b.c
  $('partnerList').onclick=()=>{const list=selectedPoints();show(`${list.length} Partnerstandorte / Anlaufstellen`,list.length?'<button id="pointCSV">Partner mit Indikatoren als CSV ↓</button>'+cards(list):'<p>Keine Einträge für diese Auswahl.</p>');if(list.length)$('pointCSV').onclick=()=>window.IndicatorCSV.save('partners','all')};
  new ResizeObserver(drawPoints).observe($('map'));
  render();
+ support.init(partners,profile,topicText,companyKey);
 })();

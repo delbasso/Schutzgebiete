@@ -1,0 +1,105 @@
+'use strict';
+window.SupportTable=(()=>{
+ const model=window.FARM_SUPPORT;
+ const byPoint=new Map();
+ for(const r of model.water){
+  for(const key of r.id.split(' ')){
+   const id='p'+key;
+   if(!byPoint.has(id))byPoint.set(id,[]);
+   byPoint.get(id).push(r);
+  }
+ }
+ const forPoint=p=>p.type==='water'?byPoint.get(p.id)||[]:[];
+ const searchText=p=>forPoint(p).map(r=>[r.name,r.topic,r.amount,r.region,r.detail].join(' ')).join(' ');
+ const linksHTML=r=>r.links.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>').join(' ');
+ const card=p=>forPoint(p).map(r=>'<section class="fund-card"><strong>'+esc(r.topic+' · '+r.amount)+'</strong><div>'+esc(r.route+' · '+r.year)+'</div><p>'+esc(r.region)+' · '+esc(r.detail)+'</p>'+linksHTML(r)+'</section>').join('');
+ const records={water:model.water,programs:model.programs,bakery:[]};
+ const hints={
+  water:'Die Tabelle unterscheidet Eigenmittel, Kooperationen und öffentliche Finanzierung. Beträge aus früheren Jahren sind Vergleichswerte. „Offen“ bedeutet, dass sich keine eigene Zahlung bestätigen ließ.',
+  programs:'Auswahl für den Ackerbau. Die Öko-Regelungen der ersten Säule und mehrjährige Agrarumweltmaßnahmen der zweiten Säule haben unterschiedliche Vorgaben. Prämien nicht addieren. Vor Beginn Kultur, Förderkulisse, Antragsfenster und Doppelförderung prüfen.',
+  bakery:'Eine Zeile je Unternehmen oder bekannter Gruppe. Die Angaben stammen von den Unternehmen selbst. Sie können einzelne Marken oder Produkte betreffen und enthalten keine Zusage zur Abnahme von Getreide.'
+ };
+ const search=$('supportQuery'),topic=$('supportTopic'),evidence=$('supportEvidence');
+ const tabs=[...document.querySelectorAll('[data-fund]')];
+ const scroll=document.querySelector('#foerderung .fund-scroll');
+ let current='water';
+ const isBaker=()=>current==='bakery';
+ const headings=()=>isBaker()?['Unternehmen oder Gruppe','Schwerpunkt','Veröffentlichter Hinweis','Quellen']: [current==='water'?'Versorger oder Kooperation':'Fördermaßnahme','Leistung und Stand','Voraussetzungen und Grenzen','Quellen'];
+ const lower=s=>s.toLocaleLowerCase('de');
+ const searchAreas={BW:'Baden-Württemberg',BY:'Bayern',NW:'Nordrhein-Westfalen',NRW:'Nordrhein-Westfalen',HB:'Bremen',HH:'Hamburg',HE:'Hessen',NI:'Niedersachsen',BB:'Brandenburg',SN:'Sachsen',ST:'Sachsen-Anhalt',BE:'Berlin'};
+ function selected(){
+  const terms=lower(search.value).trim().split(/\s+/).filter(Boolean);
+  return records[current].filter(r=>{
+   if(topic.value&&!r.tags.includes(topic.value))return false;
+   if(evidence.checked&&!(isBaker()?r.hint:r.amount.includes('€')))return false;
+   if(!terms.length)return true;
+   const area=r.region.replace(/\b[A-Z]{2,3}\b/g,m=>searchAreas[m]||m);
+   const full=lower([r.name,r.region,r.topic,r.route,r.amount,r.year,r.detail,area,r.topic==='PSM'?'Pflanzenschutzmittel':''].join(' '));
+   return terms.every(t=>full.includes(t));
+  });
+ }
+ function render(){
+  const list=selected(),head=headings();
+  $('supportCount').textContent=list.length===1?'1 Eintrag':list.length+' Einträge';
+  $('fundColumns').innerHTML='<tr>'+head.map(s=>'<th scope="col">'+s+'</th>').join('')+'</tr>';
+  $('fundBody').innerHTML=list.map(r=>{
+   const title='<strong>'+esc(r.name)+'</strong><span>'+esc(r.region)+'</span>';
+   const amount='<b>'+esc(r.amount)+'</b><span>'+esc([r.route,r.year].filter(Boolean).join(' · '))+'</span>';
+   return '<tr><th scope="row">'+title+'</th><td data-label="'+head[1]+'">'+amount+'</td><td data-label="'+head[2]+'">'+esc(r.detail)+'</td><td data-label="Quellen">'+(linksHTML(r)||'Keine eindeutige Quelle')+'</td></tr>';
+  }).join('')||'<tr><td colspan="4">Keine Treffer. Suche oder Themenfilter ändern.</td></tr>';
+  scroll.scrollTop=0;
+ }
+ function switchTo(key){
+  current=key;
+  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.fund===key));
+  $('fundGuide').textContent=hints[key];
+  search.value='';evidence.checked=false;
+  search.placeholder=isBaker()?'Bäckerei, Marke oder Initiative':key==='water'?'Versorger, Gebiet oder Maßnahme':'Land, Kultur oder Programm';
+  evidence.nextElementSibling.textContent=isBaker()?'Mit Hinweis':'Mit Betrag';
+  const tags=[...new Set(records[key].flatMap(r=>r.tags))].sort((a,b)=>a.localeCompare(b,'de'));
+  topic.replaceChildren(new Option('Alle Themen',''));
+  const long={PSM:'Pflanzenschutzmittel',Bio:'Ökolandbau',Auflagen:'Gesetzliche Verbote',Natur:'Vertragsnaturschutz',Boden:'Boden und Fruchtfolge',Offen:'Finanzierung offen'};
+  for(const t of tags)topic.add(new Option(long[t]||t,t));
+  render();
+ }
+ function csv(){
+  const list=selected();
+  if(!list.length){toast('Bitte zuerst die Filter anpassen.');return}
+  const matrix=[[headings()[0],isBaker()?'Weitere Marken':'Gebiet','Thema','Leistung oder Hinweis','Art','Stand','Einordnung','Quelle 1','Quelle 2','Quelle 3','Quelle 4']];
+  for(const r of list){
+   const line=[r.name,r.region,r.topic,r.amount,r.route,r.year,r.detail,...r.links.map(([l,u])=>l+' '+u)];
+   while(line.length<matrix[0].length)line.push('');
+   matrix.push(line);
+  }
+  const quote=s=>'"'+(/^\s*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
+  const content=matrix.map(row=>row.map(quote).join(';')).join('\r\n');
+  download(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}),({water:'Wasserversorger',programs:'Agrarfoerderung',bakery:'Baeckereien'})[current]+'_Nachhaltigkeit_20261214.csv');
+ }
+ function init(partners,profile,topicText,companyKey){
+  for(const r of [...records.water,...records.programs])r.tags=[r.topic];
+  const firms=new Map();
+  for(const p of partners){
+   if(p.type!=='bakery')continue;
+   const d=profile(p);
+   if(!d)continue;
+   if(!firms.has(d))firms.set(d,{names:new Set(),urls:new Map()});
+   const {names,urls}=firms.get(d);
+   if(d.name!==p.name&&!p.name.startsWith('Harry-Brot ·'))names.add(p.name);
+   if(d.url)urls.set(d.url,d.tag==='X'?'Geprüfte Website':d.second?'Kamps':'Zum Original');
+   if(d.second)urls.set(d.second,'Bäckerei Schmidt');
+   const proof=d.proofById?.[companyKey(p)]||d.proof;
+   if(proof)urls.set(proof,'Gruppenzuordnung');
+  }
+  records.bakery=Array.from(firms,([d,{names,urls}])=>{
+   const label=topicText(d);
+   return {name:d.name,region:[...names].join(', '),tags:label.split(' · '),topic:label,amount:label,route:d.detail?'Eigenangabe':'',year:window.BAKERY_RESEARCH.date,
+    detail:d.detail||(d.tag==='O'?'Keine eindeutig zuordenbare Unternehmensseite auswertbar.':'Auf den geprüften Seiten wurde kein eindeutiger Hinweis gefunden.'),hint:!!d.detail,
+    links:Array.from(urls,([url,l])=>[l,url])};
+  }).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  for(const b of tabs)b.onclick=()=>switchTo(b.dataset.fund);
+  topic.onchange=evidence.onchange=search.oninput=render;
+  $('supportCSV').onclick=csv;
+  switchTo('water');
+ }
+ return {init,forPoint,searchText,card,switchTo};
+})();

@@ -67,6 +67,14 @@
    add('Quelle zum Standort',(_,a)=>a.url);
    add('Quelle zum Betrieb',(_,a)=>a.parent.url);
    add('Stand der Partnerdaten',(_,a)=>a.parent.checked);
+   if(partners.types.some(t=>t.key==='water')){
+    const field=(title,fn)=>add(title,(_,a)=>a.support.map(fn).join(' | '));
+    field('Wasserversorger · Förderweg',r=>r.route+' · '+r.topic);
+    field('Wasserversorger · Fördergebiet',r=>r.region);
+    field('Wasserversorger · Leistung und Stand',r=>r.amount+' ('+r.year+')');
+    field('Wasserversorger · Voraussetzungen',r=>r.detail);
+    field('Wasserversorger · Belege',r=>r.links.map(([l,url])=>l+' '+url).join(' / '));
+   }
    if(partners.types.some(t=>t.key==='bakery')){
     add('Unternehmen / Gruppe',(_,a)=>a.d?.name);
     add('Nachhaltigkeit · Thema oder Recherchestatus',(_,a)=>a.topic);

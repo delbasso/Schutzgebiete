@@ -43,7 +43,7 @@
 .no-map-key td{font-weight:650;text-align:right;width:36%;font-variant-numeric:tabular-nums}
 .no-map-key small{display:block;color:#526960;font:400 10.5px/1.35 system-ui}
 .no-map-key[hidden]{display:none}
-.no-map-key i{width:12px;height:12px;background:rgba(25,132,102,var(--match-alpha,.62));border:2px solid #006146;border-radius:2px}
+.no-map-key i{width:12px;height:12px;background:color-mix(in srgb,var(--match-fill) var(--match-alpha),white);border:2px solid var(--match-border);border-radius:2px}
 .no-map-key i.unknown{border:1px solid #556860;background:repeating-linear-gradient(135deg,#a4afaa 0 2px,#f6f7f5 2px 5px);border-color:#929f99;margin-left:4px}
 #topicCards .soil-fields label{display:block;font-size:11px;margin:3px 0;color:#315643}
 #topicCards .soil-fields select{width:100%;display:block;font-size:11px;margin:2px 0 6px}

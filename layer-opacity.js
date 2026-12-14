@@ -7,7 +7,9 @@ window.LayerOpacity=(()=>{
  panel.innerHTML='<summary>Deckkraft</summary><div class="opacity-body"><div class="opacity-rows"></div><button type="button" class="text-btn">Standardwerte</button></div>';
  map.parentElement.append(panel);
  const list=panel.querySelector('.opacity-rows');
- let entries=[],matchAlpha=.62;
+ let entries=[],matchAlpha=matchStyle.opacity/100;
+ map.parentElement.style.setProperty('--match-fill',matchStyle.fill);
+ map.parentElement.style.setProperty('--match-border',matchStyle.stroke);
  function collect(){
   const layers=[];
   function add(id,title,nodes,base,protection=false){
@@ -45,7 +47,7 @@ window.LayerOpacity=(()=>{
   const protect=new Set();
   for(const e of entries){
    const match=e.id==='match';
-   const value=custom.get(e.id)??(match?(surface?0:62):e.base);
+   const value=custom.get(e.id)??(match?matchStyle.opacity:e.base);
    const {slider,out}=rows.get(e.id);
    slider.value=String(value);
    const label=match&&!value?'Nur Umriss':value+' %';
@@ -54,7 +56,7 @@ window.LayerOpacity=(()=>{
    if(e.protection)protect.add(value);
    if(match){
     matchAlpha=value/100;
-    document.querySelector('.no-map-key')?.style.setProperty('--match-alpha',String(matchAlpha));
+    document.querySelector('.no-map-key')?.style.setProperty('--match-alpha',value+'%');
    }
    for(const node of e.nodes)node.setAttribute(match?'fill-opacity':'opacity',String(value/100));
   }

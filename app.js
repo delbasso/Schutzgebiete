@@ -8,6 +8,7 @@ const defaultVisibleLayers=new Set();
 const layerIds=['stateLines','nsg','wsg','overlap','agriculture','arable','county','labels','cities'];
 for(const id of layerIds)$(id).checked=defaultVisibleLayers.has(id);
 const state={definition:'fiona',region:'BW',view:[...D.bounds],drag:null};
+const matchStyle=Object.freeze({fill:'#00deef',stroke:'#005063',opacity:62});
 const colors={NSG:'#d34b45',WSG:'#3684c4',BOTH:'#8051aa',AGRICULTURE:'#74a180',ARABLE:'#d8ad51'};
 const titles={NSG:'Naturschutzgebiete',WSG:'Wasserschutzgebiete',BOTH:'Naturschutzgebiet ∩ Wasserschutzgebiet',EITHER:'Wasser- oder Naturschutzgebiet'};
 const format=(v,d=0)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d}).format(v);
@@ -206,7 +207,7 @@ function legendSymbol({kind,color,symbol}){
  if(kind==='point'){
   return '<circle cx="12" r="12" fill="'+color+'"/><text x="12" y="5" text-anchor="middle" fill="white" font-size="14" font-weight="700">'+esc(symbol)+'</text>';
  }
- if(kind==='match')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="#198466" fill-opacity="'+(window.LayerOpacity?.matchAlpha()??.62)+'" stroke="#006146" stroke-width="3"/>';
+ if(kind==='match')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+matchStyle.fill+'" fill-opacity="'+(window.LayerOpacity?.matchAlpha()??matchStyle.opacity/100)+'" stroke="'+matchStyle.stroke+'" stroke-width="3"/>';
  if(kind==='hatch')return '<rect x="1" y="-9" width="22" height="18" fill="white" stroke="'+color+'"/><path d="M1 0l9 -9M1 8l17 -17M8 9L23 -6M16 9l7 -7" stroke="'+color+'" stroke-width="1.6"/>';
  if(kind==='outline')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+color+'" fill-opacity=".14" stroke="'+color+'" stroke-width="2.5"'+dash+'/>';
  return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+color+'" stroke="#203e32" stroke-opacity=".22"/>';

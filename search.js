@@ -88,7 +88,7 @@ function mapOutlines(){
    const attrs={d:x.c.path,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'};
    if(match){
     g.append(svgEl('path',{...attrs,fill:'none',stroke:'#fff','stroke-width':4.5,'stroke-linejoin':'round'}),
-     svgEl('path',{...attrs,fill:'#198466','fill-opacity':.62,stroke:'#006146','stroke-width':2.5,'stroke-linejoin':'round','data-search-match':x.c.id}));
+     svgEl('path',{...attrs,fill:matchStyle.fill,'fill-opacity':matchStyle.opacity/100,stroke:matchStyle.stroke,'stroke-width':2.5,'stroke-linejoin':'round','data-search-match':x.c.id}));
    }else if(x.status==='unknown')g.append(svgEl('path',{...attrs,fill:'url(#searchMissing)',stroke:'#556860','stroke-width':1,'stroke-dasharray':'3 3','data-search-unknown':x.c.id}));
   }
   if(marked)g.append(svgEl('path',{d:x.c.path,fill:'none',stroke:'#9a6018','stroke-width':2.8,'stroke-dasharray':'5 3','vector-effect':'non-scaling-stroke','data-search-saved':x.c.id}));

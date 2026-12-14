@@ -16,16 +16,21 @@
 #refTable td{font-weight:400}
 #refTable th{font-weight:620}
 #refTable thead th{background:#234e42;color:white;position:sticky;top:0;z-index:2;font-size:12px;padding:8px 11px}
-#refTable thead th:nth-child(1){width:21%}
-#refTable thead th:nth-child(2){width:13%}
-#refTable thead th:nth-child(3){width:26%}
-#refTable thead th:nth-child(5){width:12%}
+#refTable thead th:nth-child(1){width:18%}
+#refTable thead th:nth-child(2){width:11%}
+#refTable thead th:nth-child(3){width:23%}
+#refTable thead th:nth-child(5){width:23%}
 #refTable.ref-list thead th:nth-child(1){width:40%}
 #refTable.ref-list thead th:nth-child(2){width:23%}
 #refTable.ref-list thead th:nth-child(3){width:22%}
 #refTable .ref-group th{background:#e8f1eb;color:#235841;padding:5px 11px;font-size:12px;letter-spacing:.02em}
 #refTable tbody tr:not(.ref-group):hover>*{background:#f6faf7}
-#refTable td:last-child a{display:block}
+#refTable td:last-child a,#refTable .ref-origin,#refTable .ref-jump{display:block;font-size:12px;line-height:1.38}
+#refTable .ref-origin{color:#365346;font-weight:600}
+#refTable .ref-jump{color:#1f604c;text-decoration:underline;text-underline-offset:2px;text-align:left;background:none;border:0;padding:0}
+#refTable .ref-detail .ref-original{border-top:1px solid #d5e0d7;margin:6px 0 0;padding-top:6px}
+#refTable .ref-detail .ref-original a{display:inline}
+#refTable .ref-original strong{margin-right:8px}
 #refTable a,.ref-foot a,.ref-credit a{color:#1f604c;text-decoration:underline;text-underline-offset:2px;font-weight:550}
 #refTable button.ref-open{background:none;border:none;padding:0 0 0 15px;position:relative;font:inherit;color:#1b503d;white-space:normal;width:auto}
 #refTable button.ref-open:before{content:'▸';position:absolute;left:1px;color:#477460}

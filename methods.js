@@ -27,7 +27,7 @@
   const base=(name,re)=>link(name,lookup(re));
   for(const [name,note,url,label] of sources)ref(name,url,'Kartengrundlage',label,note);
   for(const s of def.sources||[])ref(s.title,s.url,'Flächendefinition');
-  ref('Methodenbericht · '+D.rootName,report,'Flächen & Schutz','Bericht (TXT)');
+  ref('Eigene Flächenberechnung · '+D.rootName,report,'Flächen & Schutz','Methodik (TXT)');
   ref('Wasserschutzgebiete im Ländervergleich','Wasserschutz-Pruefung.html','Flächen & Schutz','Länderabgleich');
   const R=Regional.sources,T=TRANSFER_DATA.sources;
   const statistics='Statistische Ämter des Bundes und der Länder · dl-de/by-2-0';
@@ -64,35 +64,104 @@
    const title={'Lizenz':'Creative Commons · CC BY 4.0','laut UBA nicht ortsrepräsentativ':'UBA · Repräsentativität der GerES-Daten'}[clean(a)]||clean(a);
    ref(owner?clean(owner):title,url,topic,a.hasAttribute('download')?'Download ↓':'Öffnen ↗');
   }
+  // Pair each original resource with a readable entry point, without changing the data used.
+  const cards=new Map();
+  function describe(raw,title,url=raw,format='Originalquelle',label='Datensatz'){
+   if(raw)cards.set(raw,{title,url,format,label});
+  }
+  const bfn='https://www.geoportal.de/info/bec888f9-ba0c-42dc-846e-177b8265dafa';
+  const wsgPage='https://www.govdata.de/suche/daten/wasserschutzgebiete-de5b83e';
+  const waterPage='https://md.umwelt.info/dataset/geodatenkatalog-bfg/268d52a5-8409-4fb4-94ed-98f0c7b71d8d';
+  const origin=STANDORT_DATA;
+  for(const s of register){
+   const u=s.url;
+   if(u.includes('geodienste.bfn.de/ogc/'))describe(u,'BfN · Schutzgebiete Deutschlands',bfn,/wms/i.test(u)?'BfN-Kartendienst (WMS, XML)':'BfN-Geodatendienst (WFS, XML)','Dienstbeschreibung');
+   if(u.includes('waterProtectionArea/'))describe(u,'BfG · Wasserschutzgebiete-DE',wsgPage,u.endsWith('.zip')?'Wasserschutzgebiete und Codelisten (GDB, ZIP)':'BfG-Downloadverzeichnis (XML)');
+   if(u.includes('lbm-de2021.'))describe(u,'BKG · Landbedeckungsmodell 2021','https://gdz.bkg.bund.de/index.php/default/digitales-landbedeckungsmodell-deutschland-stand-2021-lbm-de.html',u.endsWith('.zip')?'LBM-DE2021 (GeoPackage, ZIP)':'Produktdokumentation (PDF)');
+   if(u.includes('WFS_LW-BW_FIONA'))describe(u,'MLR BW · FIONA-Antragsflächen 2022','https://www.govdata.de/suche/daten/flacheninformationen-und-online-antrag-baden-wurttemberg-fiona-ga-2022','Flächendienst (WFS, XML)');
+   if(u.includes('geoservices.julius-kuehn.de'))describe(u,'JKI · Karten zu Schaderregern',Fusarium.source,'JKI-Geodatendienst (WFS, XML)','Kartenatlas');
+   if(u.includes('rips-metadaten.lubw.de'))describe(u,s.title.split(' · ')[0]==='Naturschutzgebiete'?'LUBW · Naturschutzgebiete BW':'LUBW · Wasserschutzgebiete BW',u,undefined,'Metadaten');
+   if(u.includes('Nutzcodeliste'))describe(u,'MLR BW · Nutzcodeliste 2022',u,undefined,'Nutzcodes (PDF)');
+   if(u.includes('www.geonames.org/export'))describe(u,'GeoNames · Ortsverzeichnis cities500',u,undefined,'Ortsdaten');
+   if(u.includes('vg250-01-01.html'))describe(u,'BKG · Verwaltungsgebiete VG250',u,undefined,'Produktseite');
+   if(u.includes('regionalstatistik.de/genesisws/')){
+    const code=u.split('/').pop().split('_')[0];
+    const topic={'AI002-1-5':'Bevölkerungsdichte','AI-S-01':'Einkommen je Kopf','41141-02-02-4':'Fruchtarten','41141-01-01-4':'Betriebe und Nutzfläche','41241-01-03-4':'Ernteerträge 2025','12411-01-01-4':'Bevölkerungsstand 2025'}[code];
+    if(topic)describe(u,'Regionalstatistik · '+topic+' · '+code,'https://www.regionalstatistik.de/genesis/online/table/'+code,'Tabelle '+code+' (CSV)','Tabelle');
+   }
+  }
+  describe(R[0].url,'DLR · Kulturarten 2025 (CropTypes V2.1)','https://geoservice.dlr.de/web/datasets/croptypes_de','Rasterdateien 2025 (10 m)');
+  describe(R[1].url,'Gessner et al. (2025) · Kulturartenkarten für Deutschland','https://elib.dlr.de/215530/','Publikation (DOI)','DLR-Bibliothek');
+  describe(R[2].url,'Asam et al. (2022) · Kulturarten aus Sentinel-Zeitreihen','https://elib.dlr.de/187093/','Publikation (DOI)','DLR-Bibliothek');
+  describe(R[3].url,'Szillat et al. (2025) · Trinkwasserschutzgebiete in Deutschland',R[3].url,undefined,'Fachartikel');
+  describe(R[9].url,'Duden et al. (2024) · Erträge und Anbauflächen 1979–2021',R[9].url,undefined,'Fachartikel');
+  describe(R[13].url,'BKG · Verwaltungsgebiete mit Einwohnerzahlen (VG250-EW)');
+  describe(find(/Konzentrationsvergleich/),'UFZ · Wirkstoffe in Kleingewässern');
+  describe(find(/Messnetze für Flüsse/),'UBA · Chemisches Monitoring der Flüsse');
+  describe(R[4].url,'BGR · Bodenübersichtskarte BÜK250 V6.0');
+  describe(R[5].url,'BGR · Bodenprofile zur BÜK250');
+  describe(R[6].url,'BGR · Wassererosion auf Ackerböden','https://numis.niedersachsen.de/trefferanzeige?docuuid=876F61A9-36C0-4CDD-9FC1-C243685BC1E8','Erosionsraster (Kartendienst)');
+  describe(R[7].url,'BfG · Wasserkörper der WRRL 2022–2027',waterPage,'Wasserkörper (XML-Verzeichnis)');
+  describe(R[8].url,'Offermann & Duden · Kreiserträge bis 2024',R[8].url,undefined,'OpenAgrar (DOI)');
+  describe(R[11].url,'VGR der Länder · Einkommen der Haushalte',R[11].url,undefined,'Kreisergebnisse');
+  describe(Fusarium.source,'JKI · Ährenfusariose im Winterweizen',Fusarium.source,undefined,'Kartenatlas');
+  describe(T.centres.url,'BBSR · Zentrale Orte (INKAR 2025)',T.centres.url,undefined,'Regionalatlas');
+  describe(T.extensive.url,'LWK NRW · Extensive Ackernutzung',T.extensive.url,undefined,'Fachinformation');
+  describe(origin.soil.source,'BGR · Bodenarten im Oberboden','https://numis.niedersachsen.de/trefferanzeige?docuuid=DADB8BB6-4A7A-4CB7-908D-EA0767B068D7','BOART1000OB (Kartendienst)');
+  describe(origin.humus.source,'BGR · Humus im Oberboden','https://numis.niedersachsen.de/trefferanzeige?docuuid=02F23B5B-5FB8-48BA-ADDA-7ECA7481C4DE','HUMUS1000OB (Kartendienst)');
+  describe(origin.erosion.source,'BGR · Wassererosion auf Ackerböden','https://numis.niedersachsen.de/trefferanzeige?docuuid=876F61A9-36C0-4CDD-9FC1-C243685BC1E8','PEGWasser1000 (Kartendienst)');
+  describe(origin.recharge.source,'BGR · Grundwasserneubildung (GWN1000)');
+  describe(origin.catchment.source,'LfU Bayern · Einzugsgebiete der Wasserversorgung','https://www.lfu.bayern.de/umweltdaten/geodatendienste/index_detail.htm?id=a8419373-e6ab-4d48-a07a-2aa312765a19&profil=WMS','Einzugsgebiete (WMS, XML)','Dienstbeschreibung');
+  describe(origin['rain-year'].source,'DWD · Niederschlag 1991–2020 (HYRAS-DE)','https://opendata.dwd.de/climate_environment/CDC/grids_germany/multi_annual/hyras_de/precipitation/BESCHREIBUNG_GRD_DEU_P30Y_RR_HYRAS-DE_de.pdf','Niederschlagsraster (Datenverzeichnis)','Beschreibung (PDF)');
+  describe(Farm.sources[0][1],'UBA · FARM-Studie zu Pflanzenschutzmitteln (Cooke et al. 2026)','https://openumwelt.de/entities/publication/702604a1-7931-42af-a5d6-09ec5ce75f60','FARM-Studie (DOI)','Studie');
+  describe(Farm.sources[1][1],'BGR & Länder · PSM-Messwerte im Grundwasser','https://www.govdata.de/suche/daten/bundesweiter-datensatz-zu-pflanzenschutzmitteln-im-grundwasser','Messreihen (DOI)');
+  describe(Farm.sources[2][1],'LAWA · Grundwasserbericht 2024, Anhänge A, D und F',Farm.sources[2][1],undefined,'Publikation (PDF)');
+  describe(find(/Thünen/),'Thünen-Institut · pH-Wert im Oberboden');
+  describe(find(/PAPA/),'JKI · Pflanzenschutzmittelanwendung (PAPA)');
+  describe(find(/UBA.*TFA/),'UBA · Trifluoressigsäure im Wasser');
+  describe(find(/Jahresdaten/),'LUBW · Grundwasserdaten');
+  describe(find(/NLWKN/),'NLWKN · Pflanzenschutzmittel im Grundwasser');
+  describe(find(/Kleingewässer/),'UFZ · Kleingewässermonitoring');
+  describe(find(/LUCAS/),'EU-Kommission · LUCAS Soil 2018');
+  describe(find(/GerES/),'UBA · Umweltstudie GerES V (PDF)');
+  describe(find(/OpenStreetMap/),'OpenStreetMap · Kartendaten und Lizenz');
+  describe(find(/Branchenranking/),'wer-zu-wem · Bäckereien in Deutschland');
+  describe('Wasserschutz-Pruefung.html','Eigener WSG-Ländervergleich','Wasserschutz-Pruefung.html',undefined,'Auswertung');
+  describe(report,'Eigene Flächenberechnung · '+D.rootName,report,undefined,'Methodik (TXT)');
+  describe('bakeries.js','Filialorte · bearbeitete Standortdaten','bakeries.js','Filialorte (JS)','Eigene Aufbereitung');
+  const original=raw=>({name:cards.get(raw)?.format||raw,url:raw});
+  const sourceCard=raw=>cards.get(raw)||{title:byURL.get(raw)?.title,url:raw};
   const more=(...keys)=>keys.flatMap(k=>notes.get(k)||[]).map(x=>'<div>'+x+'</div>').join('');
   const add=(group,title,stamp,what,limit,links=[],extra='')=>{
    rows.push({group,title,stamp,what,limit,links:[links].flat().filter(x=>x?.url),extra});
   };
   const area=(...args)=>add(1,...args),county=(...args)=>add(2,...args),site=(...args)=>add(3,...args),psm=(...args)=>add(4,...args),partner=(...args)=>add(5,...args);
-  const method=link('Bericht',report),nsg=base(de?'BfN':'LUBW',/^Naturschutz/),wsg=base(de?'BfG':'LUBW',/^(Trink)?wasser|^Wasser/);
+  const method=link('Flächenmethodik',report),nsg=base(de?'BfN':'LUBW',/^Naturschutz/),wsg=base(de?'BfG':'LUBW',/^(Trink)?wasser|^Wasser/);
   const land=base(fiona?'FIONA':'BKG',fiona?/FIONA/:/Landbedeckung/);
   const regional=(name,i)=>link(name,R[i].url),stat=(name,k)=>link(name,T[k].url);
   const notesOf=url=>esc(byURL.get(url)?.extra||'');
   area('Naturschutzgebiete (NSG)',de?'2024':'19.10.2026',de?'Ausgewiesene Gebiete mit STATUS = 1.':'Verordnete Gebiete in Baden-Württemberg.',de?'32 Einträge mit STATUS = 2 bleiben außen vor.':'Auflagen können je Verordnung abweichen.',nsg,notesOf(nsg.url));
   area('Wasserschutzgebiete (WSG)',de?'2017–2026':'19.10.2026','Festgesetzte Trinkwasserschutzgebiete, alle verfügbaren Zonen zusammen.',de?'Je Land anderer Datenstand. Geplante Gebiete und Heilquellenschutzgebiete sind ausgeschlossen.':'Geplante und aufgehobene Gebiete sind ausgeschlossen.',de?[wsg,base('Geodaten',/WSG-Geodaten/)]:wsg,notesOf(wsg.url));
   area('Trinkwassereinzugsgebiete','10.12.2026','Die blaue Schraffur zeigt erfasste Einzugsgebiete in Bayern.','WSG und Einzugsgebiet können voneinander abweichen. Fehlende Umrisse sind kein Gegenbeleg.',link('LfU Bayern',STANDORT_DATA.catchment.source),more('Trinkwassereinzugsgebiete sind keine Wasserschutzgebiete')+esc(STANDORT_DATA.catchment.credit));
-  area('Wasser UND Naturschutz','Schnittmenge','Nur Flächen, die in beiden Schutzgebieten liegen. Violett, auch einzeln sichtbar.','Eine Überschneidung allein belegt keine zusätzlichen Auflagen.',method,more('Schutzgebiete und Flächenbasis'));
-  area('Wasser ODER Naturschutz','Vereinigung','Alle Flächen in mindestens einem der beiden Gebiete.','Gemeinsame Flächen zählen einmal. FFH und weitere Gebietstypen bleiben separat.',method,more('Acker und Schutzflächen'));
-  area('Geschützter Flächenanteil','Je Auswahl','Geschützte Fläche geteilt durch die gesamte Bezugsfläche im gewählten Gebiet, in Prozent.','Bei Ackerland ist der Nenner das gesamte Ackerland im Gebiet. Die Ebenensichtbarkeit ändert die Werte nicht.',method,more('Flächenberechnung der zusätzlichen Gebietstypen · 11.12.2026'));
-  if(local)area('Eigene Flächendefinition',String(def.year||'Import'),def.title,'Importierte Ergebnisse ohne eigene Geometrie oder Neuberechnung.',def.sources.map((s,i)=>link('Quelle '+(i+1),s.url)),esc(def.note));
+  const spatial=[method,nsg,wsg];
+  const areaBase=[...spatial,base('Verwaltungsgebiete',/Verwaltungsgebiete/),...(local?def.sources.map(s=>link(s.title,s.url)):[land])];
+  area('Wasser UND Naturschutz','Schnittmenge','Nur Flächen, die in beiden Schutzgebieten liegen. Violett, auch einzeln sichtbar.','Eine Überschneidung allein belegt keine zusätzlichen Auflagen.',spatial,more('Schutzgebiete und Flächenbasis'));
+  area('Wasser ODER Naturschutz','Vereinigung','Alle Flächen in mindestens einem der beiden Gebiete.','Gemeinsame Flächen zählen einmal. FFH und weitere Gebietstypen bleiben separat.',spatial,more('Acker und Schutzflächen'));
+  area('Geschützter Flächenanteil','Je Auswahl','Geschützte Fläche geteilt durch die gesamte Bezugsfläche im gewählten Gebiet, in Prozent.','Bei Ackerland ist der Nenner das gesamte Ackerland im Gebiet. Die Ebenensichtbarkeit ändert die Werte nicht.',areaBase,more('Flächenberechnung der zusätzlichen Gebietstypen · 11.12.2026'));
+  if(local)area('Eigene Flächendefinition',String(def.year||'Import'),def.title,'Importierte Ergebnisse ohne eigene Geometrie oder Neuberechnung.',def.sources.map((s,i)=>link(s.title||'Importierte Quelle '+(i+1),s.url)),esc(def.note));
   else{
    area('Landwirtschaft',fiona?'FIONA 2022':'LBM 2021',fiona?'Antragsflächen für Ackerland, Grünland und Dauerkulturen.':def.id==='lbm_intensive'?'Nur intensive Nutzung (N211), ohne N214.':'Intensive und extensive Nutzung (N211 + N214).',fiona?'Die räumliche Summe liegt rund 4,24 % unter der Antragsübersicht. Keine Hochrechnung.':'Die geografische Abgrenzung weicht von der agrarstatistischen Nutzfläche ab.',land,esc(def.note));
    area('Ackerland',fiona?'FIONA 2022':'LBM 2021',fiona?'Antragsflächen der Kategorie AL.':'Bodenbedeckung B211 innerhalb der gewählten Landwirtschaftsfläche.','Ackerland ist in der Landwirtschaftsfläche enthalten. Beide Werte nicht addieren.',fiona?base('Nutzcodes',/Nutzcodeliste/):land,notesOf(land.url));
   }
   area('Gebietsgrenzen','01.01.2026',de?'Kreisgrenzen aus VG250, GF4. Landeswerte aus den Kreisflächen.':'Landesfläche Baden-Württemberg nach VG250, GF4.',de?'Ohne Meer und Bodensee. Die BW-Detailansicht verwendet eigene Landesdaten.':'Ohne Bodensee. Landesdaten können von den Bundesdaten abweichen.',base('BKG',/Verwaltungsgebiete/));
-  area('Kartenbild & Flächen','EPSG:3035','Flächen aus Originalgeometrien. Landwirtschaft im '+D.rasterSize+'-m-Raster dargestellt.','Vereinfachte Grenzen können am Rand zu abweichenden Gebietsnamen beim Zeigen führen.',method);
-  area('WSG im Ländervergleich','19.10.2026','Abgleich des Flächenanteils von 11,13 % mit Literaturangaben um 15 %.','Vergleich für Deutschland. Datenstände und Gebietsauswahl beachten.',link('Abgleich','Wasserschutz-Pruefung.html'));
+  area('Kartenbild & Flächen','EPSG:3035','Flächen aus Originalgeometrien. Landwirtschaft im '+D.rasterSize+'-m-Raster dargestellt.','Vereinfachte Grenzen können am Rand zu abweichenden Gebietsnamen beim Zeigen führen.',areaBase);
+  area('WSG im Ländervergleich','19.10.2026','Abgleich des Flächenanteils von 11,13 % mit Literaturangaben um 15 %.','Vergleich für Deutschland. Datenstände und Gebietsauswahl beachten.',[link('Abgleich','Wasserschutz-Pruefung.html'),regional('Szillat et al.',3)]);
   area('Ortsnamen','19.10.2026','Ortspunkte aus GeoNames. Kleinere Orte erscheinen beim Zoomen.','Bei Platzmangel entfallen Namen. Punkte zeigen keine Stadtgrenzen.',base('GeoNames',/GeoNames/));
   for(const [k,p] of Object.entries(PROTECTION_DATA)){
    const kind=['ffh','spa'].includes(k)?'Teil von Natura 2000. ':['bio','nup'].includes(k)?'Gesamtgebiet einschließlich aller Zonen. ':'';
    area(p.title,p.year,kind+'Flächenanteile für Landwirtschaft und Ackerland sowie Ackerfläche in ha.','Überlappungen mit anderen Gebietstypen möglich. Anteile nicht addieren.',link('BfN',p.source),esc('BfN nach Daten von Bund und Ländern · Abruf 10.12.2026 · GeoNutzV. '+(p.excluded?p.excluded+' Datensätze ausgeschlossen.':''))+(k==='ffh'?more('FFH und weitere Schutzgebietskulissen'):''));
   }
-  county('NOcsPS-Eignung','Suchhilfe','Alle angehakten Grenzwerte gelten gleichzeitig. Grüner Umriss für Treffer, graue Schraffur für offene Fälle.','Die Suche vergleicht Kreise. Ob die Bedingungen auf demselben Schlag vorliegen, bleibt offen.',[],'Mit weiteren Flächenebenen bleiben Treffer standardmäßig ungefüllt. Unter „Deckkraft“ lassen sich die gemeinsame Trefferfüllung und jede aktive Flächenebene einzeln ändern. Die Darstellung ändert weder die Filter noch die Trefferzahl. Fehlende Werte werden nicht als null gewertet. Eine bekannte Verletzung schließt einen Kreis aus. Niedriger Ertrag allein belegt keine extensive Bewirtschaftung.');
+  county('NOcsPS-Eignung','Suchhilfe','Alle angehakten Grenzwerte gelten gleichzeitig. Cyan markiert Treffer. Grau schraffierte Kreise haben offene Daten.','Die Suche vergleicht Kreise. Ob die Bedingungen auf demselben Schlag vorliegen, bleibt offen.',[],'Die Trefferfarbe ist für die Kreissuche reserviert und bleibt beim Ebenenwechsel aktiv. Bei 0 % Deckkraft bleibt der Umriss sichtbar. Unter „Deckkraft“ lassen sich die gemeinsame Trefferfüllung und jede aktive Flächenebene einzeln ändern. Die Darstellung ändert weder die Filter noch die Trefferzahl. Fehlende Werte werden nicht als null gewertet. Eine bekannte Verletzung schließt einen Kreis aus. Niedriger Ertrag allein belegt keine extensive Bewirtschaftung.');
   county('NOcsPS · Beispielwerte','Eigene Festlegung','Die drei Stufen und ihre Grenzen sind frei gewählt. Die Zahlen beruhen auf bundesweiten Kreiswerten (LBM 2021 mit extensiver Nutzung für Flächen).','Die Stufen beschreiben die Strenge der Suche. Aus einem Treffer lässt sich keine fachlich bestätigte Eignung ableiten.',[],'Die hohe Stufe wurde gezielt so gewählt, dass bundesweit im verwendeten Datensatz ein Kreis alle neun Kriterien mit „Erosion oder Ton“ erfüllt. Andere Grenzen können zu anderen Ergebnissen führen. Mindestwerte für niedrig, mittel und hoch entsprechen dem 25., 30. und 42. Perzentil, Höchstwerte dem 75., 70. und 58. Perzentil. Grundlage je Kriterium sind die sortierten gültigen Werte. Lineare Interpolation bei (n−1) × p, Rundung auf eine Nachkommastelle bzw. ganze Millionen Euro. Alle aktiven Bedingungen gelten gleichzeitig. Die Grenzen bleiben bei regionaler Auswahl und weniger Kriterien gleich. „Eigene Grenzwerte“ setzt bei Auswahl alle neun Werte auf 0. Häkchen und Grenzrichtungen bleiben erhalten.');
   county('Kriterien kombinieren','Je Auswahl','Ein Kreis muss alle gewählten Grenzen erfüllen. Grenzwerte zählen mit.','Keine Gewichtung. Filter gelten für diese Sitzung. Die Merkliste bleibt im Browser gespeichert.',[],more('Eigene Kriterien und Regionenvergleich'));
   county('Quartile','Je Gebiet','25 %, 50 % und 75 % der sortierten gültigen Kreiswerte vor der Filterung.','Bei weniger als vier Werten nur freie Grenzen. Gleichstände können in zwei Quartile fallen.');
@@ -109,7 +178,7 @@
   county('Marktgröße','2024','Verfügbares Einkommen pro Kopf mal Jahresbevölkerung vor Rundung.','Gesamteinkommen der privaten Haushalte. Die tatsächliche Nachfrage bleibt offen.',regional('VGRdL',11),more('Marktgröße'));
   county('Mittel- & Oberzentren','2023','Gemeinden mit zentralörtlicher Funktion einschließlich Teilzentren.','Mehrere Gemeinden können gemeinsam ein Zentrum bilden.',stat('INKAR 2025','centres'));
   site('Bodenmerkmale kombinieren','500-m-Raster','Bodenart, Humus und potenzielle Erosion in den BGR-Karten. Nur Rasterzellen mit allen gewählten Klassen werden gezeigt.','Visueller Vergleich. Keine neue Kreisstatistik und keine schlaggenaue Abgrenzung.',[link('Bodenart',STANDORT_DATA.soil.source),link('Humus',STANDORT_DATA.humus.source),link('Erosion',STANDORT_DATA.erosion.source)],'Die Kombination nutzt die drei deckungsgleichen Kartenbilder. Zellen mit fehlender Klassifizierung eines gewählten Merkmals bleiben frei. Die neun Suchkriterien verwenden eigenständige Kreiswerte.');
-  site('Schwere Böden im WSG','2024 / 2025','Bodenart beginnt mit T im Oberboden des flächenstärksten Ackerprofils.','Näherung für tonreiche Böden. Keine Messung am Schlag oder feste Ausschlussgrenze.',regional('BÜK250',4),more('Boden und Erosion'));
+  site('Schwere Böden im WSG','2024 / 2025','Bodenart beginnt mit T im Oberboden des flächenstärksten Ackerprofils.','Näherung für tonreiche Böden. Keine Messung am Schlag oder feste Ausschlussgrenze.',[regional('BÜK250',4),regional('Bodenprofile',5)],more('Boden und Erosion'));
   site('Erosionsrisiko im WSG','Klima 1961–1990','Ab 15 t/ha potenziellem Bodenabtrag im Jahr auf kartierten Ackerkulturen.','Bei „schwer oder erosionsgefährdet“ müssen beide Werte vorliegen. Jede Zelle zählt einmal.',regional('BGR',6));
   site('Grundwasserzustand','2022–2027','Anteil der Grundwasserfläche im Kreis mit schlechtem Zustand wegen Nitrat oder PSM.','Eine betroffene Schicht reicht aus. Keine Konzentrationsangabe für einzelne Brunnen.',regional('BfG',7),more('Grundwasser'));
   const siteLabels={
@@ -124,7 +193,7 @@
    site(s.title,s.stamp,rain?what+' · mittlere Summe in mm je '+limit+'.':what,rain?'Langjähriges Mittel. Starkregen und einzelne Anwendungstage bleiben offen.':limit,link(rain?'DWD':'BGR',s.source),esc(s.credit)+(k==='soil'?more('Interpretation der Boden- und Wasserinformationen','Standort, Wasser und Pflanzengesundheit'):''));
   }
   site('Datenlücken','Offen','pH-Wert, Herkunft und Mischung des Wassers, Zuordnung der Brunnen, lokale Wirkstoffe und Anwendungstermine.','Für die Prüfung vor Ort sind Daten von Betrieben, Versorgern und Behörden nötig.',[link('Thünen',find(/Thünen/)),link('JKI',find(/PAPA/))],more('Was weiterhin fehlt'));
-  const farm=i=>link(['Bericht','Messwerte','LAWA'][i],Farm.sources[i][1]);
+  const farm=i=>link(Farm.sources[i][0],Farm.sources[i][1]);
   psm('Rote Punkte in der Karte','1973–2021','Georeferenzierte Symbole aus dem FARM-Bericht, Abb. 24 und 26.','Ein Bildpunkt entspricht etwa 1,55 km. Die Symbole zeigen weder exakte Brunnenlagen noch Flächenausdehnungen.',farm(0),more('Zwei unterschiedliche Auswertungen'));
   psm('Messstellen je Kreis','1973–2021','11.432 von 19.617 Stellen mit Messreihen lassen sich eindeutig einem Kreis zuordnen.','Für BW und Niedersachsen fehlen Koordinaten. Länderwerte können Stellen ohne Kreiszuordnung enthalten.',farm(1),esc(Farm.credit));
   psm('Wirkstoffe & Metaboliten','Abb. 24','Einzelwert über 0,1 µg/l für Wirkstoffe, relevante (rM) oder potenziell relevante Metaboliten (xM).','Variante ohne xM verfügbar. Gleichheit mit der Schwelle zählt nicht.',farm(0),more('Stoffzuordnung als Näherung'));
@@ -142,14 +211,75 @@
   partner('Nachhaltigkeit','14.12.2026','Angaben der Unternehmen oder Gruppen. Gemeinsame Marken verweisen möglichst auf dasselbe Profil.','Maßnahmen können nur für einzelne Produkte gelten. Fehlende Hinweise belegen keine Untätigkeit.',[],more('Nachhaltigkeit der Bäckereien'));
   partner('Förderung','Je Programm','Leistung, Voraussetzungen und Quellen je Versorger und öffentlichem Programm unter „Tabellen“.','Kultur, Gebiet, Antragsfrist und Kombinierbarkeit prüfen. Prämien nicht pauschal addieren.',[],more('Förderung und Zuständigkeit'));
   partner('Wasserentnahmeentgelte','Je Bundesland','Regelungen, Ausnahmen und Mittelverwendung unter „Tabellen“.','Eine Abgabe allein belegt keinen Förderanspruch eines landwirtschaftlichen Betriebs.');
+  const derivations={
+   'Wasser UND Naturschutz':'Eigene Schnittmenge',
+   'Wasser ODER Naturschutz':'Eigene Vereinigung',
+   'Geschützter Flächenanteil':'Eigene Flächenberechnung',
+   'Kartenbild & Flächen':'Eigene Kartenaufbereitung',
+   'NOcsPS-Eignung':'Eigene Kriterienauswahl',
+   'NOcsPS · Beispielwerte':'Eigene Festlegung',
+   'Kriterien kombinieren':'Eigene Filterlogik',
+   'Quartile':'Eigene Berechnung',
+   'Fehlende Werte':'Eigene Auswertungsregeln',
+   'Partnerstandorte':'Eigene Recherche · Angaben je Standort'
+  };
+  const tabLinks={
+   'Nachhaltigkeit':[['Unternehmensangaben · Bäckereien','bakery']],
+   'Förderung':[['Wasserversorger','water'],['Förderprogramme','programs']],
+   'Wasserentnahmeentgelte':[['Länderregelungen & Quellen','fees']]
+  };
   for(const item of rows){
    const el=document.createElement('template');el.innerHTML=item.extra;
+   const originals=new Map(),addRaw=raw=>originals.set(raw,original(raw));
+   for(const a of el.content.querySelectorAll('a[href]')){
+    const raw=a.getAttribute('href'),card=cards.get(raw);
+    if(raw==='bakeries.js'){a.remove();continue}
+    if(!card||card.url===raw)continue;
+    addRaw(raw);a.href=card.url;a.textContent=card.title+' ↗';
+   }
+   item.extra=el.innerHTML;
+   item.origin=derivations[item.title]||'';
+   const readers=new Map();
+   for(const {name,url:raw} of item.links){
+    const card=sourceCard(raw);
+    if(raw===report||raw==='bakeries.js'){
+     originals.set(raw,{name:card.title+(raw===report?' (TXT)':' (JS)'),url:raw});continue;
+    }
+    if(card.url!==raw)addRaw(raw);
+    const title=raw.includes('geodienste.bfn.de/ogc/')?
+     'BfN · '+(raw===nsg.url?'Naturschutzgebiete':item.title):
+     card.title||name;
+    readers.set(card.url,link(title,card.url));
+   }
+   item.links=[...readers.values()];
+   item.tabs=tabLinks[item.title]||[];
+   item.originals=[...originals.values()];
    item.full=Array.from(el.content.querySelectorAll('li')).map(clean).join(' · ')||Array.from(el.content.childNodes).map(clean).join(' ');
-   item.search=fold([topics[item.group],item.title,item.stamp,item.what,item.limit,item.full,...item.links.map(x=>x.name+' '+(byURL.get(x.url)?.title||''))].join(' '));
+   if(item.originals.length)item.extra+=rawLinks(item.originals);
+   item.search=fold([topics[item.group],item.title,item.stamp,item.what,item.limit,item.full,item.origin,...item.tabs.map(x=>x[0]),...item.links.map(x=>x.name),...item.originals.flatMap(x=>[x.name,x.url])].join(' '));
   }
-  for(const s of register)s.search=fold([s.title,s.area,s.label,s.url,s.extra].join(' '));
+  // Combine multiple delivery formats of the same dataset in one catalogue entry.
+  const merged=new Map();
+  for(const s of register){
+   const card=sourceCard(s.url),key=card.url;
+   if(!merged.has(key))merged.set(key,{...s,title:card.title||s.title,url:key,label:card.label||s.label,originals:[],notes:new Set()});
+   const entry=merged.get(key);
+   if(s.extra)entry.notes.add(s.extra);
+   if(key!==s.url||key==='bakeries.js')entry.originals.push(original(s.url));
+  }
+  register=[...merged.values()];
+  for(const s of register){
+   s.extra=[...s.notes].join(' · ');
+   s.search=fold([s.title,s.area,s.label,s.url,s.extra,...s.originals.map(o=>o.url+' '+o.name)].join(' '));
+  }
  }
  const anchor=({name,url})=>'<a href="'+esc(url)+'" '+(url==='bakeries.js'?'download':'target="_blank" rel="noopener noreferrer"')+'>'+esc(name.replace(/ [↗↓]$/,''))+(url==='bakeries.js'?' ↓':' ↗')+'</a>';
+ const rawLinks=items=>items.length?'<div class="ref-original"><strong>Originalzugänge</strong> '+items.map(anchor).join(' · ')+'</div>':'';
+ function sourceCell(s){
+  const origin=s.origin?'<span class="ref-origin">'+esc(s.origin)+'</span>':'';
+  const actions=s.tabs.map(([name,key])=>'<button type="button" class="ref-jump" data-source-tab="'+key+'">'+esc(name)+' ↗</button>').join('');
+  return origin+s.links.map(anchor).join(' ')+actions||'–';
+ }
  const trigger=(index,text,extra)=>extra?'<button type="button" class="ref-open" aria-expanded="false" aria-controls="ref-detail-'+index+'">'+esc(text)+'</button>':esc(text);
  function render(){
   const terms=fold(query.value).trim().split(/\s+/).filter(Boolean),inRefs=active===refs;
@@ -173,9 +303,10 @@
    const preview=terms.length&&!inRefs&&s.extra?terms.find(t=>fold(s.full).includes(t)&&!fold([s.title,s.what,s.limit,s.stamp].join(' ')).includes(t)):null;
    const start=preview?fold(s.full).indexOf(preview):-1;
    const snippet=start<0?'':'<small class="ref-match">'+(start>24?'…':'')+esc(s.full.slice(Math.max(0,start-24),start+preview.length+30))+(start+preview.length+30<s.full.length?'…':'')+'</small>';
-   const cells=inRefs?[esc(s.area),anchor({name:s.label,url:s.url}),s.extra?trigger(i,'Hinweise',true):'–']:[esc(s.stamp),esc(s.what),esc(s.limit),s.links.map(anchor).join(' ')||'–'];
+   const detail=inRefs?esc(s.extra)+rawLinks(s.originals):s.extra;
+   const cells=inRefs?[esc(s.area),s.url==='bakeries.js'?esc(s.label):anchor({name:s.label,url:s.url}),detail?trigger(i,s.originals.length?'Originalzugänge':'Hinweise',true):'–']:[esc(s.stamp),esc(s.what),esc(s.limit),sourceCell(s)];
    out+='<tr><th scope="row">'+trigger(i,s.title,!inRefs&&s.extra)+snippet+'</th>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
-   if(s.extra)out+='<tr class="ref-detail" id="ref-detail-'+i+'" hidden><td colspan="'+head.length+'">'+(inRefs?esc(s.extra):s.extra)+'</td></tr>';
+   if(detail)out+='<tr class="ref-detail" id="ref-detail-'+i+'" hidden><td colspan="'+head.length+'">'+detail+'</td></tr>';
   });
   body.innerHTML=out||'<tr><td colspan="'+head.length+'">Keine Treffer in dieser Ansicht. <button type="button" id="refReset">Alle Themen anzeigen</button></td></tr>';
   $('refScroll').scrollTop=0;$('refScroll').scrollLeft=0;
@@ -187,13 +318,23 @@
   table.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.id==='refReset'){active=0;query.value='';render();query.focus();return}
+   if(b.dataset.sourceTab){
+    const key=b.dataset.sourceTab;
+    document.querySelector('.table-nav [aria-controls="'+(key==='fees'?'wasserentnahme':'foerderung')+'"]').click();
+    if(key!=='fees')document.querySelector('[data-fund="'+key+'"]').click();
+    return;
+   }
    const node=$(b.getAttribute('aria-controls'));
    node.hidden=!node.hidden;b.setAttribute('aria-expanded',String(!node.hidden));
   };
   $('refCSV').onclick=()=>{
    const list=active===refs;
-   const data=[list?['Datenquelle','Bereich','Zugang','Hinweise & Lizenz','URL']:['Bereich',...headers,'Quellenlinks','Details']];
-   for(const s of visible)data.push(list?[s.title,s.area,s.label,s.extra,new URL(s.url,document.baseURI).href]:[topics[s.group],s.title,s.stamp,s.what,s.limit,s.links.map(l=>l.name).join(' | '),s.links.map(l=>new URL(l.url,document.baseURI).href).join(' | '),s.full]);
+   const data=[(list?['Datenquelle','Bereich','Zugang','Hinweise & Lizenz','URL']:['Bereich',...headers,'Quellenlinks','Details']).concat('Originalzugänge')];
+   const absolute=url=>new URL(url,document.baseURI).href;
+   for(const s of visible){
+    const record=list?[s.title,s.area,s.label,s.extra,s.url==='bakeries.js'?'':absolute(s.url)]:[topics[s.group],s.title,s.stamp,s.what,s.limit,[s.origin,...s.links.map(l=>l.name),...s.tabs.map(t=>t[0])].filter(Boolean).join(' | '),s.links.map(l=>absolute(l.url)).join(' | '),s.full];
+    data.push([...record,s.originals.map(l=>l.name+' · '+absolute(l.url)).join(' | ')]);
+   }
    const quote=s=>'"'+String(s).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"';
    download(new Blob(['\ufeff',data.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),list?'Quellenverzeichnis.csv':'Methodik.csv');
   };

@@ -20,7 +20,6 @@
   special.hidden=next!=='state:08'&&!id.startsWith('county:08');
   const def=definition();
   $('basisShort').textContent=def.custom?'Eigene Daten':state.definition==='fiona'?'FIONA 2022':state.definition==='lbm_intensive'?'LBM · intensiv':'LBM 2021';
-  document.querySelector('.map-caption').textContent=(next==='all'&&id===D.root?'Klick wählt Bundesland, danach Kreis':'Klick wählt Kreis')+' · Mausrad zoomt';
  }
  function clickTarget(id){return D.root==='DE'&&state.region==='DE'?'state:'+id.slice(7,9):id}
  land.onchange=async()=>{

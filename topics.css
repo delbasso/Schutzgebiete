@@ -18,7 +18,16 @@
 #topicCards #extraProtectionControls{margin-top:5px}
 #topicCards .layer{min-height:26px;font-size:11.5px}
 #topicCards .layer input{flex-shrink:0}
-#topicCards .region-pickers{margin:2px 0 6px}
+#topicCards #orientationOptions{padding-block:5px}
+#orientationOptions .region-pickers{margin:0 0 3px}
+#orientationOptions .region-pickers select{padding-block:3px;margin-top:1px}
+#orientationOptions #mapActions{margin:1px 0 2px}
+#orientationOptions #mapActions button{min-height:21px;padding-block:0}
+#topicCards #orientationOptions .orientation .layer{min-height:21px;padding-block:1px}
+@media(pointer:coarse),(max-width:720px){
+ #topicCards #orientationOptions .orientation .layer,#orientationOptions #mapActions button{min-height:30px}
+ #orientationOptions .region-pickers select{min-height:30px}
+}
 #topicCards .orientation,#topicCards .partner-grid{display:block}
 #topicCards .orientation .text-btn{margin:4px 0}
 #topicCards .section-title{margin:1px 0 4px}

@@ -43,6 +43,7 @@
   parent.append(label);mirrors.push({copy,input});
  }
  const orientation=card('Orientierung',scope.querySelector('.region-pickers'),$('mapActions'),$('county').closest('fieldset'));
+ orientation.id='orientationOptions';
  const protection=card('Schutzgebiete',$('nsg').closest('fieldset'),$('extraProtectionControls'),scope.querySelector('label[for="opacity"]'),$('opacity'));
  const agriculture=card('Landwirtschaft'), water=card('Wasser'),climate=card('Klima & Boden'),other=card('Weitere Kriterien');
  const catchment=$('catchmentLayer').closest('label');
@@ -170,7 +171,7 @@
  });
 
  $('defaults').addEventListener('click',async()=>{
-  for(const el of deck.querySelectorAll('[data-partner-group]:checked,#transferCentres:checked,#catchmentLayer:checked,#bakeryTowns:checked'))el.click();
+  for(const el of deck.querySelectorAll('[data-partner-group]:checked,#catchmentLayer:checked,#bakeryTowns:checked'))el.click();
   $('showSaved').checked=false;
   $('partnerSearch').value='';$('partnerSearch').dispatchEvent(new Event('input'));
   change($('bakeryTopic'),'');

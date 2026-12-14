@@ -68,7 +68,7 @@ window.PlaceLabels = (() => {
   const rect=exportSize?{width:exportSize[0],height:exportSize[1]}:svg.getBoundingClientRect(), scale=Math.min(rect.width/view[2],rect.height/view[3]);
   if(!Number.isFinite(scale)||scale<=0)return;
   const reserved=[];
-  for(const el of exportSize?[]:svg.parentElement.querySelectorAll('.map-tools,.map-legend,.map-caption,.no-map-key:not([hidden])')){
+  for(const el of exportSize?[]:svg.parentElement.querySelectorAll('.map-tools,.map-legend,.no-map-key:not([hidden])')){
    const r=el.getBoundingClientRect();if(r.width&&r.height)reserved.push([r.left-rect.left,r.top-rect.top,r.right-rect.left,r.bottom-rect.top]);
   }
   const insert=g=>svg.insertBefore(g,svg.querySelector('#transferPoints'));

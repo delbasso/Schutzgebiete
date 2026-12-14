@@ -101,7 +101,6 @@
   search.rules.forEach(r=>metric(r.key));
   metric(T.selectedMetric());
   additional.forEach(metric);
-  if(info.centres){metric('middle');metric('upper')}
   const land=areaTypes.filter((_,i)=>i===0||checked(i===1?'agriculture':'arable'));
   for(const [cat,title] of land){
    add(title+' [ha]',r=>known(r.land.find(x=>x.land_category===cat)?.denominator_ha));

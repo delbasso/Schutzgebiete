@@ -190,15 +190,11 @@ function legendItems(map,tr){
  if(map.querySelector('[data-place]'))add('Städte und Orte','#26372f','dot');
  // Use the rendered markers so zoom, clustering and the partner filter agree with the map.
  const markers=[...map.querySelectorAll('.transfer-point')].map(g=>({
-  symbol:g.querySelector('text').textContent,color:g.firstElementChild.getAttribute('fill'),
-  diamond:g.firstElementChild.localName==='path'
+  symbol:g.querySelector('text').textContent,color:g.firstElementChild.getAttribute('fill')
  }));
  if(markers.some(m=>m.symbol==='F'))add('Filialorte · Bäckereien','#89562f','point','F');
- for(const g of tr.groups)if(markers.some(m=>!m.diamond&&m.symbol===g.symbol))add(g.name,g.color,'point',g.symbol);
- for(const [symbol,label] of [['M','Mittelzentrum'],['O','Oberzentrum']]){
-  const m=markers.find(m=>m.diamond&&m.symbol===symbol);
-  if(m)add(label,m.color,'diamond',symbol);
- }
+ for(const g of tr.groups)if(markers.some(m=>m.symbol===g.symbol))add(g.name,g.color,'point',g.symbol);
+
  if(markers.some(m=>/^\d+$/.test(m.symbol)))add('Anzahl der Einträge','#243b43','point','2');
  return items;
 }
@@ -207,9 +203,8 @@ function legendSymbol({kind,color,symbol}){
  if(kind==='line'||kind==='thin')return '<path d="M0 0H26" stroke="'+color+'" stroke-width="'+(kind==='thin'?1.5:3.5)+'"'+dash+'/>';
  if(kind==='dot')return '<circle cx="12" r="5" fill="'+color+'"/>';
  if(kind==='type')return '<text x="0" y="6" font-size="17" font-weight="600">Aa</text>';
- if(kind==='point'||kind==='diamond'){
-  const shape=kind==='point'?'<circle cx="12" r="12"':'<path d="M12 -14L26 0 12 14 -2 0Z"';
-  return shape+' fill="'+color+'"/><text x="12" y="5" text-anchor="middle" fill="white" font-size="14" font-weight="700">'+esc(symbol)+'</text>';
+ if(kind==='point'){
+  return '<circle cx="12" r="12" fill="'+color+'"/><text x="12" y="5" text-anchor="middle" fill="white" font-size="14" font-weight="700">'+esc(symbol)+'</text>';
  }
  if(kind==='match')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="#198466" fill-opacity="'+(window.LayerOpacity?.matchAlpha()??.62)+'" stroke="#006146" stroke-width="3"/>';
  if(kind==='hatch')return '<rect x="1" y="-9" width="22" height="18" fill="white" stroke="'+color+'"/><path d="M1 0l9 -9M1 8l17 -17M8 9L23 -6M16 9l7 -7" stroke="'+color+'" stroke-width="1.6"/>';

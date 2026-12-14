@@ -16,9 +16,9 @@
   ['farmAPct','PSM-Messstellen','gt','Anteil der auswertbaren Messstellen im Kreis mit mindestens einer Überschreitung von 0,1 µg/l durch einen Wirkstoff oder einen relevanten (rM) bzw. potenziell relevanten Metaboliten (xM). FARM 1973–2021. Genau 25 % zählen bei > 25 % nicht mit. Kleine Messnetze beachten.']
  ];
  const soils={eitherRisk:'Erosion oder Ton',risk:'Hohe Erosion',clay:'Schwere Böden'};
- const presetNames=['Quartile · breite Auswahl','Quartile · enge Auswahl'];
+ const presetNames=['Je Filter ca. 75 %','Je Filter ca. 50 % · Median','Je Filter ca. 25 %'];
  const extras={fusDensityWheat:0,farmAPct:25};
- const demo=['#nocsps-weit','#nocsps-hoch'].indexOf(location.hash);
+ const demo=['#nocsps-weit','#nocsps-median','#nocsps-hoch'].indexOf(location.hash);
  function initReference(){
   const atlas=window.ATLAS_DE;
   if(reference.size||!atlas)return false;
@@ -27,6 +27,14 @@
    if(key in extras)continue;
    const values=atlas.counties.map(c=>T.value(c,key,atlas.root,def));
    reference.set(key,C.quartilePair(values,key==='disposable'?0:1));
+  }
+  const table=card.querySelector('#noQuartiles tbody');
+  for(const [key,name,side,,unit='%'] of [...definitions,['risk','Nur Erosion im WSG','max'],['clay','Nur schwere Böden im WSG','max']]){
+   if(key in extras)continue;
+   const ref=reference.get(key);
+   if(!ref)continue;
+   const order=side==='min'?[ref.q25,ref.median,ref.q75]:[ref.q75,ref.median,ref.q25];
+   table.insertAdjacentHTML('beforeend','<tr><th scope="row">'+(key==='eitherRisk'?'Erosion oder Ton im WSG':name)+' ('+unit+')</th>'+order.map(x=>'<td>'+(side==='min'?'≥ ':'≤ ')+decimal(x)+'</td>').join('')+'</tr>');
   }
   return true;
  }
@@ -45,14 +53,17 @@
    <ul class="no-summary">
     <li>Treffer nur bei Erfüllung aller angehakten Kriterien</li>
     <li>≥ mindestens · ≤ höchstens · &gt; mehr als</li>
-    <li>Q25 und Q75 markieren das untere und obere Viertel der sortierten Kreiswerte.</li>
+    <li>Je Filter zählt der Anteil der Kreise, die diese einzelne Grenze erfüllen. Bei mehreren Filtern bleiben nur die gemeinsamen Treffer.</li>
+    <li>Q25, Median und Q75 teilen die sortierten Kreiswerte bei 25 %, 50 % und 75 %.</li>
     <li>Bundesweit, je Kriterium nur Kreise mit Wert. Die Länderauswahl ändert die Grenzen nicht.</li>
-    <li>Beispiel Ackerland im Kreis · breite Auswahl ab Q25, enge Auswahl ab Q75. Für niedrige Zielwerte gilt die umgekehrte Richtung.</li>
+    <li>Beispiel Ackeranteil ≥ Mindestwert. Bei 75 % entfällt das untere Viertel, beim Median die untere Hälfte. Bei 25 % bleibt nur das obere Viertel.</li>
     <li>Gleichstände und Rundungen können die Anteile verschieben. Alle aktiven Filter zusammen können auch 0 Treffer ergeben.</li>
     <li>Pfeiltasten ↑ und ↓ · 0,5 Prozentpunkte, 0,5 dt/ha oder 100 Mio. € je Schritt</li>
     <li>Fusarien und PSM haben eigene, veränderbare Vorgaben außerhalb der Quartile.</li>
     <li>Vorstudie auf Kreisebene · keine Bewertung einzelner Schläge</li>
    </ul>
+   <table id="noQuartiles"><caption>Grenzen für die jeweilige Auswahl · Deutschland</caption>
+    <thead><tr><th scope="col">Kriterium</th><th scope="col">75 %</th><th scope="col">50 %</th><th scope="col">25 %</th></tr></thead><tbody></tbody></table>
    <dl></dl></details></div>`;
  $('county').closest('.map-topic').after(card);
  const keyBox=document.createElement('details');keyBox.className='no-map-key';keyBox.hidden=true;
@@ -62,7 +73,7 @@
  const preset=$('noPreset'),list=$('noRules');
  let source=[],level=0;
  const decimal=v=>String(v).replace('.',',');
- const quartile=side=>(side==='min')===(level===0)?'q25':'q75';
+ const quartile=side=>level===1?'median':(side==='min')===(level===0)?'q25':'q75';
  function suggest(key,side){
   if(level===null)return '0';
   if(key in extras)return decimal(extras[key]);
@@ -172,7 +183,7 @@
  function sync(rows,report){
   source=rows;lastReport=report;
   if(initReference()){
-   level=demo===1?1:0;preset.value=String(level);
+   level=Math.max(0,demo);preset.value=String(level);
    for(const f of fields)f.val.value=suggest(f.key,f.side);
    if(demo!==-1){apply(true,false);return}
   }
@@ -210,7 +221,7 @@
     else if(two)hint='bis '+decimal(r.max)+' · Im Thema ändern ↗';
    }
    const ref=reference.get(f.key);
-   if(ref)f.row.title+=' Deutschland (n = '+ref.n+') · Q25 = '+decimal(ref.q25)+' · Q75 = '+decimal(ref.q75);
+   if(ref)f.row.title+=' Deutschland (n = '+ref.n+') · Q25 = '+decimal(ref.q25)+' · Median = '+decimal(ref.median)+' · Q75 = '+decimal(ref.q75);
    if(f.key in extras&&!hint){
     const counted=report.all.reduce((n,x)=>n+Number(Number.isFinite(T.value(x.c,f.key))),0);
     if(!counted)hint='Keine Kreiswerte in dieser Auswahl';
@@ -224,13 +235,17 @@
   $('noExtras').hidden=!others.length;
   $('noExtras').innerHTML=others.length?'Weitere Filter: '+others.map(r=>'<button class="text-btn" type="button" data-extra="'+esc(r.key)+'">'+esc(T.specs[r.key].title)+' ↗</button>').join(''):'';
   $('noClear').disabled=!fields.some(f=>f.check.checked);
-  chip($('noBasis'),preset.value==='custom'?'':level===0?'≥ Q25 · ≤ Q75 · je Filter ca. 75 % der Kreise mit Wert':'≥ Q75 · ≤ Q25 · je Filter ca. 25 % der Kreise mit Wert');
+  chip($('noBasis'),preset.value==='custom'?'':[
+   '≥ obere 75 % der Kreise · ≤ untere 75 %',
+   '≥ obere Hälfte der Kreise · ≤ untere Hälfte',
+   '≥ obere 25 % der Kreise · ≤ untere 25 %'
+  ][level]);
   $('noAll').disabled=!reference.size||fields.every(f=>f.check.checked);
   $('noHint').textContent=active&&unknown===total?'Für alle Kreise fehlen benötigte Werte.':active&&!n?'Kein Treffer. Grenze lockern oder ein Kriterium abwählen.':'WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet';
   keyBox.hidden=!active;
   if(active){
    const key=criteriaKey(report.rules);
-   keyBox.firstElementChild.innerHTML='<i></i>'+n+(n===1?' Kreis':' Kreise')+' · '+key.title+(unknown?'<i class="unknown"></i>'+unknown+' offen':'');
+   keyBox.firstElementChild.innerHTML='<i></i>'+n+(n===1?' Kreis':' Kreise')+' · '+key.title+(unknown?'<i class="unknown"></i>'+unknown+' mit Datenlücken':'');
    keyBox.lastElementChild.innerHTML='<table aria-label="Aktive Kreiskriterien"><tbody>'+key.entries.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+esc(r.value)+'</td></tr>').join('')+'</tbody></table>'+
     key.notes.map(note=>'<small>'+esc(note)+'</small>').join('');
   }else keyBox.open=false;

@@ -57,7 +57,10 @@ window.LayerOpacity=(()=>{
    if(e.protection)protect.add(value);
    if(match){
     matchAlpha=value/100;
-    document.querySelector('.no-map-key')?.style.setProperty('--match-alpha',value+'%');
+    const legend=document.querySelector('.no-map-key');
+    legend?.style.setProperty('--match-alpha',value+'%');
+    legend?.style.setProperty('--open-alpha',value*matchStyle.openRatio+'%');
+    map.querySelector('#searchMissing rect')?.setAttribute('fill-opacity',String(matchAlpha*matchStyle.openRatio));
    }
    for(const node of e.nodes)node.setAttribute(match?'fill-opacity':'opacity',String((e.id==='neighbors'?100-value:value)/100));
   }

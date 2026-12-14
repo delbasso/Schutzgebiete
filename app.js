@@ -8,7 +8,7 @@ const defaultVisibleLayers=new Set();
 const layerIds=['stateLines','nsg','wsg','overlap','agriculture','arable','county','labels','cities'];
 for(const id of layerIds)$(id).checked=defaultVisibleLayers.has(id);
 const state={definition:'fiona',region:'BW',view:[...D.bounds],drag:null};
-const matchStyle=Object.freeze({fill:'#00deef',stroke:'#005063',opacity:62});
+const matchStyle=Object.freeze({fill:'#00deef',stroke:'#005063',opacity:62,openRatio:.34,openStroke:'#197f91'});
 const colors={NSG:'#d34b45',WSG:'#3684c4',BOTH:'#8051aa',AGRICULTURE:'#74a180',ARABLE:'#d8ad51'};
 const titles={NSG:'Naturschutzgebiete',WSG:'Wasserschutzgebiete',BOTH:'Naturschutzgebiet ∩ Wasserschutzgebiet',EITHER:'Wasser- oder Naturschutzgebiet'};
 const format=(v,d=0)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d}).format(v);
@@ -224,6 +224,7 @@ function legendSymbol({kind,color,symbol}){
   return '<circle cx="12" r="12" fill="'+color+'"/><text x="12" y="5" text-anchor="middle" fill="white" font-size="14" font-weight="700">'+esc(symbol)+'</text>';
  }
  if(kind==='match')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+matchStyle.fill+'" fill-opacity="'+(window.LayerOpacity?.matchAlpha()??matchStyle.opacity/100)+'" stroke="'+matchStyle.stroke+'" stroke-width="3"/>';
+ if(kind==='open')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+matchStyle.fill+'" fill-opacity="'+((window.LayerOpacity?.matchAlpha()??matchStyle.opacity/100)*matchStyle.openRatio)+'" stroke="'+matchStyle.openStroke+'" stroke-width="1.5"/><path d="M1 0l9 -9M1 8l17 -17M8 9L23 -6M16 9l7 -7" stroke="'+matchStyle.openStroke+'" stroke-opacity=".55" stroke-width="1.2"/>';
  if(kind==='hatch')return '<rect x="1" y="-9" width="22" height="18" fill="white" stroke="'+color+'"/><path d="M1 0l9 -9M1 8l17 -17M8 9L23 -6M16 9l7 -7" stroke="'+color+'" stroke-width="1.6"/>';
  if(kind==='outline')return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+color+'" fill-opacity=".14" stroke="'+color+'" stroke-width="2.5"'+dash+'/>';
  return '<rect x="1" y="-9" width="22" height="18" rx="2" fill="'+color+'" stroke="#203e32" stroke-opacity=".22"/>';
@@ -299,7 +300,7 @@ function exportLayout(items,tr,{frame,ratio,height,slide},credits){
   const search=tr.search,key=criteriaKey(search.rules),total=GeoScope.counties().length;
   const counts=search.matches+' von '+total+' Kreisen · '+search.scope;
   const rows=[{kind:'match',label:key.title,bold:true,colorText:'#154e39'},{label:counts,size:17},...key.entries];
-  if(search.unknown)rows.push({kind:'hatch',color:'#929f99',label:'Offene Daten · '+search.unknown+(search.unknown===1?' Kreis':' Kreise'),size:17});
+  if(search.unknown)rows.push({kind:'open',label:'Datenlücken · '+search.unknown+(search.unknown===1?' Kreis':' Kreise'),size:17});
   rows.push(...key.notes.map(label=>({label,size:15,colorText:'#516a5b'})));
   section('Kreisauswahl',rows);
  }

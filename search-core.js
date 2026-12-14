@@ -48,7 +48,7 @@
    const x=(n-1)*p,i=Math.floor(x);
    return Number((v[i]+(x-i)*(v[i+1]-v[i])).toFixed(digits));
   }
-  return {n,q25:q(.25),q75:q(.75)};
+  return {n,q25:q(.25),median:q(.5),q75:q(.75)};
  }
  const api={quartilePair,quartiles,number,validate,status};root.RegionSearchCore=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;

@@ -112,6 +112,7 @@
    for(const [cat,title] of land){
     const row=r=>r.areas.get(cat+'_'+k);
     if(k==='BOTH'&&cat==='ARABLE'){metric('overlapHa');metric('overlapShare');continue}
+    if(cat==='ARABLE'&&['WSG','NSG','EITHER'].includes(k)){metric(k.toLowerCase()+'Ha');metric(k.toLowerCase()+'Share');continue}
     const label=titles[k]+' · '+title;
     add(label+' [ha]',r=>known(row(r)?.protected_ha));
     add(label+' [% der '+(cat==='ARABLE'?'Ackerfläche':title)+']',r=>known(percent(row(r)?.protected_ha,row(r)?.denominator_ha)));
@@ -146,6 +147,7 @@
    if(partners.types.some(t=>t.key==='bakery'))add('Quelle der Filialdaten',()=>window.BAKERY_NETWORKS.attribution);
   }
   add('Gebietsgrundlage',()=>D.boundary+' · '+D.protection);
+  const credits=Regional.credits([...seen]);if(credits.length)add('Quellen der neuen Kreisindikatoren',()=>credits.join(' · '));
   return cols;
  }
  function quote(v){

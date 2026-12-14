@@ -316,11 +316,12 @@ function exportSnapshot(){
  }
  const credits=[D.root==='DE'?'WasserBLIcK/BfG & Länder · BfN nach Angaben der Länder · © BKG (2026) · CC BY 4.0 / dl-de/by-2-0':'Grundlage: UIS der LUBW · MLR (2026), dl-de/by-2-0 · © BKG (2026), dl-de/by-2-0 / LBM: CC BY 4.0',
   window.BAKERY_NETWORKS?.attribution,tr.additionalProtection?.length&&tr.additionalProtectionCredit,tr.environment?.credit,tr.catchment?.credit,
+  ...Regional.credits([window.Transfer.selectedMetric(),...(tr.search?.rules||[]).map(r=>r.key)]),
   map.querySelector('[data-place]')&&'GeoNames (CC BY 4.0) · https://www.geonames.org/', 'Eigene Darstellung · https://delbasso.github.io/Schutzgebiete/'].filter(Boolean);
  const layout=exportLayout(items,tr,page,credits);
  clone.setAttribute('width',layout.mapWidth);clone.setAttribute('height',layout.mapHeight);
  const meta=JSON.stringify({credits,orientation:page.orientation,definition:definition().title,region:regionName(),viewBox:clone.getAttribute('viewBox'),
-  legend:items.map(i=>i.label),sources:[...sources.map(s=>({title:s[0],url:s[2]})),...(definition().sources||[])],
+  legend:items.map(i=>i.label),sources:[...Regional.sources,...sources.map(s=>({title:s[0],url:s[2]})),...(definition().sources||[])],
   additionalProtection:tr.additionalProtection,environment:tr.environment,catchment:tr.catchment,criteria:tr.search?.rules});
  return {clone,...layout,meta,filename:'Schutzgebiete_'+state.region+'_'+state.definition};
 }

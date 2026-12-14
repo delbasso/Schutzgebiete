@@ -1,13 +1,14 @@
 'use strict';
 (()=>{
  const T=Transfer,C=RegionSearchCore,search=RegionSearch;
- // Fixed national reference, LBM 2021 incl. N214. Quartiles of valid values
- // using linear interpolation, rounded to the precision of the controls.
- const quartiles={
-  arableShare:[15,27.6,42.7],wsgShare:[2.2,5.9,16],wheatArable:[7.5,16.2,23.9],
-  rootsArable:[4.7,10.9,17.4],yield5:[67.8,74.1,79.3],eitherRisk:[2,32.4,62.8],
-  risk:[1.4,25.5,54.2],clay:[0,0,2.4],disposable:[3065,4665,7142],
-  eitherShare:[2.5,6.1,16.7],nitrate:[0,16.4,53.1]
+ // Fixed national reference, LBM 2021 incl. N214. Each row holds low, medium and high
+ // requirements in that order. National percentiles 25/30/35 for minima,
+ // 75/70/65 for maxima, interpolated and rounded to the control precision.
+ const thresholds={
+  arableShare:[15,17.5,20],wsgShare:[2.2,3,3.7],wheatArable:[7.5,9.4,11.3],
+  rootsArable:[17.4,16.2,14.9],yield5:[79.3,78.5,77.2],eitherRisk:[62.8,55.6,49.5],
+  risk:[54.2,49.2,41.4],clay:[2.4,0.7,0],disposable:[3065,3390,3775],
+  eitherShare:[2.5,3.3,3.9],nitrate:[53.1,46.4,37.5]
  };
  const definitions=[
   ['arableShare','Ackerland im Kreis','min','Ackerfläche geteilt durch Kreisfläche.'],
@@ -21,14 +22,16 @@
   ['nitrate','Nitrat im Grundwasser','max','Anteil der kartierten Grundwasserfläche im Kreis, die wegen Nitrat in schlechtem Zustand ist. Keine Konzentration am Brunnen.']
  ];
  const soils={eitherRisk:'Erosion oder Ton',risk:'Hohe Erosion',clay:'Schwere Böden'};
+ const presetNames=['Niedrige Anforderungen','Mittlere Anforderungen','Hohe Anforderungen'];
  const card=document.createElement('details');card.className='map-topic';card.id='nocsPanel';
  card.innerHTML=`<summary><span>NOcsPS-Eignung</span><small></small></summary>
   <div class="card-content">
    <div class="no-result"><strong id="noCount" role="status"></strong><button type="button" class="text-btn" id="noTable">Kreise ansehen ↗</button></div>
    <div id="noScope"></div>
    <div class="no-options"><div id="noPresetBox"><select id="noPreset" aria-label="Vorgaben für die Grenzwerte" aria-describedby="noPresetTip">
-    <option value="1">Mitte · Median</option><option value="0">Weit · Quartile</option><option value="2">Eng · Quartile</option><option value="custom" disabled>Individuell</option>
-   </select><button type="button" id="noPresetInfo" aria-label="Grenzwerte erklärt" aria-describedby="noPresetTip" aria-controls="noPresetTip" aria-expanded="false">i</button></div><button type="button" id="noAll">Alle 9</button><button type="button" id="noClear">Abwählen</button></div>
+    ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
+   </select><button type="button" id="noPresetInfo" aria-label="Grenzwerte erklärt" aria-describedby="noPresetTip" aria-controls="noPresetTip" aria-expanded="false">i</button></div><div class="no-actions"><button type="button" id="noAll">Alle 9</button><button type="button" id="noClear">Abwählen</button></div></div>
+   <div id="noManual"><span>≤ 0 erlaubt nur den Wert 0.</span><button type="button" class="text-btn" id="noZero">Alle Werte auf 0</button></div>
    <div id="noRules"></div><div id="noExtras" hidden></div>
    <small id="noHint">WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet</small>
    <details class="no-info"><summary>Grenzen und Bezugsflächen</summary>
@@ -52,16 +55,15 @@
   const box=$('noPresetBox'),button=$('noPresetInfo');
   const tip=document.createElement('div');
   tip.id='noPresetTip';tip.hidden=true;tip.setAttribute('role','tooltip');
-  const examples=['Weit','Mitte','Eng'].map((name,i)=>
-   `<tr data-level="${i}"><th scope="row">${name}</th><td>${[75,50,25][i]} %</td><td>≥ ${decimal(quartiles.arableShare[i])} %</td><td>≤ ${decimal(quartiles.yield5[2-i])}</td></tr>`).join('');
-  tip.innerHTML=`<strong>Grenzwerte je Kriterium</strong>
+  const examples=presetNames.map((name,i)=>
+   `<tr data-level="${i}"><th scope="row">${name}</th><td>${[75,70,65][i]} %</td><td>≥ ${decimal(thresholds.arableShare[i])} %</td><td>≤ ${decimal(thresholds.yield5[i])}</td></tr>`).join('');
+  tip.innerHTML=`<strong>Wie streng ist die Auswahl?</strong>
    <table aria-label="Vorgaben mit zwei Beispielen">
-   <thead><tr><th scope="col">Auswahl</th><th scope="col">Passende<br>Kreise*</th><th scope="col">Ackeranteil<br>im Kreis</th><th scope="col">Winterweizen<br>Ertrag in dt/ha</th></tr></thead>
-   <tbody>${examples}<tr data-level="custom"><th scope="row">Individuell</th><td colspan="3">Automatisch bei Änderung von Wert oder Richtung</td></tr></tbody></table>
+   <thead><tr><th scope="col">Auswahl</th><th scope="col">Je Kriterium<br>passend*</th><th scope="col">Ackeranteil<br>im Kreis</th><th scope="col">Winterweizen<br>Ertrag in dt/ha</th></tr></thead>
+   <tbody>${examples}<tr data-level="custom"><th scope="row">Eigene Grenzwerte</th><td colspan="3">Bei Auswahl starten alle Werte bei 0. Einzelne Änderungen lassen die übrigen Werte bestehen.</td></tr></tbody></table>
    <div class="no-scale">≥ mindestens &nbsp; · &nbsp; ≤ höchstens</div>
-   <div>Median · mittlerer Wert der sortierten Kreiswerte</div>
-   <div>Unteres und oberes Quartil · Grenzen bei 25 % und 75 %</div>
-   <small>* Richtwert pro Kriterium · bundesweit nur Kreise mit gültigem Wert</small>
+   <div>Mit jeder Stufe steigen die Mindestwerte und sinken die Höchstwerte.</div>
+   <small>* Ungefährer Anteil der Kreise mit gültigem Wert in Deutschland</small>
    <small>Treffer = alle angehakten Kriterien erfüllt</small>`;
   document.body.append(tip);
   let pinned=false,timer;
@@ -105,7 +107,7 @@
   card.addEventListener('toggle',()=>{if(!card.open)hide()});
  }
  initPresetInfo();
- const suggest=(key,side)=>decimal(quartiles[key][side==='min'?level:2-level]);
+ const suggest=key=>level===null?'0':decimal(thresholds[key][level]);
  function chip(el,txt){if(el.textContent!==txt)el.textContent=txt}
  const fields=definitions.map(([key,name,side,description,unit='%'])=>{
   const row=document.createElement('div');row.className='no-rule';
@@ -122,7 +124,7 @@
   card.querySelector('dl').insertAdjacentHTML('beforeend','<dt>'+name+'</dt><dd>'+description+'</dd>');
   const check=row.querySelector('input'),dir=row.querySelector('.no-dir'),val=row.querySelector('input[type=text]'),soil=row.querySelector('.no-soil'),note=row.querySelector('small');
   const f={row,check,dir,val,note,soil,key,side,name};
-  dir.value=side;val.value=suggest(key,side);
+  dir.value=side;val.value=suggest(key);
   const step=key==='disposable'?100:0.5, max=unit==='%'?100:Infinity;
   const stepLabel=decimal(step)+' '+(unit==='%'?'Prozentpunkte':unit);
   const control=row.querySelector('.no-stepper'),buttons=control.querySelectorAll('button');
@@ -168,7 +170,9 @@
   check.onchange=()=>search.setRules([rule(f)]);
   if(soil)soil.onchange=()=>{
    const old=f.key;f.key=soil.value;
-   val.value=suggest(f.key,dir.value);check.setAttribute('aria-label',soils[f.key]);
+   if(preset.value!=='custom')val.value=suggest(f.key);
+   check.setAttribute('aria-label',soils[f.key]);
+   f.updateStepper();
    if(check.checked)search.setRules([{key:old,remove:true},rule(f)]);
    else sync(source,lastReport);
   };
@@ -185,11 +189,17 @@
   }
   if(changes.length)search.setRules(changes,remember);
  }
- preset.onchange=()=>{
-  level=Number(preset.value);
-  for(const f of fields){f.dir.value=f.side;f.val.value=suggest(f.key,f.side);f.updateStepper()}
+ function choosePreset(){
+  level=preset.value==='custom'?null:Number(preset.value);
+  for(const f of fields){
+   if(level!==null)f.dir.value=f.side;
+   f.val.value=suggest(f.key);
+   f.updateStepper();
+  }
   apply(false);
- };
+ }
+ preset.onchange=choosePreset;
+ $('noZero').onclick=choosePreset;
  $('noAll').onclick=()=>apply(true);
  $('noClear').onclick=()=>search.setRules(fields.map(f=>({key:f.key,remove:true})));
  $('noTable').onclick=()=>search.showMatches();
@@ -225,7 +235,7 @@
      f.dir.value=r.min!==''?'min':'max';
      if(document.activeElement!==f.val)f.val.value=r[f.dir.value];
     }else if(document.activeElement!==f.val)f.val.value='';
-    if(f.dir.value!==f.side||C.number(f.val.value)!==C.number(suggest(f.key,f.side))||two)preset.value='custom';
+    if(f.dir.value!==f.side||C.number(f.val.value)!==C.number(suggest(f.key))||two)preset.value='custom';
     if(item.error)hint=item.error;
     else if(two)hint='bis '+decimal(r.max)+' · Im Thema ändern ↗';
    }
@@ -237,7 +247,7 @@
   $('noExtras').innerHTML=others.length?'Weitere Filter: '+others.map(r=>'<button class="text-btn" type="button" data-extra="'+esc(r.key)+'">'+esc(T.specs[r.key].title)+' ↗</button>').join(''):'';
   $('noClear').disabled=!fields.some(f=>f.check.checked);
   $('noAll').disabled=fields.every(f=>f.check.checked);
-  $('noHint').textContent=active&&!n?'Kein Treffer. Grenze lockern, Kriterium abwählen oder „Weit“ wählen.':'WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet';
+  $('noHint').textContent=active&&!n?'Kein Treffer. Grenze lockern oder ein Kriterium abwählen.':'WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet';
   keyBox.hidden=!active;
   if(active){
    const key=criteriaKey(report.rules);
@@ -250,13 +260,13 @@
   level=1;preset.value='1';
   for(const f of fields){
    if(f.soil){f.key=f.soil.value='eitherRisk';f.check.setAttribute('aria-label',f.name)}
-   f.dir.value=f.side;f.val.value=suggest(f.key,f.side);f.updateStepper();
+   f.dir.value=f.side;f.val.value=suggest(f.key);f.updateStepper();
   }
  }};
  // An explicitly opened demonstration must not overwrite previously saved filters.
  if(location.hash==='#nocsps-weit'){
   card.open=true;level=0;preset.value='0';
-  for(const f of fields)f.val.value=suggest(f.key,f.side);
+  for(const f of fields)f.val.value=suggest(f.key);
   apply(true,false);
  }else{
   if(location.hash==='#nocsps')card.open=true;

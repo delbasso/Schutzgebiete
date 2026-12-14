@@ -45,7 +45,7 @@
     <li>Vorstudie auf Kreisebene · keine Bewertung einzelner Schläge</li>
    </ul>
    <dl></dl></details></div>`;
- $('topicCards').prepend(card);
+ $('county').closest('.map-topic').after(card);
  const keyBox=document.createElement('details');keyBox.className='no-map-key';keyBox.hidden=true;
  keyBox.innerHTML='<summary></summary><div class="key-body"></div>';
  keyBox.addEventListener('keydown',e=>{if(e.key==='Escape'){keyBox.open=false;keyBox.firstElementChild.focus()}});
@@ -201,6 +201,7 @@
    keyBox.lastElementChild.innerHTML='<table aria-label="Aktive Kreiskriterien"><tbody>'+key.entries.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+esc(r.value)+'</td></tr>').join('')+'</tbody></table>'+
     key.notes.map(note=>'<small>'+esc(note)+'</small>').join('');
   }else keyBox.open=false;
+  if($('labels').checked||$('cities').checked)drawCities();
  }
  window.NocsPanel={sync,reset:()=>{
   level=1;preset.value='1';

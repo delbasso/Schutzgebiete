@@ -29,7 +29,7 @@ function percentage(cat,p){const r=row(cat,p);return r&&r.denominator_ha>0?100*r
 function pct(v){return v===null?'–':format(v,2)+' %'}
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').hidden=true,4500)}
 function svgEl(tag,attrs={}){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
-function drawCities(){window.PlaceLabels.draw($('map'),{data:D.root==='DE'?window.ATLAS_PLACES_DE:window.ATLAS_PLACES_BW,transform:{origin:D.root==='DE'?[4031.3,3551.5]:[4134.15,2964.4]},view:state.view,enabled:$('cities').checked})}
+function drawCities(){window.PlaceLabels.draw($('map'),{data:D.root==='DE'?window.ATLAS_PLACES_DE:window.ATLAS_PLACES_BW,transform:{origin:D.root==='DE'?[4031.3,3551.5]:[4134.15,2964.4]},view:state.view,enabled:$('cities').checked,counties:$('labels').checked?D.counties:[],selected:state.region})}
 function setView(v){window.AreaNames?.hide();state.view=v;$('map').setAttribute('viewBox',v.join(' '));drawCities();window.Transfer?.drawPoints();if($('exportOrientation').closest('details').open)updateOrientation()}
 function padded(b,p=.07){return [b[0]-b[2]*p,b[1]-b[3]*p,b[2]*(1+2*p),b[3]*(1+2*p)]}
 function drawMap(){
@@ -42,7 +42,6 @@ function drawMap(){
  for(const c of D.counties){const selected=state.region===c.id;const path=svgEl('path',{d:c.path,fill:selected?'#fff1a323':'transparent',stroke:selected?'#203e32':($('county').checked?'#465d50':'none'),'stroke-width':selected?.75:.2,'fill-rule':'evenodd','data-county':c.id,class:'county-hit','vector-effect':'non-scaling-stroke'});if($('county').checked||selected)path.setAttribute('stroke-width',selected?'2.2':'0.7');svg.append(path)}
  if($('stateLines').checked)for(const s of D.states||[])svg.append(svgEl('path',{d:s.path,fill:'none',stroke:'#213e32','stroke-width':1.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'}));
  if(state.region.startsWith('state:')){const s=D.states.find(s=>s.id===state.region);svg.append(svgEl('path',{d:s.path,fill:'none',stroke:'#132e24','stroke-width':2.8,'vector-effect':'non-scaling-stroke','pointer-events':'none'}))}
- if($('labels').checked)for(const c of D.counties){const t=svgEl('text',{x:c.anchor[0],y:c.anchor[1],'font-size':2.5,'text-anchor':'middle',class:'county-label'});t.textContent=c.name+(c.kind==='Stadtkreis'?' (Stadt)':'');svg.append(t)}
  setView(state.view);
 }
 function updateStats(){
@@ -58,7 +57,7 @@ function updateStats(){
  $('opacityValue').textContent=$('opacity').value+' %';
  const legend=document.querySelector('.map-legend');legend.replaceChildren();for(const [id,key,label]of [['agriculture','AGRICULTURE','Landwirtschaft'],['arable','ARABLE','Ackerland'],['nsg','NSG','Naturschutzgebiete'],['wsg','WSG','Wasserschutzgebiete'],['overlap','BOTH','Naturschutzgebiet ∩ Wasserschutzgebiet']]){if(!$(id).checked||(['AGRICULTURE','ARABLE'].includes(key)&&!def.rasters))continue;const span=document.createElement('span'),i=document.createElement('i');i.style.setProperty('--swatch',colors[key]);span.append(i,document.createTextNode(label));legend.append(span)}
 }
-function render(){window.AreaNames?.hide();drawMap();updateStats();drawCities();window.Transfer?.refresh()}
+function render(){window.AreaNames?.hide();drawMap();updateStats();window.Transfer?.refresh();if(!window.NocsPanel)drawCities()}
 function fillRegions(filter='all'){
  $('region').replaceChildren();const add=(id,name)=>{const o=document.createElement('option');o.value=id;o.textContent=name;$('region').append(o)};
   if(filter==='all')add(D.root,'Alle Kreise');else add(filter,'Alle Kreise im Land');

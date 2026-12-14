@@ -4,6 +4,7 @@
  {
   "id": "08",
   "name": "Baden-Württemberg",
+  "brief": ["Gewässerökologie, Grundwasser- und Hochwasserschutz","Wasserwirtschaft des Landes","SchALVO bei zusätzlichen Auflagen. Finanzierung aus dem Entgelt ungeklärt."],
   "levy": true,
   "cooperation": false,
   "route": "Flächenausgleich",
@@ -29,6 +30,7 @@
  {
   "id": "09",
   "name": "Bayern",
+  "brief": ["Trinkwasserschutz und Versorgungssicherheit","Kreise und kreisfreie Gemeinden für den Vollzug","Gesondertes Förderprogramm erforderlich"],
   "levy": true,
   "cooperation": false,
   "route": "Landeshaushalt",
@@ -54,6 +56,7 @@
  {
   "id": "11",
   "name": "Berlin",
+  "brief": ["Grundwasserschutz und Sanierung","Land Berlin","Kein direkter Flächenantrag vorgesehen"],
   "levy": true,
   "cooperation": false,
   "route": "Vorrang im Haushalt",
@@ -75,6 +78,7 @@
  {
   "id": "12",
   "name": "Brandenburg",
+  "brief": ["Renaturierung, Hochwasserschutz und Wasserrückhalt","Land und Projektträger je Programm","Richtlinie zum Landschaftswasserhaushalt prüfen"],
   "levy": true,
   "cooperation": false,
   "route": "Projektmittel",
@@ -100,6 +104,7 @@
  {
   "id": "04",
   "name": "Bremen",
+  "brief": ["Beratung und Wasserschutz auf der Fläche","wesernetz und teilnehmende Betriebe","Vertrag im Gewinnungs- oder Schutzgebiet"],
   "levy": true,
   "cooperation": true,
   "route": "Vertrag",
@@ -121,6 +126,7 @@
  {
   "id": "02",
   "name": "Hamburg",
+  "brief": ["Allgemeiner Landeshaushalt","Kein fester Empfängerkreis","Eigener Antragsweg nicht belegt"],
   "levy": true,
   "cooperation": false,
   "route": "Allgemeiner Haushalt",
@@ -146,6 +152,7 @@
  {
   "id": "06",
   "name": "Hessen",
+  "brief": ["Kein Landesentgelt","–","Andere Programme oder Wasserkooperationen prüfen"],
   "levy": false,
   "cooperation": false,
   "route": "Kein Entgelt",
@@ -167,6 +174,7 @@
  {
   "id": "13",
   "name": "Mecklenburg-Vorpommern",
+  "brief": ["Gewässerunterhaltung, Hochwasser- und Küstenschutz","Land, Unterhaltungsträger und Kommunen","Zahlung für freiwilligen PSM-Verzicht nicht belegt"],
   "levy": true,
   "cooperation": false,
   "route": "Zweckgebundene Ausgaben",
@@ -192,6 +200,7 @@
  {
   "id": "03",
   "name": "Niedersachsen",
+  "brief": ["Freiwilliger Trinkwasserschutz","Versorger und Betriebe über Kooperationen","Zusatzleistung im Gewinnungsgebiet, etwa Herbizidverzicht"],
   "levy": true,
   "cooperation": true,
   "route": "Freiwillige Vereinbarung",
@@ -225,6 +234,7 @@
  {
   "id": "05",
   "name": "Nordrhein-Westfalen",
+  "brief": ["Rohwasserschutz und Gewässerbewirtschaftung","Versorger verrechnen anerkannte Kosten","Kooperationsvertrag mit Betrieben oder Landwirtschaftskammer"],
   "levy": true,
   "cooperation": true,
   "route": "Verrechnung",
@@ -250,6 +260,7 @@
  {
   "id": "07",
   "name": "Rheinland-Pfalz",
+  "brief": ["Gewässerschutz, 50 % der anerkannten Kosten verrechenbar","Versorger oder Getränkehersteller","Vertrag und Kontrolle der Maßnahmen"],
   "levy": true,
   "cooperation": true,
   "route": "Verrechnung",
@@ -271,6 +282,7 @@
  {
   "id": "10",
   "name": "Saarland",
+  "brief": ["Grundwasserschutz und EU-Wasservorgaben","Agrarprogramme im Haushalt 2021/22","Mittel für 2026 nicht bestätigt"],
   "levy": true,
   "cooperation": false,
   "route": "Ökologische Maßnahmen",
@@ -292,6 +304,7 @@
  {
   "id": "14",
   "name": "Sachsen",
+  "brief": ["Gewässerqualität, Hochwasserschutz und Wassersparen","Unter anderem Landestalsperrenverwaltung","Eigenes förderfähiges Projekt erforderlich"],
   "levy": true,
   "cooperation": false,
   "route": "Zweckgebundene Ausgaben",
@@ -313,6 +326,7 @@
  {
   "id": "15",
   "name": "Sachsen-Anhalt",
+  "brief": ["Zuschüsse für kooperativen Gewässerschutz","Öffentliche Wasserversorger","Freiwilliger Vertrag im förderfähigen Gebiet. Mittel offen."],
   "levy": true,
   "cooperation": true,
   "route": "Zuschuss laut Gesetz",
@@ -338,6 +352,7 @@
  {
   "id": "01",
   "name": "Schleswig-Holstein",
+  "brief": ["Gewässerschutz und Vertragsnaturschutz","Betriebe über die Landgesellschaft","Bei „Ackerlebensräume“ Brache oder Begrünung ohne Düngung und PSM"],
   "levy": true,
   "cooperation": false,
   "route": "Vertragsnaturschutz",
@@ -359,6 +374,7 @@
  {
   "id": "16",
   "name": "Thüringen",
+  "brief": ["Kein Landesentgelt","–","Andere Programme oder Wasserkooperationen prüfen"],
   "levy": false,
   "cooperation": false,
   "route": "Kein Entgelt",
@@ -379,6 +395,7 @@
  }
 ];
  const filter=$('feesFilter'),stateSelect=$('feesState'),body=$('feesRows');
+ const details=tableDetails(body,$('feesEntry'));
  const headers=Array.from($('wasserentnahme').querySelectorAll('thead th'),th=>th.textContent);
  const notes={
   all:'14 von 16 Ländern erheben ein Entgelt. Eine Zweckbindung für den Wasserschutz allein gibt Betrieben noch keinen Anspruch auf Förderung.',
@@ -396,23 +413,17 @@
   const rows=selection();
   $('feesCount').textContent=rows.length+(rows.length===1?' Land':' Länder');
   $('feesNote').textContent=notes[filter.value];
-  body.innerHTML=rows.map(r=>{
-   const cells=[r.use,r.recipient,r.access].map((s,i)=>'<td data-label="'+esc(headers[i+1])+'">'+esc(s)+'</td>').join('');
-   const links=r.links.map(([label,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>').join('');
-   const key='feesDetail'+r.id;
+  details.reset(rows.map(r=>({name:r.name,links:r.links,fields:[
+   ['Mittelverwendung',r.use],['Empfänger',r.recipient],['Zugang',r.access],['Einordnung',r.note]
+  ]})));
+  body.innerHTML=rows.map((r,i)=>{
+   const cells=r.brief.map((s,j)=>'<td data-label="'+esc(headers[j+1])+'">'+esc(s)+'</td>').join('');
    return '<tr class="fees-main"><th scope="row">'+esc(r.name)+
-    '<span class="fees-route'+(r.cooperation?' fees-coop':'')+'">'+esc(r.route)+'</span>'+
-    '<button type="button" aria-controls="'+key+'" aria-expanded="false" aria-label="Details und Quellen für '+esc(r.name)+'">Details &amp; Quellen <span aria-hidden="true">⌄</span></button></th>'+cells+'</tr>'+
-    '<tr id="'+key+'" class="fees-detail" hidden><td colspan="4"><p>'+esc(r.note)+'</p><div>'+links+'</div></td></tr>';
+    '<span class="fees-route'+(r.cooperation?' fees-coop':'')+'">'+esc(r.route)+'</span></th>'+cells+
+    '<td>'+details.trigger(r.name,i)+'</td></tr>';
   }).join('');
+  document.querySelector('#wasserentnahme .fees-table').scrollTop=0;
  }
- body.addEventListener('click',e=>{
-  const button=e.target.closest('button[aria-controls]');
-  if(!button)return;
-  const detail=$(button.getAttribute('aria-controls'));
-  detail.hidden=!detail.hidden;
-  button.setAttribute('aria-expanded',String(!detail.hidden));
- });
  function populate(){
   stateSelect.replaceChildren(new Option('Alle Länder der Auswahl',''));
   for(const r of group())stateSelect.add(new Option(r.name,r.id));
@@ -422,7 +433,7 @@
  stateSelect.onchange=render;
  $('feesCSV').onclick=()=>{
   const count=Math.max(...states.map(r=>r.links.length));
-  const table=[['Bundesland','Entgelt','Zugang','Kooperation Wasserwirtschaft und Landwirtschaft belegt',...headers.slice(1),'Einordnung','Recherchestand',...Array.from({length:count},(_,i)=>['Quelle '+(i+1),'Link '+(i+1)]).flat()]];
+  const table=[['Bundesland','Entgelt','Zugang','Kooperation Wasserwirtschaft und Landwirtschaft belegt','Mittelverwendung','Wer erhält die Mittel?','Voraussetzungen und Zugang','Einordnung','Recherchestand',...Array.from({length:count},(_,i)=>['Quelle '+(i+1),'Link '+(i+1)]).flat()]];
   for(const r of selection()){
    const row=[r.name,r.levy?'Ja':'Nein',r.route,r.cooperation?'Ja':'Nicht belegt',r.use,r.recipient,r.access,r.note,'14.12.2026',...r.links.flat()];
    while(row.length<table[0].length)row.push('');

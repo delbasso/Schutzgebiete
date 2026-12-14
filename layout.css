@@ -79,12 +79,12 @@
 #tablesView .fund-top,#tablesView .fund-tabs,#tablesView .fund-tools,#tablesView .fees-head,#tablesView .fees-bar{padding:5px 10px 3px;gap:5px}
 #tablesView .fund-foot,#tablesView .fees-foot{padding:6px 10px}
 #tablesView #fundGuide,#tablesView .fees-note{margin:5px 10px;padding:5px 8px}
-#tablesView .fund-scroll,#tablesView .fees-table{max-height:max(210px,calc(100vh - 284px))}
+#tablesView .fund-scroll,#tablesView .fees-table{max-height:max(210px,calc(100dvh - 213px))}
 #tablesView .farm-summary{margin:6px 0;gap:5px}
 #tablesView .farm-summary div{padding:5px 8px;font-size:11px}
 #tablesView .farm-summary strong{font-size:15px}
 #tablesView #farmTable p,#tablesView #farmTable small{font-size:11px}
-#tablesView #farmTable .farm-scroll{max-height:max(230px,calc(100vh - 385px))}
+#tablesView #farmTable .farm-scroll{max-height:max(230px,calc(100dvh - 287px))}
 #tablesView #foerderung .fund-top{padding:6px 9px 0;gap:4px 10px}
 #tablesView #foerderung .fund-tabs{padding:0;border:0;gap:4px}
 #foerderung .fund-actions{display:flex;align-items:center;margin-left:auto;gap:8px}
@@ -92,8 +92,7 @@
 #tablesView #foerderung .fund-tools input[type=search],#tablesView #foerderung .fund-tools select{height:28px;padding:3px 7px;font-size:12px}
 #tablesView #foerderung .fund-tools select{max-width:min(36%,255px)}
 #tablesView #foerderung #fundGuide{margin:0 9px 6px;padding:5px 8px;line-height:1.35}
-#tablesView #foerderung .fund-scroll{max-height:max(230px,calc(100dvh - 180px))}
-#tablesView #foerderung:has(#fundGuide:not([hidden])) .fund-scroll{max-height:max(230px,calc(100dvh - 240px))}
+#tablesView #foerderung .fund-scroll{max-height:max(230px,calc(100dvh - 215px))}
 @container(max-width:610px){
  #tablesView #foerderung .fund-tools{gap:4px 8px}
  #tablesView #foerderung .fund-tools input[type=search]{min-width:min(170px,100%)}
@@ -103,3 +102,35 @@
 #tablesView .farm-links{gap:5px;font-size:11px}
 @media(min-width:721px){#atlasLayout>.controls{max-height:calc(100dvh - 51px);top:0}body.table-mode #atlasLayout>.controls{top:50px}}
 @media(max-width:720px){#tablesView{padding:8px}.table-mode #tablesView{order:1}#atlasLayout .controls{padding:7px 11px}.table-mode .controls{max-height:42vh;overflow:auto}#topicGroups summary,.controls .map-topic>summary{padding:7px 0}#tablesView .transfer-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#tablesView .table-nav{display:flex}#tablesView .table-nav button{height:auto}#tablesView .metrics{grid-template-columns:1fr}}
+
+#tablesView .metricPanel:has(#metricsCSV:disabled){display:none}
+#tablesView .table-notes,#tablesView #farmTable>details,#tablesView .search-conditions{margin:0;padding:7px 10px;border-top:1px solid #dfe8e1;font:12px/1.45 system-ui;color:#40584b;background:#fafcf9}
+#tablesView .table-notes summary,#tablesView .search-conditions summary,#farmTable>details>summary{cursor:pointer;color:#285642;font-size:12px;font-weight:600}
+#tablesView #foerderung #fundGuide,#tablesView .table-notes .fund-foot,#tablesView .table-notes .fees-foot{line-height:1.45;padding:0;margin:6px 0 0;background:none;border:0;max-width:110ch}
+#tablesView .entry-note{background:#f1f7f2;border-top:1px solid #d4e4d7;padding:10px 13px;font-size:12px;scroll-margin-block:65px 10px}
+#tablesView .entry-note:focus{outline:2px solid #538467;outline-offset:-2px}
+#tablesView .entry-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#tablesView .entry-head h3{margin:0;font:650 14px/1.3 system-ui}
+#tablesView .entry-head button{white-space:nowrap;font-size:12px}
+#tablesView .entry-note dl{display:grid;grid-template-columns:125px minmax(0,1fr);gap:4px 10px;margin:6px 0;max-width:125ch}
+#tablesView .entry-note dt{font-weight:620}
+#tablesView .entry-note dd{margin:0;overflow-wrap:anywhere}
+#tablesView .entry-links{display:flex;flex-wrap:wrap;gap:4px 14px;padding-top:4px}
+#tablesView .entry-links a,#tablesView table button.entry-open{color:#1f6349;font-size:11.5px;font-weight:600;text-align:left;background:none;border:none;text-decoration:underline;text-underline-offset:2px}
+#tablesView .entry-open[aria-expanded=true]{color:#173e30}
+#tablesView tr:has(.entry-open[aria-expanded=true])>*{background:#e8f4eb}
+#tablesView .fees-route,#tablesView #fundBody span{display:block;margin:2px 0 0;line-height:1.25}
+#tablesView #fundBody strong{font-size:12px}
+#tablesView #wasserentnahme .fees-bar{padding-bottom:7px}
+#tablesView .farm-head{margin-bottom:5px}
+#tablesView .farm-tools{margin-bottom:7px}
+#tablesView #farmTable .farm-summary strong{font-size:12px;display:inline;margin-left:6px}
+#tablesView #farmTable .farm-summary div{padding:5px 7px}
+#tablesView .fees-main td:last-child:before{display:none}
+@media(max-width:740px){
+ #tablesView .entry-note dl{display:block}
+ #tablesView .entry-note dt{margin-top:5px}
+ #tablesView .entry-head{align-items:flex-start}
+ #tablesView #foerderung .fund-scroll{max-height:none;overflow:visible}
+ #tablesView .entry-open{min-height:26px}
+}

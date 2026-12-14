@@ -22,6 +22,7 @@ window.SupportTable=(()=>{
  const search=$('supportQuery'),topic=$('supportTopic'),evidence=$('supportEvidence');
  const tabs=[...document.querySelectorAll('[data-fund]')];
  const scroll=document.querySelector('#foerderung .fund-scroll');
+ const details=tableDetails($('fundBody'),$('fundEntry'));
  let current='water';
  const isBaker=()=>current==='bakery';
  const headings=()=>isBaker()?['Unternehmen oder Gruppe','Schwerpunkt','Veröffentlichter Hinweis','Quellen']: [current==='water'?'Versorger oder Kooperation':'Fördermaßnahme','Leistung und Stand','Voraussetzungen und Grenzen','Quellen'];
@@ -34,18 +35,23 @@ window.SupportTable=(()=>{
    if(evidence.checked&&!(isBaker()?r.hint:r.amount.includes('€')))return false;
    if(!terms.length)return true;
    const area=r.region.replace(/\b[A-Z]{2,3}\b/g,m=>searchAreas[m]||m);
-   const full=lower([r.name,r.region,r.topic,r.route,r.amount,r.year,r.detail,area,r.topic==='PSM'?'Pflanzenschutzmittel':''].join(' '));
+   const full=lower([r.name,r.region,r.topic,r.route,r.amount,r.year,r.brief,r.detail,area,r.topic==='PSM'?'Pflanzenschutzmittel':''].join(' '));
    return terms.every(t=>full.includes(t));
   });
  }
  function render(){
   const list=selected(),head=headings();
   $('supportCount').textContent=list.length===1?'1 Eintrag':list.length+' Einträge';
-  $('fundColumns').innerHTML='<tr>'+head.map(s=>'<th scope="col">'+s+'</th>').join('')+'</tr>';
-  $('fundBody').innerHTML=list.map(r=>{
-   const title='<strong>'+esc(r.name)+'</strong><span>'+esc(r.region)+'</span>';
-   const amount='<b>'+esc(r.amount)+'</b><span>'+esc([r.route,r.year].filter(Boolean).join(' · '))+'</span>';
-   return '<tr><th scope="row">'+title+'</th><td data-label="'+head[1]+'">'+amount+'</td><td data-label="'+head[2]+'">'+esc(r.detail)+'</td><td data-label="Quellen">'+(linksHTML(r)||'Keine eindeutige Quelle')+'</td></tr>';
+  $('fundColumns').innerHTML='<tr>'+head.map((s,i)=>'<th scope="col">'+(i===3?'Details':i===2&&!isBaker()?'Kernbedingung':s)+'</th>').join('')+'</tr>';
+  details.reset(list.map(r=>({name:r.name,links:r.links,fields:[
+   [isBaker()?'Weitere Marken':'Gebiet',r.region],
+   [head[1],[r.amount,r.route,r.year].filter(Boolean).join(' · ')],[head[2],r.detail]
+  ]})));
+  $('fundBody').innerHTML=list.map((r,i)=>{
+   const title='<strong>'+esc(r.name)+'</strong>'+(!isBaker()&&r.region?'<span>'+esc(r.region)+'</span>':'');
+   const amount='<b>'+esc(r.amount)+'</b>'+(!isBaker()?'<span>'+esc([r.route,r.year].filter(Boolean).join(' · '))+'</span>':'');
+   const brief=r.brief||(isBaker()&&!r.hint?'–':r.detail);
+   return '<tr><th scope="row">'+title+'</th><td data-label="'+head[1]+'">'+amount+'</td><td data-label="'+head[2]+'">'+esc(brief)+'</td><td>'+details.trigger(r.name,i)+'</td></tr>';
   }).join('')||'<tr><td colspan="4">Keine Treffer. Suche oder Themenfilter ändern.</td></tr>';
   scroll.scrollTop=0;
  }
@@ -99,12 +105,6 @@ window.SupportTable=(()=>{
   for(const b of tabs)b.onclick=()=>switchTo(b.dataset.fund);
   topic.onchange=evidence.onchange=search.oninput=render;
   $('supportCSV').onclick=csv;
-  $('fundHelp').onclick=()=>{
-   const guide=$('fundGuide'),button=$('fundHelp');
-   guide.hidden=!guide.hidden;
-   button.setAttribute('aria-expanded',String(!guide.hidden));
-   button.textContent=guide.hidden?'Hinweise ▾':'Hinweise ▴';
-  };
   switchTo('water');
  }
  return {init,forPoint,searchText,card,switchTo};

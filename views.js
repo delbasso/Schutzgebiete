@@ -3,6 +3,20 @@
  const tabs=[...document.querySelectorAll('.page-tabs button')];
  const tables=[...document.querySelectorAll('.table-nav button')];
  const target=b=>$(b.getAttribute('aria-controls'));
+ const layout=$('atlasLayout'),controls=layout.querySelector('.controls');
+ const land=$('landChoice'),picker=land.parentElement;
+ function layoutFor(tab,panel){
+  const isTable=tab===tabs[1];
+  const linked=panel.id==='areaTables'||panel.id==='comparisonTable';
+  const standalone=isTable&&!linked;
+  layout.hidden=tab===tabs[2];
+  controls.hidden=standalone;
+  layout.classList.toggle('table-only',standalone);
+  document.body.classList.toggle('table-mode',isTable);
+  // Only the state selector affects the PSM list. Reuse it to preserve the map scope.
+  const owner=isTable&&panel.id==='farmTable'?$('farmScope'):picker;
+  if(land.parentElement!==owner)owner.append(land);
+ }
  let active=tabs[0],table=tables[1];
  function refresh(){
   const save=$('regionSave');
@@ -36,7 +50,7 @@
    button.setAttribute('aria-pressed',String(on));
   }
   document.body.classList.toggle('reading',tab!==tabs[0]);
-  $('atlasLayout').hidden=tab===tabs[2];document.body.classList.toggle('table-mode',tab===tabs[1]);
+  layoutFor(tab,target(next));
   window.AreaNames?.hide();
   refresh();
   if(focus)tab.focus({preventScroll:true});

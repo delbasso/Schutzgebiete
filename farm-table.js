@@ -9,7 +9,8 @@
  const top=(r,i)=>(r[i]||[]).map(([name,n])=>name[0].toUpperCase()+name.slice(1)+' ('+n+')').join(' · ');
  box.innerHTML=`<div class="farm-head"><div><h2>PSM im Grundwasser</h2><p>Messstellen mit mindestens einer Überschreitung im Zeitraum 1973–2021</p></div><button id="farmCSV">Tabelle als CSV ↓</button></div>
  <div class="farm-tools">
- <select id="farmLevel" aria-label="Räumliche Ebene"><option value="region">Kreise im Suchgebiet</option><option value="state">Bundesländer</option></select>
+ <select id="farmLevel" aria-label="Räumliche Ebene"><option value="region">Kreise</option><option value="state">Bundesländer</option></select>
+ <label id="farmScope">Bundesland </label>
  <input id="farmQuery" type="search" aria-label="Kreis oder Bundesland suchen" placeholder="Kreis oder Bundesland suchen">
  <select id="farmSort" aria-label="Messstellen sortieren"><option value="name">Name A–Z</option><option value="0">Anzahl über 0,1 µg/l ↓</option><option value="1">Anteil über 0,1 µg/l ↓</option><option value="2">Anzahl über 3 µg/l ↓</option><option value="3">Anteil über 3 µg/l ↓</option><option value="8">Beide Gruppen ↓</option></select>
  <span id="farmCount" role="status"></span></div>
@@ -29,6 +30,7 @@
  }
  function refresh(){
   const federal=$('farmLevel').value==='state',q=$('farmQuery').value.toLowerCase().trim(),sort=$('farmSort').value;
+  $('farmScope').hidden=federal;
   const items=federal?states.slice(1).map((name,i)=>makeRow(name,null,String(i+1).padStart(2,'0'))):GeoScope.counties().map(c=>makeRow(c.name,c.id,c.id.slice(-5)));
   list=items.filter(o=>(o.name+' '+o.code+' '+states[+o.code.slice(0,2)]).toLowerCase().includes(q));
   const score=r=>sort==='name'?0:sort==='1'||sort==='3'?pct(r,+sort-1)??-1:r[+sort]??-1;
@@ -55,8 +57,10 @@
   if(b.dataset.pick)chooseRegion(b.dataset.pick);
   if(b.dataset.figure){
    AtlasViews.map();
-   const el=$('standortTheme');el.closest('details').open=true;el.value=b.dataset.figure;
-   el.dispatchEvent(new Event('change',{bubbles:true}));el.focus();
+   const el=$('standortTheme'),choice=document.querySelector('[data-map-choice="'+b.dataset.figure+'"]');
+   for(let p=choice?.parentElement;p;p=p.parentElement)if(p.matches('details'))p.open=true;
+   el.value=b.dataset.figure;
+   el.dispatchEvent(new Event('change',{bubbles:true}));choice?.focus();
   }
  };
  F.refresh=refresh;

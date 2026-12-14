@@ -157,7 +157,7 @@ function updateOrientation(){
 // Keep the interactive key and all export formats on the same filter snapshot.
 function criteriaKey(rules){
  const compact={
-  arableShare:'Ackeranteil im Kreis',wsgShare:'Acker im WSG / Acker gesamt',
+  arableShare:'Ackeranteil im Kreis',wsgShare:'Acker im WSG / Acker gesamt',nsgShare:'Acker im NSG / Acker gesamt',
   wheatArable:'Winterweizen am WSG-Acker',rootsArable:'Kartoffeln, Zuckerrüben und Raps am WSG-Acker',
   yield5:'Winterweizenertrag 2021–2025',eitherRisk:'WSG-Acker mit hoher Erosionsgefahr oder schwerem Boden',
   risk:'WSG-Acker mit hoher Erosionsgefahr',clay:'WSG-Acker mit schwerem Boden',
@@ -170,8 +170,9 @@ function criteriaKey(rules){
  const entries=rules.map(({key,min,max,strictMin})=>{
   const spec=window.Transfer.specs[key];
   const value=strictMin?'> '+number(min)+(max!=null?' bis ≤ '+number(max):''):min!=null&&max!=null?(min===max?'= '+number(min):number(min)+' bis '+number(max)):min!=null?'≥ '+number(min):'≤ '+number(max);
-  const label=key==='fusDensityWheat'&&min==null&&max===0?'WSG-Winterweizen · Fusariengefahr nur gering oder mittel (JKI 1999), Anteil stark bis sehr stark':compact[key]||spec.title;
-  const unit=compact[key]&&spec.unit.startsWith('%')?'%':spec.unit;
+  const label=spec.brief||compact[key]||spec.title;
+  const shortUnit=spec.brief||compact[key];
+  const unit=shortUnit&&spec.unit.startsWith('%')?'%':spec.unit;
   return {label,value:value+' '+unit};
  });
  const notes=[];

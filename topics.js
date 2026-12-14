@@ -91,6 +91,8 @@
  const crops=group(agriculture,'Kulturen im Wasserschutzgebiet','Kulturen im Wasserschutzgebiet');
  group(agriculture,'Krankheitsdruck · Ährenfusariose im Winterweizen',Fusarium.group);
  group(agriculture,'Erträge im Kreis','Erträge im Kreis');
+ const otherAreas=subsection(agriculture,'Anbau nach Bezugsfläche');
+ for(const [i,name] of Regional.areaGroups.entries())group(otherAreas,Regional.bases[i+1].name,name);
  const mix=subsection(climate,'Bodenmerkmale kombinieren');
  mapRow(mix,'soilMix',SoilMix.info,'Bodenart · Humus · Erosion');
  SoilMix.mount(mix);
@@ -151,7 +153,7 @@
    badge.title=label;block.classList.toggle('has-choice',!!label);
    if(label)any=true;
   }
-  reset.hidden=!any&&D.root==='DE'&&state.definition===D.defaultDefinition&&$('opacity').value==='80'&&!$('partnerSearch').value;
+  reset.hidden=!any&&(!$('noArea')||$('noArea').value==='WSG')&&D.root==='DE'&&state.definition===D.defaultDefinition&&$('opacity').value==='80'&&!$('partnerSearch').value;
  }
  function reveal(key){
   const el=metrics.get(key)?.el;if(!el)return;

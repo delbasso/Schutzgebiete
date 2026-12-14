@@ -43,6 +43,61 @@
  for(let y=2025;y>=2021;y--)add(harvest,'yield'+y,'Winterweizenertrag '+y,'dt/ha',yieldBins,y,s=>s[7+y-2021],yieldHint);
  Fusarium.register(add,pct);
  Farm.register(add,pct);
+ // Each criterion keeps its own key across the map, saved filters, tables and exports.
+ const bases=[
+  {id:'WSG',name:'Wasserschutzgebiete',short:'WSG',land:'wsgLand',share:'wsgShare'},
+  {id:'NSG',name:'Naturschutzgebiete',short:'NSG',land:'nsgLand',share:'nsgShare'},
+  {id:'EITHER',name:'Wasser- oder Naturschutzgebiete',short:'WSG oder NSG',land:'eitherLand',share:'eitherShare'},
+  {id:'COUNTY',name:'Gesamter Kreis',short:'Kreis',land:'arableShare'}
+ ];
+ const related={},areaGroups=[];
+ for(const [index,b] of bases.entries()){
+  const tag=' · '+b.short;
+  b.keys={land:b.land,share:b.share};
+  const group='Anbau · '+b.name;
+  if(index)areaGroups.push(group);
+  const dataset=(k,scope)=>window.AtlasAreas[scope+k]?.[index];
+  if(index&&b.share)add(group,b.land,'Ackeranteil an der Gebietsfläche'+tag,'% der Gebietsfläche',cuts,'land',(s,z,rows)=>{
+   const get=category=>rows?.find(r=>r.protection===b.id&&r.land_category===category)?.protected_ha;
+   return pct(get('ARABLE'),get('TOTAL'));
+  },'Ackerfläche geteilt durch die gesamte ausgewählte Gebietsfläche im Kreis. Überschneidungen zählen einmal.');
+  for(const [key,title,unit,n,d,bins,year,brief] of [
+   ['wheatArable','Winterweizen','% der kartierten Ackerkulturen',1,0,[10,20,30,40],2025,'Winterweizen am Acker'],
+   ['rootsArable','Kartoffeln, Zuckerrüben und Raps','% der kartierten Ackerkulturen',2,0,share,2025,'Hackfrüchte und Raps am Acker'],
+   ['risk','Hohe Wassererosionsgefahr','% des auswertbaren Ackers',6,5,cuts,'DLR 2025 / BGR','Acker mit hoher Erosionsgefahr'],
+   ['clay','Tonreiche Oberböden','% des auswertbaren Ackers',4,3,cuts,'DLR 2025 / BGR','Acker mit schwerem Boden'],
+   ['eitherRisk','Tonboden oder hohe Wassererosionsgefahr','% des auswertbaren Ackers',8,7,cuts,'DLR 2025 / BGR','Acker mit hoher Erosionsgefahr oder schwerem Boden'],
+   ['fusDensityWheat','Fusarien stark bis sehr stark auf Winterweizen (Klima + Anbaudichte)','% des bewerteten Winterweizens',10,9,[1,25,50,75],'JKI 1999 / DLR 2025','Winterweizen mit starker bis sehr starker Fusariengefahr (JKI 1999)'],
+   ['cropArea','Kartierte Ackerkulturen','ha',0,null,ha,2025,'Kartierte Ackerkulturen'],
+   ['fusDensityBase','Bewerteter Winterweizen','ha',9,null,ha,'JKI 1999 / DLR 2025','Bewerteter Winterweizen'],
+   ['fusDensityWheatCover','Abdeckung der Fusarienkarte','% des Winterweizens',9,1,[25,50,75,95],'JKI 1999 / DLR 2025','Abdeckung der Fusarienkarte'],
+   ['riskCover','Abdeckung der Erosionskarte','% der kartierten Ackerkulturen',5,0,[25,50,75,95],'DLR 2025 / BGR','Abdeckung der Erosionskarte'],
+   ['clayCover','Abdeckung der Bodenkarte','% der kartierten Ackerkulturen',3,0,[25,50,75,95],'DLR 2025 / BGR','Abdeckung der Bodenkarte'],
+   ['eitherRiskCover','Abdeckung beider Standortkarten','% der kartierten Ackerkulturen',7,0,[25,50,75,95],'DLR 2025 / BGR','Abdeckung beider Standortkarten']
+  ]){
+   const code=index?b.id+'_'+key:key;
+   b.keys[key]=code;
+   if(index){
+    add(group,code,title+tag,unit,bins,year,(s,z,rows,k,scope)=>{
+     const v=dataset(k,scope);
+     return !v?null:d===null?(v[n]?v[n]/100:null):pct(v[n],v[d]);
+    },'Bezugsfläche · '+b.name+'. '+(key.startsWith('fus')?'Historische Gefährdung, keine aktuelle Vorhersage. ':key==='clay'?'Tonreiche Oberböden als Näherung für schwere Böden. ':key==='risk'?'Potenzielle Erosion ab 15 t/ha im Jahr. ':'')+'Kleine Bezugsflächen und Datenabdeckung beachten.');
+   }
+   // Apply the aligned five-cell soil grid to the original WSG indicators, too.
+   if(!index&&/^(risk|clay|eitherRisk)/.test(code))getters[code]=(s,z,rows,k,scope)=>{
+    const v=dataset(k,scope);
+    return v?pct(v[n],v[d]):null;
+   };
+   specs[code].basis=b.id;
+   specs[code].brief=brief+tag;
+   specs[code].areaMetric=key;
+  }
+  for(const name of ['risk','clay','eitherRisk'])related[b.keys[name]]=[b.keys[name+'Cover'],b.keys.cropArea];
+  for(const name of ['wheatArable','rootsArable'])related[b.keys[name]]=[b.keys.cropArea];
+  related[b.keys.fusDensityWheat]=[b.keys.fusDensityWheatCover,b.keys.fusDensityBase];
+  if(b.share)specs[b.land].brief='Ackeranteil an der Gebietsfläche'+tag;
+ }
+
  function value(id,key,scope,def){
   const k=id.slice(-5),s=stats[k],z=zones[scope+k];
   if(!s||!z)return null;
@@ -51,7 +106,7 @@
  }
  function catalogue(all){
   if(groups.size)return groups;
-  for(const g of [area,crop,harvest,Fusarium.group,site,Farm.group,water,market,'Landwirtschaft im Kreis','Weitere Schutzgebiete'])groups.set(g,[]);
+  for(const g of [area,crop,harvest,Fusarium.group,site,Farm.group,water,market,'Landwirtschaft im Kreis','Weitere Schutzgebiete',...areaGroups])groups.set(g,[]);
   for(const [key,s] of Object.entries(all)){
    if(key==='none')continue;
    const g=s.group||(key.startsWith('extra_')?'Weitere Schutzgebiete':['agShare','arableShare','overlapHa','overlapShare'].includes(key)?area:['density','income','middle','upper'].includes(key)?market:'Landwirtschaft im Kreis');
@@ -81,6 +136,13 @@
  ].map(([title,url])=>({title,url}));
  function credits(keys){
   const active=new Set(keys.map(k=>specs[k]?.group));
+  for(const k of keys){
+   const code=specs[k]?.areaMetric;
+   if(!code)continue;
+   active.add(crop);
+   if(code.startsWith('fus'))active.add(Fusarium.group);
+   if(/^(risk|clay|eitherRisk)/.test(code))active.add(site);
+  }
   return [
    active.has(Fusarium.group)&&Fusarium.credit,
    active.has(Farm.group)&&Farm.credit,
@@ -105,5 +167,5 @@
  <p><b>Grundwasser.</b> ${link(7)} (CC BY 4.0), dritter Bewirtschaftungszyklus 2022–2027. Flächen der Grundwasserkörper mit schlechtem chemischem Zustand wegen Nitrat bzw. PSM (Code 3), geteilt durch die insgesamt kartierte Grundwasserfläche im Kreis. Überlagerte Horizonte zählen je Fläche einmal, eine betroffene Schicht reicht aus. 0 % bedeutet keine entsprechende Einstufung. Daraus folgen keine Messwerte in mg/l, Aufbereitungskosten oder Aussagen zum Trinkwasser einzelner Brunnen.</p>
  <p><b>Ertrag.</b> Winterweizen im Kreis, arithmetisches Mittel der fünf Jahreserträge 2021–2025 nur bei vollständiger Reihe. 2021–2024 nach ${link(8)} (CC BY 4.0, Methode ${link(9)}, t/ha × 10), 2025 nach ${link(10)} in dt/ha. Gebietsstand der historischen Reihe 2020. Beim Wartburgkreis bleibt nur 2025. Rheinland-Pfalz ordnet die Stadtergebnisse umliegenden Landkreisen zu. Fehlende und gesperrte Werte bleiben offen. Hanau und Main-Kinzig erhalten keine gemeinsamen historischen Kreiswerte.</p>
  <p><b>Marktgröße.</b> ${link(11)}, Jahr 2024, Tabellen 2.1, 2.4 und 3. Das amtliche Gesamteinkommen der privaten Haushalte entspricht dem Produkt aus Jahresbevölkerung und verfügbarem Einkommen je Kopf vor Rundung. Das ist keine Nachfrageprognose. Der Stichtagswert 31.12.2025 aus ${link(12)} wurde mit ${link(13)} abgeglichen und bleibt separat. © Statistische Ämter des Bundes und der Länder, Deutschland 2026, dl-de/by-2-0. Eigene Zusammenstellung und Berechnung.</p>`;
- window.Regional={specs,value,catalogue,options,sources,credits,methods};
+ window.Regional={bases,related,areaGroups,specs,value,catalogue,options,sources,credits,methods};
 })();

@@ -96,7 +96,7 @@
    if(k==='none')return;
    const s=T.specs[k];
    add(s.title.replace(/ · ha$/,'')+' ['+s.unit+' · '+T.metricYear(k)+']',r=>known(T.value(r.c,k)),k);
-   for(const extra of Fusarium.related[k]||Farm.related[k]||[])metric(extra);
+   for(const extra of Regional.related[k]||Fusarium.related[k]||Farm.related[k]||[])metric(extra);
   };
   search.rules.forEach(r=>metric(r.key));
   metric(T.selectedMetric());

@@ -33,7 +33,7 @@
   $('metricsCSV').disabled=!currentProtection();
   const panel=$('transferSummary');
   if(!button)return;
-  const list=county?(picks.length?picks:['arableShare','wsgShare','wheatArable','yield5','disposable','nitrate','overlapShare','grainMaize','density','income','farmSize']):[];
+  const list=county?(picks.length?picks:[...new Set(['arableShare',...(window.NocsPanel?.profileKeys()||['wsgShare','wheatArable']),'yield5','disposable','nitrate','overlapShare','grainMaize','density','income','farmSize'])]):[];
   const items=list.map(k=>[T.specs[k].title,T.metricYear(k),T.value(county,k),T.specs[k].unit]);
   const cards=panel.querySelector('.transfer-kpis');
   panel.hidden=!county;

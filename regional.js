@@ -88,7 +88,7 @@
   ].filter(Boolean);
  }
  const link=i=>'<a target="_blank" rel="noopener" href="'+esc(sources[i].url)+'">'+esc(sources[i].title)+' ↗</a>';
- const methods=`<h3>Kreisindikatoren · 14.12.2026</h3>
+ const methods=`<h3 id="regionalMethods">Kreisindikatoren · 14.12.2026</h3>
  <p>Die Farbe stellt jeweils einen Wert für den ganzen Kreis dar. Filter lassen sich unabhängig davon kombinieren. Die Klassengrenzen dienen der Darstellung. Schraffur bedeutet fehlende oder räumlich nicht vergleichbare Daten.</p>
  <p><b>Acker und Schutzflächen.</b> Die Flächenbilanz verwendet die gewählte Datengrundlage. „In Natur- oder Wasserschutzgebieten“ zählt die Vereinigung von NSG und WSG, die Schnittmenge nur einmal. FFH und Vogelschutz sind getrennt auswählbar. Ihre Anteile können sich überlappen. Für WSG gelten die Schutzgebiete der jeweiligen Kartenansicht mit allen verfügbaren Zonen zusammen. Auch ${link(3)} behandelt die Zonen gemeinsam. Die Studie ersetzt hier keine amtlichen Grenzen. Ein Schutzgebiet ist kein Nachweis für das tatsächliche Einzugsgebiet eines Brunnens.</p>
  <p><b>Kulturen im Wasserschutzgebiet (WSG).</b> Eigene Verschneidung der unvereinfachten WSG je Kreis mit ${link(0)} (CC BY 4.0, ${link(1)}, ${link(2)}). Maßgeblich ist der Mittelpunkt der 10-m-Zelle. 100 Zellen entsprechen ungefähr einem Hektar. Winterweizen hat Code 11, Kartoffeln 50, Zuckerrüben 60 und Raps 71. Die Summe der letzten drei zählt jede Zelle einmal.</p>

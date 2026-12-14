@@ -65,6 +65,7 @@ function fillRegions(filter='all'){
  for(const c of [...D.counties].filter(c=>filter==='all'||'state:'+c.state_id===filter).sort((a,b)=>a.name.localeCompare(b.name,'de')))add(c.id,c.name+' · '+c.kind);
 }
 function chooseRegion(id,zoom=true){
+ if(window.AtlasViews&&$('mapView').hidden)AtlasViews.map();
  state.region=id;
  $('region').value=id;if(zoom)setView(padded(id===D.root?D.bounds:[...(D.states||[]),...D.counties].find(c=>c.id===id).bounds,.12));render()
 }
@@ -107,8 +108,8 @@ $('map').addEventListener('pointermove',e=>{if(state.drag){const p=point(e),d=st
 $('map').addEventListener('pointerup',e=>{const d=state.drag;state.drag=null;if(d&&Math.hypot(e.clientX-d.client[0],e.clientY-d.client[1])<5&&d.county)chooseRegion(d.county);if($('map').hasPointerCapture(e.pointerId))$('map').releasePointerCapture(e.pointerId)});
 $('map').addEventListener('pointercancel',()=>state.drag=null);$('map').addEventListener('pointerleave',()=>$('hoverLabel').hidden=true);
 $('map').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoom(.75)}if(e.key==='-'){e.preventDefault();zoom(1.3)}if(e.key==='Home'){e.preventDefault();chooseRegion(D.root)}});
-function openSources(){const extra=definition().sources||[];$('sourcesContent').innerHTML=sources.concat(extra.map(s=>[s.title,'Quelle der importierten Definition',s.url,'Quelle öffnen'])).map(([title,note,url,label])=>`<article class="source"><h3>${esc(title)}</h3><p>${esc(note)}</p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a></article>`).join('');$('transferMethodContent').innerHTML=window.Transfer?.methodsHTML()||'';$('sourcesDialog').showModal()}
-$('sourcesBtn').onclick=openSources;$('dataBtn').onclick=()=>{$('sourcesDialog').close();$('dataDialog').showModal()};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function openSources(){const extra=definition().sources||[];$('sourcesContent').innerHTML=sources.concat(extra.map(s=>[s.title,'Quelle der importierten Definition',s.url,'Quelle öffnen'])).map(([title,note,url,label])=>`<article class="source"><h3>${esc(title)}</h3><p>${esc(note)}</p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a></article>`).join('');$('transferMethodContent').innerHTML=window.Transfer?.methodsHTML()||''}
+$('dataBtn').onclick=()=>{$('dataDialog').showModal()};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 const exportLevels={small:{width:1200,label:'Kompakt'},medium:{width:2000,label:'Standard'},high:{width:3200,label:'Hoch'}};
 const exportWidth=1600;

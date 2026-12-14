@@ -8,7 +8,7 @@ ui.innerHTML=`<div class="section-title">Regionen finden <button class="text-btn
 $('transferControls').before(ui);
 document.querySelector('label[for="transferMetric"]').textContent='Kreisfarbe · ein Kennwert';
 document.querySelector('label[for="standortTheme"]').textContent='Standortkarte · visuell prüfen';
-const dlg=document.createElement('dialog');dlg.id='searchDialog';dlg.innerHTML='<div class="dialog-head"><h2 id="searchTitle"></h2><button id="searchClose" aria-label="Schließen">✕</button></div><div id="searchBody"></div>';document.body.append(dlg);$('searchClose').onclick=()=>dlg.close();
+const dlg=document.createElement('dialog');dlg.id='searchDialog';dlg.innerHTML='<div class="dialog-head"><h2 id="helpTitle"></h2><button id="searchClose" aria-label="Schließen">✕</button></div><div id="helpBody"></div>';document.body.append(dlg);$('searchClose').onclick=()=>dlg.close();
 function persist(){if(restoring)return;try{localStorage.setItem(storageKey,JSON.stringify({rows,saved:[...saved],context:{scope:D.root,definition:state.definition}}))}catch{storageOK=false}}
 const fmt=(n,d=2)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:d}).format(n);
 function name(c){return c.name+' · '+c.kind}
@@ -44,7 +44,7 @@ function refresh(){
  const county=D.counties.find(c=>c.id===state.region);$('regionSave')?.remove();
  if(county){const b=document.createElement('button');b.id='regionSave';b.className='text-btn';b.textContent=saved.has(T.cid(county.id))?'★ Gemerkt':'☆ Region merken';b.setAttribute('aria-pressed',String(saved.has(T.cid(county.id))));b.onclick=()=>toggle(county.id);$('transferSummary').querySelector('.section-title').append(b)}
  if($('transferCompare')){$('transferCompare').textContent='Kreise vergleichen ↗';$('transferCompare').onclick=()=>open('results')}
- mapOutlines();if(dlg.open&&dialogMode!=='help')renderDialog();
+ mapOutlines();window.AtlasViews?.refresh();
  $('exportQuality').onchange?.();
 }
 function toggle(id){const k=T.cid(id);saved.has(k)?saved.delete(k):saved.add(k);persist();refresh()}
@@ -63,9 +63,10 @@ function comparison(){
 }
 function renderDialog(){
  $('searchTitle').textContent=dialogMode==='saved'?'Gemerkte Regionen vergleichen':'Regionen nach eigenen Kriterien';
+ if(!report.valid&&dialogMode==='results'){$('searchBody').innerHTML='<p>Bitte die offenen Grenzwerte auf der Karte ergänzen oder die betreffenden Filter entfernen.</p>';return}
  $('searchBody').innerHTML=`<p class="search-context">${esc(context())}</p>`+(dialogMode==='saved'?comparison():results())+'<p class="search-footnote">WSG bezeichnet Wasserschutzgebiete. Bei Boden und Erosion auch die Abdeckung vergleichen. Fehlende Werte werden nicht geschätzt. Dezimalwerte sind gerundet; geprüft werden die ungerundeten Werte.</p>';
 }
-function open(mode){dialogMode=mode;report=compute();if(mode==='results'&&!report.valid){toast('Bitte zuerst die Filter vervollständigen.');return}renderDialog();if(!dlg.open)dlg.showModal()}
+function open(mode){dialogMode=mode;report=compute();if(mode==='results'&&!report.valid){toast('Bitte zuerst die Filter vervollständigen.');return}window.AtlasViews.compare()}
 function dialogList(){return dialogMode==='saved'?report.all.filter(x=>saved.has(T.cid(x.c.id))):sorted(report.all.filter(x=>resultMode==='all'||x.status===(resultMode==='unknown'?'unknown':'match')));}
 function csv(){
  const list=dialogList();
@@ -78,23 +79,23 @@ ui.addEventListener('input',e=>{for(const field of ['min','max']){const i=e.targ
 ui.addEventListener('click',e=>{const b=e.target.closest('[data-remove-rule]');if(b){rows.splice(+b.dataset.removeRule,1);persist();drawRows();refresh()}});
 $('addRule').onclick=()=>{rows.push({key:'',min:'',max:''});$('searchEditor').open=true;drawRows();refresh();$('ruleKey'+(rows.length-1)).focus()};
 $('clearRules').onclick=()=>{rows=[];persist();drawRows();refresh()};$('searchResults').onclick=()=>{resultMode='match';open('results')};$('savedRegions').onclick=()=>open('saved');
-$('searchHelp').onclick=()=>{dialogMode='help';$('searchTitle').textContent='Kriterien → Regionen → Partner';$('searchBody').innerHTML='<ol><li><b>Kriterien wählen:</b> In „Themen durchsuchen“ einen Begriff eingeben oder eine Gruppe öffnen. Der Name färbt die Kreise. Mit „+ Filter“ eine Grenze setzen. Alternativ „+ Kriterium“ verwenden. Unter- und/oder Obergrenze selbst eintragen. Alle Grenzen gelten gleichzeitig und einschließlich.</li><li><b>Treffer ansehen:</b> Umrandete Kreise erfüllen die gesetzten Grenzen. Die Liste zeigt Werte und offene Daten. Über den Kreisnamen zur Karte wechseln.</li><li><b>Regionen merken:</b> ☆ in der Liste oder „Region merken“ im Regionsprofil. In der Merkliste stehen alle Kennzahlen nebeneinander.</li><li><b>Standorte und Partner erkunden:</b> Boden-, Erosions- und Wasserebenen sowie Partnerpunkte zuschalten. Diese Kartenebenen verändern die Kreisfilter nicht.</li></ol><p>„Kreisfarbe“ zeigt einen einzelnen Kennwert. Die Suche mit Grenzwerten bleibt davon unabhängig. Die Auswahl der Datengrundlage gilt für Suche und Vergleich; ein Wechsel berechnet die Ergebnisse neu. Kreise werden nach Namen oder einem selbst gewählten Kennwert sortiert.</p>';dlg.showModal()};
-dlg.addEventListener('click',async e=>{
+$('searchHelp').onclick=()=>{$('helpTitle').textContent='Kriterien → Regionen → Partner';$('helpBody').innerHTML='<ol><li><b>Kriterien wählen:</b> In „Themen durchsuchen“ einen Begriff eingeben oder eine Gruppe öffnen. Der Name färbt die Kreise. Mit „+ Filter“ eine Grenze setzen. Alternativ „+ Kriterium“ verwenden. Unter- und/oder Obergrenze selbst eintragen. Alle Grenzen gelten gleichzeitig und einschließlich.</li><li><b>Treffer ansehen:</b> Umrandete Kreise erfüllen die gesetzten Grenzen. Die Liste zeigt Werte und offene Daten. Über den Kreisnamen zur Karte wechseln.</li><li><b>Regionen merken:</b> ☆ in der Liste oder „Region merken“ im Regionsprofil. In der Merkliste stehen alle Kennzahlen nebeneinander.</li><li><b>Standorte und Partner erkunden:</b> Boden-, Erosions- und Wasserebenen sowie Partnerpunkte zuschalten. Diese Kartenebenen verändern die Kreisfilter nicht.</li></ol><p>„Kreisfarbe“ zeigt einen einzelnen Kennwert. Die Suche mit Grenzwerten bleibt davon unabhängig. Die Auswahl der Datengrundlage gilt für Suche und Vergleich; ein Wechsel berechnet die Ergebnisse neu. Kreise werden nach Namen oder einem selbst gewählten Kennwert sortiert.</p>';dlg.showModal()};
+$('searchBody').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.saveRegion){toggle(b.dataset.saveRegion);return}
- if(b.dataset.showRegion){dlg.close();chooseRegion(b.dataset.showRegion);return}
+ if(b.dataset.showRegion){chooseRegion(b.dataset.showRegion);return}
  if(b.dataset.dialogMode){open(b.dataset.dialogMode);return}
  if(b.id==='searchDirection'){descending=!descending;renderDialog()}
  if(b.id==='searchCSV')csv();
  if(b.id==='selectionCSV')window.IndicatorCSV.save('regions',dialogMode,dialogList().map(x=>x.c.id),dialogMode==='results'?(sortKey!=='name'?[sortKey]:!report.rules.length&&T.selectedMetric()==='none'?['overlapHa','grainMaize','density']:[]):[]);
- if(b.id==='savedGermany'){dlg.close();$('scope').value='DE';await switchScope('DE');open('saved')}
+ if(b.id==='savedGermany'){$('scope').value='DE';await switchScope('DE');open('saved')}
 });
-dlg.addEventListener('change',e=>{if(e.target.id==='searchResultMode'){resultMode=e.target.value;renderDialog()}if(e.target.id==='searchSort'){sortKey=e.target.value;renderDialog()}});
+$('searchBody').addEventListener('change',e=>{if(e.target.id==='searchResultMode'){resultMode=e.target.value;renderDialog()}if(e.target.id==='searchSort'){sortKey=e.target.value;renderDialog()}});
 function exportData(){report=compute();return {scope:D.rootName,definition:definition().title,valid:report.valid,rules:report.valid?report.rules.map(r=>({...r,title:specs[r.key].title,unit:specs[r.key].unit,year:T.metricYear(r.key),label:ruleText(r)})):[],matches:report.valid&&report.rules.length?report.matching.length:null,unknown:report.unknown.length,saved:report.all.filter(x=>saved.has(T.cid(x.c.id))).map(x=>({id:x.c.id,name:name(x.c)}))}}
 function exportLines(){const d=exportData();if(!d.rules.length&&!d.saved.length)return [];return [d.rules.length?`Umrandung: ${d.matches} Kreise erfüllen alle ${d.rules.length} Grenzen · ${d.unknown} mit offenen Daten.`:d.valid?'Keine Suchgrenzen gesetzt.':'Filter unvollständig – keine Treffer markiert.',...(d.saved.length?[`Gestrichelt: ${d.saved.length} gemerkte Kreise in dieser Ansicht.`]:[]),...d.rules.map(r=>r.label)]}
 const oldRefresh=T.refresh,oldMethods=T.methodsHTML,oldExport=T.exportInfo;
 T.refresh=()=>{oldRefresh();refresh()};T.methodsHTML=()=>`<h3>Eigene Kriterien und Regionenvergleich</h3><p>Unter- und Obergrenzen gelten einschließlich und werden mit UND verknüpft. Es gibt keine Gewichtung und keinen Gesamtscore. Ein Kreis mit mindestens einer nachweislich verletzten Grenze liegt außerhalb der Auswahl. Wenn keine bekannte Grenze verletzt wird, aber ein benötigter Wert fehlt, steht er unter „Offene Daten“. Sortierung und Farbgebung verändern die Filter nicht. Verglichen wird innerhalb der aktuellen Ansicht und Datengrundlage; ein Wechsel berechnet die Ergebnisse neu. Merkliste und Grenzwerte werden lokal im Browser gespeichert. Standortkarten sind keine aggregierten Kreiskennwerte und werden nicht numerisch gefiltert.</p>`+oldMethods();T.exportInfo=()=>({...oldExport(),search:exportData()});
-window.RegionSearch={exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
+window.RegionSearch={renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
 async function syncContext(){
  if(restoring)return;
  if(bootPending){bootPending=false;const c=bootContext;

@@ -1,0 +1,46 @@
+#mapView[hidden],.view-page[hidden],#tablesView>section[hidden],#mapActions[hidden],#mapSave[hidden]{display:none!important}
+body>header{justify-content:space-between;gap:8px;min-height:50px}
+body.reading>header{position:sticky;top:0;z-index:20}
+.page-tabs,.table-nav,.source-nav,#mapActions,.area-context{display:flex;align-items:center}
+.page-tabs{align-self:stretch;gap:3px}
+body>header .page-tabs button,body>header .page-tabs #sourcesBtn{position:relative;order:0;margin:0;padding:7px 14px;white-space:nowrap;line-height:1.35;font:600 13px/1.35 system-ui;color:#486055;border:0;border-radius:6px;box-shadow:none;background:transparent}
+body>header .page-tabs button:hover,body>header .page-tabs #sourcesBtn:hover{background:#f1f6f1}
+body>header .page-tabs [aria-selected=true],body>header .page-tabs #sourcesBtn[aria-selected=true]{background:#e5f1e9;color:#154e39}
+.page-tabs button[aria-selected=true]:after{content:"";position:absolute;bottom:-9px;left:8px;right:8px;height:3px;background:#286043;border-radius:3px}
+#mapActions,.area-context{justify-content:space-between;gap:8px;flex-wrap:wrap}
+#mapActions{margin:4px 0}
+.view-page{margin:auto;max-width:1380px;padding:18px 26px 48px;min-width:0}
+.table-nav,.source-nav{gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.table-nav button,.source-nav a{background:#fff;font:500 13px/1.4 system-ui;padding:7px 12px;border:1px solid #d5dfd9;border-radius:6px;text-decoration:none;color:#24513e}
+.table-nav button[aria-pressed=true]{color:white;background:#235640;border-color:#235640}
+.table-nav button:hover,.source-nav a:hover{border-color:#235640}
+.area-context{font-weight:550;font-size:13px;margin:6px 0 10px}
+.area-context h2{margin:0;font:650 18px/1.3 system-ui}
+#comparisonTable,.source-paper{background:white;border:1px solid #d5dfd5;padding:16px 20px;border-radius:10px}
+#comparisonTable p{font-size:12px}
+#tablesView .bottom-grid{display:block}
+#tablesView .results,#extraProtectionAreas{overflow-x:auto}
+#tablesView #transferSummary{margin-top:0}
+#tablesView .transfer-kpis{grid-template-columns:repeat(auto-fit,minmax(182px,1fr))}
+#sourcesDialog{max-width:1000px}
+.source-paper{font:14px/1.65 system-ui;padding:clamp(15px,3vw,36px);overflow-wrap:anywhere}
+.source-paper h2,.source-paper h3{font-family:system-ui;letter-spacing:normal}
+.source-paper h2{font-size:22px;margin:0 0 12px}
+.source-paper .source{border-top:1px solid var(--line);padding:11px 0}
+.source-paper .source h3,.source-paper .source p{margin:3px 0}
+.source-paper #methodOverview .full{width:auto;padding:7px 12px}
+.source-paper [id]{scroll-margin-top:105px}
+#methodOverview footer{margin:12px 0}
+@media(min-width:721px){#mapView .controls{max-height:calc(100dvh - 54px)}}
+@media(max-width:820px){
+ body>header{flex-wrap:wrap;justify-content:center;gap:4px}
+ body>header .brand{width:100%;justify-content:center;flex-basis:100%}
+ body>header .page-tabs button,body>header .page-tabs #sourcesBtn{font-size:12px;padding:6px 9px}
+ .view-page{padding:12px}
+ .table-nav button,.source-nav a{font-size:12px;padding:6px 8px}
+ #comparisonTable{padding:10px}
+ #tablesView .transfer-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page-tabs button[aria-selected=true]:after{bottom:-7px}
+}
+@media(max-width:420px){.table-nav{display:grid;grid-template-columns:1fr 1fr}.table-nav button{height:100%;padding:5px}}
+@media print{.view-page{display:none!important}}

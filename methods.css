@@ -1,0 +1,67 @@
+#sourcesDialog{max-width:1460px;padding:12px 20px 20px;font:13px/1.42 system-ui,sans-serif}
+#sourcesDialog .ref-tools,#refTopics,#sourcesDialog .ref-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#sourcesDialog h2{font:650 18px/1.25 system-ui;margin:0 6px 0 0;letter-spacing:normal}
+#refBasis,.ref-credit,.ref-foot span{font-size:12px;color:#51665e}
+#refQuery{margin:0 0 0 auto;padding:6px 10px;width:min(320px,100%);height:33px;border:1px solid #becfc6;border-radius:6px;font:inherit;background:white}
+#sourcesDialog button{font:550 12px/1.35 system-ui;padding:6px 10px;min-height:0;border:1px solid #ccdbd2;border-radius:6px;color:#224e40;background:white;box-shadow:none;text-align:left}
+#sourcesDialog button:hover{border-color:#326851;background:#eef6f1}
+#sourcesDialog button:focus-visible,#refQuery:focus-visible{outline:2px solid #267353;outline-offset:2px}
+#refTopics{margin:9px 0}
+#refTopics button span{margin-left:3px;font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
+#refTopics button:last-child{margin-left:auto}
+#refTopics button[aria-pressed=true]{color:white;background:#225640;border-color:#225640}
+#refScroll{overflow:auto;max-height:calc(100dvh - 211px);min-height:0;border-radius:7px;border:1px solid #d4dfd7;background:#fff;scroll-padding-top:42px}
+#refTable{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;margin:0;min-width:800px;font:inherit}
+#refTable th,#refTable td{padding:7px 11px;text-align:left;white-space:normal;overflow-wrap:anywhere;vertical-align:top;line-height:1.42;font-size:13px;color:#243f36;border:0;border-bottom:1px solid #dfe8e1;background:white}
+#refTable td{font-weight:400}
+#refTable th{font-weight:620}
+#refTable thead th{background:#234e42;color:white;position:sticky;top:0;z-index:2;font-size:12px;padding:8px 11px}
+#refTable thead th:nth-child(1){width:21%}
+#refTable thead th:nth-child(2){width:13%}
+#refTable thead th:nth-child(3){width:26%}
+#refTable thead th:nth-child(5){width:12%}
+#refTable.ref-list thead th:nth-child(1){width:40%}
+#refTable.ref-list thead th:nth-child(2){width:23%}
+#refTable.ref-list thead th:nth-child(3){width:22%}
+#refTable .ref-group th{background:#e8f1eb;color:#235841;padding:5px 11px;font-size:12px;letter-spacing:.02em}
+#refTable tbody tr:not(.ref-group):hover>*{background:#f6faf7}
+#refTable td:last-child a{display:block}
+#refTable a,.ref-foot a,.ref-credit a{color:#1f604c;text-decoration:underline;text-underline-offset:2px;font-weight:550}
+#refTable button.ref-open{background:none;border:none;padding:0 0 0 15px;position:relative;font:inherit;color:#1b503d;white-space:normal;width:auto}
+#refTable button.ref-open:before{content:'▸';position:absolute;left:1px;color:#477460}
+#refTable button.ref-open[aria-expanded=true]:before{content:'▾'}
+#refTable button.ref-open:hover{text-decoration:underline}
+#refTable .ref-match{display:block;color:#546a5f;font-size:11px;font-weight:450;margin:3px 0 0 15px}
+#refTable tr[hidden]{display:none}
+#refTable .ref-detail td{background:#f4f8f5;padding:10px 24px;color:#354f44;border-left:3px solid #88ad94}
+#refTable .ref-detail div{max-width:105ch;margin:0 0 5px}
+#refTable .ref-names{columns:210px;list-style:none;padding:0;margin:0}
+#refTable .ref-names li{break-inside:avoid;padding:2px 0}
+#sourcesDialog .ref-foot{margin:8px 0 4px;gap:8px 16px;font-size:12px}
+#sourcesDialog .ref-foot span{margin-left:auto}
+#sourcesDialog .ref-credit{font-size:11px}
+@media(max-width:1100px){
+ #refTopics button:last-child{margin-left:0}
+ #refScroll{max-height:max(350px,calc(100dvh - 235px))}
+ #sourcesDialog{padding:10px}
+ #refQuery{width:265px}
+}
+@media(max-width:820px){
+ #refBasis{width:100%;order:3}
+ #refQuery{margin-left:0;flex:1 1 190px}
+ #refTopics{gap:4px}
+ #refTopics button{padding:5px 7px}
+ #sourcesDialog .ref-foot span{margin:0}
+}
+@media(max-width:620px){
+ #sourcesDialog h2{width:100%}
+ #refScroll{max-height:none;overflow:visible}
+ #refTable,#refTable tbody,#refTable tr,#refTable th,#refTable td{display:block;min-width:0;width:100%}
+ #refTable thead{display:none}
+ #refTable tbody tr{border-bottom:1px solid #cbd9d1;padding:5px 0}
+ #refTable tbody tr.ref-group{padding:0}
+ #refTable th,#refTable td{border:0;padding:2px 10px}
+ #refTable tbody td:nth-child(2){color:#587065;font-size:12px}
+ #refTable td:last-child a{display:inline-block;margin-right:10px}
+ #refTable tr.ref-detail td{padding:7px 10px}
+}

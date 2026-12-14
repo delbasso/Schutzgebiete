@@ -46,14 +46,14 @@ function drawMap(){
  setView(state.view);
 }
 function updateStats(){
- const def=definition(),p=currentProtection();$('regionTitle').textContent=regionName();$('definitionNote').textContent=def.note;
+ const def=definition(),p=currentProtection();$('regionTitle').textContent=regionName();
  $('agLabel').textContent=state.definition==='fiona'?'Beantragte Landwirtschaft':'Landwirtschaftsfläche';$('arableLabel').textContent=state.definition==='fiona'?'Beantragtes Ackerland':'Ackerland';
  for(const [cat,id] of [['TOTAL','total'],['AGRICULTURE','ag'],['ARABLE','arable']]){
   const r=row(cat,p||'EITHER');$(id+'Metric').textContent=r&&p?pct(percentage(cat,p)):'–';$(id+'Area').textContent=r&&p?`${format(r.protected_ha)} von ${format(r.denominator_ha)} ha`:!p?'Keine Grundkulisse gewählt':'Für dieses Gebiet keine Daten';
  }
  $('metricNote').textContent=(p?`Anteile in ${titles[p]} · `:'Keine Natur- oder Wasserschutzfläche gewählt · ')+def.title+(def.custom?' · Eigene Daten, nicht amtlich geprüft':'');
  $('resultsBody').replaceChildren();for(const p of ['NSG','WSG','BOTH','EITHER']){const tr=document.createElement('tr');for(const s of [titles[p],...['TOTAL','AGRICULTURE','ARABLE'].map(c=>pct(percentage(c,p)))]){const td=document.createElement('td');td.textContent=s;tr.append(td)}$('resultsBody').append(tr)}
- $('scopeNote').textContent=def.custom?`${def.note} Eigene Ergebnisdaten, hier nicht unabhängig geprüft. Keine Geometrie für diese Definition geladen.`:state.definition==='fiona'?'FIONA bildet veröffentlichte Antragsflächen ab. Die räumliche Summe liegt rund 4,24 % unter der amtlichen Antragsübersicht. Keine Hochrechnung auf die gesamte Landwirtschaftsfläche.':(D.root==='DE'?'Deutschland: '+def.note+' Die Länderwerte werden aus ihren Kreisen aggregiert. Baden-Württemberg ist hier mit der Bundeskulisse enthalten; die bisherige LUBW-/FIONA-Auswertung findest du in der BW-Detailansicht.':'Das Landbedeckungsmodell enthält auch extensive Nutzungen und landwirtschaftliche Betriebsbestandteile. Seine Landwirtschaftsfläche ist eine geografische Näherung.');
+
  $('agriculture').disabled=$('arable').disabled=!def.rasters;
  $('opacityValue').textContent=$('opacity').value+' %';
  const legend=document.querySelector('.map-legend');legend.replaceChildren();for(const [id,key,label]of [['agriculture','AGRICULTURE','Landwirtschaft'],['arable','ARABLE','Ackerland'],['nsg','NSG','Naturschutzgebiete'],['wsg','WSG','Wasserschutzgebiete'],['overlap','BOTH','Naturschutzgebiet ∩ Wasserschutzgebiet']]){if(!$(id).checked||(['AGRICULTURE','ARABLE'].includes(key)&&!def.rasters))continue;const span=document.createElement('span'),i=document.createElement('i');i.style.setProperty('--swatch',colors[key]);span.append(i,document.createTextNode(label));legend.append(span)}
@@ -70,13 +70,13 @@ function chooseRegion(id,zoom=true,goMap=true){
  $('region').value=id;if(zoom)setView(padded(id===D.root?D.bounds:[...(D.states||[]),...D.counties].find(c=>c.id===id).bounds,.12));render()
 }
 function configureData(){
- $('scopeHelp').textContent=D.root==='DE'?'Deutschlandweite Übersicht mit einheitlicher Bundeskulisse.':'Detailansicht mit landesspezifischen Daten (LUBW / FIONA). Werte können von der Deutschlandübersicht abweichen.';
+
  $('definition').replaceChildren();for(const d of Object.values(D.definitions)){const o=document.createElement('option');o.value=d.id;o.textContent=d.title;if(d.custom)o.id='customOption';$('definition').append(o)}
  state.definition=D.defaultDefinition;$('definition').value=state.definition;state.region=D.root;state.view=padded(D.bounds);
  $('stateLayer').hidden=D.root!=='DE';
  fillRegions();$('region').value=D.root;$('removeCustom').hidden=!D.definitions.custom;$('importMessage').textContent='';
- $('rasterNote').textContent=`Ackerland ist Teil der Landwirtschaftsfläche. Kartendarstellung: ${D.rasterSize}-m-Raster; Kennzahlen aus Originalgeometrien.`;
- $('protectionNote').textContent=D.root==='DE'?'Bundeskulisse: BfN-NSG 2024, Auswahl STATUS=1 (32 Einträge mit STATUS=2 ausgeschlossen), und festgesetzte Trinkwasserschutzgebiete von WasserBLIcK/BfG. WSG-Länderlieferungen mit unterschiedlichen Datenständen (2017–2026), Abruf 19.10.2026. Kein einheitlicher Rechtsstand.':'LUBW-Schutzkulisse: Abruf 19.10.2026. Kein einheitlicher historischer Datenstand. Ein Gebietsstatus bedeutet keine überall gleichen Bewirtschaftungsauflagen.';
+
+
  document.querySelectorAll('a.method-link').forEach(a=>a.href=D.root==='DE'?'Methodik_de.txt':'Methodik_bw.txt');
  document.querySelector('.brand small').textContent=D.rootName;
  $('map').setAttribute('aria-label','Interaktive Karte der Schutzgebiete und Flächennutzung: '+D.rootName);
@@ -110,7 +110,7 @@ $('map').addEventListener('pointermove',e=>{if(state.drag){const p=point(e),d=st
 $('map').addEventListener('pointerup',e=>{const d=state.drag;state.drag=null;if(d&&Math.hypot(e.clientX-d.client[0],e.clientY-d.client[1])<5&&d.county)chooseRegion(window.GeoScope?.clickTarget(d.county)||d.county);if($('map').hasPointerCapture(e.pointerId))$('map').releasePointerCapture(e.pointerId)});
 $('map').addEventListener('pointercancel',()=>state.drag=null);$('map').addEventListener('pointerleave',()=>$('hoverLabel').hidden=true);
 $('map').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoom(.75)}if(e.key==='-'){e.preventDefault();zoom(1.3)}if(e.key==='Home'){e.preventDefault();chooseRegion(D.root)}});
-function openSources(){const extra=definition().sources||[];$('sourcesContent').innerHTML=sources.concat(extra.map(s=>[s.title,'Quelle der importierten Definition',s.url,'Quelle öffnen'])).map(([title,note,url,label])=>`<article class="source"><h3>${esc(title)}</h3><p>${esc(note)}</p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a></article>`).join('');$('transferMethodContent').innerHTML=window.Transfer?.methodsHTML()||''}
+function openSources(){window.MethodTables?.refresh()}
 $('dataBtn').onclick=()=>{$('dataDialog').showModal()};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 const exportLevels={small:{width:1200,label:'Kompakt'},medium:{width:2000,label:'Standard'},high:{width:3200,label:'Hoch'}};

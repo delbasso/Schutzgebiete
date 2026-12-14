@@ -46,7 +46,8 @@
   }
   for(const button of tables){
    const on=button===next;
-   target(button).hidden=!on;
+   // Remember the chosen table, but expose its content only in the Tables tab.
+   target(button).hidden=tab!==tabs[1]||!on;
    button.setAttribute('aria-pressed',String(on));
   }
   document.body.classList.toggle('reading',tab!==tabs[0]);

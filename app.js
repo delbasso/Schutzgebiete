@@ -142,6 +142,7 @@ function legendItems(map,tr){
   symbol:g.querySelector('text').textContent,color:g.firstElementChild.getAttribute('fill'),
   diamond:g.firstElementChild.localName==='path'
  }));
+ if(markers.some(m=>m.symbol==='F'))add('Filialorte · Bäckereien','#89562f','point','F');
  for(const g of tr.groups)if(markers.some(m=>!m.diamond&&m.symbol===g.symbol))add(g.name,g.color,'point',g.symbol);
  for(const [symbol,label] of [['M','Mittelzentrum'],['O','Oberzentrum']]){
   const m=markers.find(m=>m.diamond&&m.symbol===symbol);
@@ -205,7 +206,7 @@ function exportSnapshot(){
   t.setAttribute('stroke','#fff');t.setAttribute('stroke-linejoin','round');t.setAttribute('fill','#2e453a');
  }
  const credits=[D.root==='DE'?'WasserBLIcK/BfG & Länder · BfN nach Angaben der Länder · © BKG (2026) · CC BY 4.0 / dl-de/by-2-0':'Grundlage: UIS der LUBW · MLR (2026), dl-de/by-2-0 · © BKG (2026), dl-de/by-2-0 / LBM: CC BY 4.0',
-  tr.additionalProtection?.length&&tr.additionalProtectionCredit,tr.environment?.credit,tr.catchment?.credit,
+  window.BAKERY_NETWORKS?.attribution,tr.additionalProtection?.length&&tr.additionalProtectionCredit,tr.environment?.credit,tr.catchment?.credit,
   map.querySelector('[data-place]')&&'GeoNames (CC BY 4.0) · https://www.geonames.org/', 'Eigene Darstellung · https://delbasso.github.io/Schutzgebiete/'].filter(Boolean);
  const meta=JSON.stringify({credits,definition:definition().title,region:regionName(),viewBox:clone.getAttribute('viewBox'),
   legend:items.map(i=>i.label),sources:[...sources.map(s=>({title:s[0],url:s[2]})),...(definition().sources||[])],

@@ -149,7 +149,7 @@ function legendItems(map,tr){
  if(theme||map.querySelector('#transferTheme')){
   add(theme?theme.title+' · '+theme.unit:tr.title,null,'heading');
   for(const b of theme?theme.legend:tr.bins)add(b.label,b.color);
-  if(theme)add('Keine Daten / nicht abgedeckt','#fafbf7');
+  if(theme)add(theme===SoilMix.info?'Keine Übereinstimmung oder fehlende Daten':'Keine Daten / nicht abgedeckt','#fafbf7');
   else if(map.querySelector('[fill="url(#transfer-missing)"]'))add('Keine Daten','#adb4af','hatch');
  }
  for(const [id,key,label] of [['agriculture','AGRICULTURE','Landwirtschaftsfläche'],['arable','ARABLE','Ackerland'],['nsg','NSG','Naturschutzgebiete'],['wsg','WSG','Wasserschutzgebiete'],['overlap','BOTH','Natur- ∩ Wasserschutzgebiet']]){
@@ -163,7 +163,10 @@ function legendItems(map,tr){
  if($('stateLines').checked&&D.states?.length)add('Landesgrenzen','#213e32','line');
  if($('county').checked)add('Kreisgrenzen','#465d50','thin');
  if(state.region!==D.root)add(regionName(),'#203e32','outline');
- if(map.querySelector('[data-search-match]'))add('Suchtreffer','#214f60','line');
+ if(tr.search?.rules?.length){
+  add('Treffer · '+tr.search.matches+' von '+GeoScope.counties().length+' Kreisen','#70b29b');
+  if(tr.search.unknown)add('Offene Daten · '+tr.search.unknown+' Kreise','#929f99','hatch');
+ }
  if(map.querySelector('[data-search-saved]'))add('Gemerkt','#9a6018','line','6 4');
  if(map.querySelector('.county-label'))add('Kreisnamen','#2e453a','type');
  if(map.querySelector('[data-place]'))add('Städte und Orte','#26372f','dot');
@@ -251,7 +254,7 @@ function exportLayout(items,tr,{frame,ratio,height},credits){
   const theme=items[0].kind==='heading';
   const n=theme?1+(tr.environment?tr.environment.legend.length:tr.bins.length):0;
   let end=n;
-  if(theme&&items[n]?.label.startsWith('Keine Daten'))end++;
+  if(theme&&items[n]?.label.startsWith('Keine '))end++;
   if(theme)section(items[0].label,items.slice(1,end));
   if(items.length>end)section('Legende',items.slice(end));
  }

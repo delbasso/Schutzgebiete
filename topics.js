@@ -90,6 +90,9 @@
  const crops=group(agriculture,'Kulturen im Wasserschutzgebiet','Kulturen im Wasserschutzgebiet');
  group(agriculture,'Krankheitsdruck · Ährenfusariose im Winterweizen',Fusarium.group);
  group(agriculture,'Erträge im Kreis','Erträge im Kreis');
+ const mix=subsection(climate,'Bodenmerkmale kombinieren');
+ mapRow(mix,'soilMix',SoilMix.info,'Bodenart · Humus · Erosion');
+ SoilMix.mount(mix);
  siteMaps(climate,['soil','humus','erosion']);
  const soil=group(climate,'Boden & Erosion im Wasserschutzgebiet','Boden & Erosion im Wasserschutzgebiet');
  const rain=subsection(climate,'Niederschlag');
@@ -192,7 +195,7 @@
   change($('bakeryTopic'),'');
   if(tone.value!=='none')change(tone,'none');
   if(layer.value!=='none')change(layer,'none');
-  RegionSearch.clear();
+  window.NocsPanel?.reset();SoilMix.reset();RegionSearch.clear();
   for(const details of deck.querySelectorAll('details[open]'))details.open=false;
   if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
   if(state.definition!==D.defaultDefinition)change($('definition'),D.defaultDefinition);

@@ -41,6 +41,17 @@ function preset(r){
   const num=x=>x===''?'':x.toLocaleString('de-DE',{maximumSignificantDigits:17,useGrouping:false});
  r.min=q?num(q[2]):'';r.max=q?num(q[3]):'';if(!q)r.q='';
 }
+// Both the topic controls and the compact selection edit these same rows.
+function setRules(changes,remember=true){
+ for(const change of changes){
+  if(!keys.includes(change.key))continue;
+  const i=rows.findIndex(r=>r.key===change.key);
+  if(change.remove){if(i>=0)rows.splice(i,1);continue}
+  const row={key:change.key,min:String(change.min??''),max:String(change.max??''),q:''};
+  if(i<0)rows.push(row);else rows[i]=row;
+ }
+ if(remember)persist(true);drawRows();refresh();
+}
 function addCriterion(key){
  if(!keys.includes(key))return;
  let i=rows.findIndex(r=>r.key===key);
@@ -66,12 +77,21 @@ function drawRows(){
 function mapOutlines(){
  const svg=$('map');svg.querySelector('#searchOutlines')?.remove();const g=svgEl('g',{id:'searchOutlines','pointer-events':'none'});
  const active=report.valid&&report.rules.length>0;
+ if(active&&report.unknown.length){
+  const defs=svgEl('defs'),pattern=svgEl('pattern',{id:'searchMissing',width:5,height:5,patternUnits:'userSpaceOnUse'});
+  pattern.append(svgEl('rect',{width:5,height:5,fill:'#f6f7f5','fill-opacity':.85}),svgEl('path',{d:'M0 5L5 0',stroke:'#a4afaa','stroke-width':1.4}));
+  defs.append(pattern);g.append(defs);
+ }
  for(const x of report.all){const marked=$('showSaved').checked&&saved.has(T.cid(x.c.id)),match=active&&x.status==='match';
-  if(!marked&&!match)continue;
-  if(match)g.append(svgEl('path',{d:x.c.path,fill:'none',stroke:'#214f60','stroke-width':1.8,'vector-effect':'non-scaling-stroke','data-search-match':x.c.id}));
+  if(active){
+   const attrs={d:x.c.path,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'};
+   if(match)g.append(svgEl('path',{...attrs,fill:'#198466','fill-opacity':.62,stroke:'#084f40','stroke-width':1.35,'data-search-match':x.c.id}));
+   else if(x.status==='unknown')g.append(svgEl('path',{...attrs,fill:'url(#searchMissing)','data-search-unknown':x.c.id}));
+   else g.append(svgEl('path',{...attrs,fill:'#f1f3ef','fill-opacity':.78,stroke:'#c7d2ca','stroke-width':.35}));
+  }
   if(marked)g.append(svgEl('path',{d:x.c.path,fill:'none',stroke:'#9a6018','stroke-width':2.8,'stroke-dasharray':'5 3','vector-effect':'non-scaling-stroke','data-search-saved':x.c.id}));
  }
- svg.insertBefore(g,svg.querySelector('#transferPoints')||null);
+ svg.insertBefore(g,svg.querySelector('.county-hit')||svg.querySelector('#transferPoints')||null);
  $('showSavedRow').hidden=!saved.size;
  if(!saved.size)$('showSaved').checked=false;
  $('showSavedRow').querySelector('span').textContent='Gemerkte Kreise anzeigen ('+saved.size+')';
@@ -89,7 +109,7 @@ function refresh(){
  const county=D.counties.find(c=>c.id===state.region);$('regionSave')?.remove();
  if(county){const b=document.createElement('button');b.id='regionSave';b.className='text-btn';b.textContent=saved.has(T.cid(county.id))?'★ Gemerkt':'☆ Region merken';b.setAttribute('aria-pressed',String(saved.has(T.cid(county.id))));b.onclick=()=>toggle(county.id);$('transferSummary').querySelector('.section-title').append(b)}
  if($('transferCompare')){$('transferCompare').textContent='Kreise vergleichen ↗';$('transferCompare').onclick=()=>open('results')}
- mapOutlines();window.AtlasViews?.refresh();
+ mapOutlines();window.NocsPanel?.sync(rows,report);window.AtlasViews?.refresh();
  $('exportQuality').onchange?.();
 }
 function toggle(id){const k=T.cid(id);saved.has(k)?saved.delete(k):saved.add(k);persist();refresh()}
@@ -142,7 +162,7 @@ function exportData(){report=compute();return {scope:GeoScope.name(),definition:
 function exportLines(){const d=exportData();if(!$('showSaved').checked)d.saved=[];if(!d.rules.length&&!d.saved.length)return [];return [d.rules.length?`Umrandung: ${d.matches} Kreise erfüllen alle ${d.rules.length} Grenzen · ${d.unknown} mit offenen Daten.`:d.valid?'Keine Suchgrenzen gesetzt.':'Filter unvollständig – keine Treffer markiert.',...(d.saved.length?[`Gestrichelt: ${d.saved.length} gemerkte Kreise in dieser Ansicht.`]:[]),...d.rules.map(r=>r.label)]}
 const oldRefresh=T.refresh,oldMethods=T.methodsHTML,oldExport=T.exportInfo;
 T.refresh=()=>{oldRefresh();refresh()};T.methodsHTML=()=>`<h3>Eigene Kriterien und Regionenvergleich</h3><p>Quartile werden je Kriterium aus allen vorhandenen Kreiswerten der gewählten Gebietskulisse ohne Vorfilter berechnet. Die sortierten Werte werden an den gerundeten Rangpositionen für 25, 50 und 75 Prozent geteilt. Unten und oben bleibt je eine Grenze offen. Unter vier gültigen Werten stehen nur freie Grenzen zur Verfügung. Bei Gebietswechsel werden Quartile neu bestimmt, freie Grenzen bleiben fest. Gleiche Werte an den Grenzen können mehreren Quartilen angehören. Unter- und Obergrenzen gelten einschließlich und werden mit UND verknüpft. Es gibt keine Gewichtung und keinen Gesamtscore. Ein Kreis mit mindestens einer nachweislich verletzten Grenze liegt außerhalb der Auswahl. Wenn keine bekannte Grenze verletzt wird, aber ein benötigter Wert fehlt, steht er unter „Offene Daten“. Sortierung und Farbgebung verändern die Filter nicht. Verglichen wird innerhalb der aktuellen Ansicht und Datengrundlage; ein Wechsel berechnet die Ergebnisse neu. Merkliste und letzte Grenzwerte bleiben im Browser gespeichert. Die Karte startet ohne aktive Filter. Über „Orientierung“ lassen sich die letzten Filter wieder laden. Die Standortkarten dienen der Orientierung. Für die Ährenfusariose gibt es zusätzlich filterbare Flächenanteile im Kreis und auf Winterweizen im Wasserschutzgebiet.</p>`+oldMethods();T.exportInfo=()=>({...oldExport(),search:exportData()});
-window.RegionSearch={update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
+window.RegionSearch={setRules,showMatches:()=>{resultMode='match';open('results')},update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
 window.addEventListener('atlascontext',refresh);
 drawRows();refresh();
 

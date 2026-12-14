@@ -26,7 +26,7 @@
   if(!search.valid)throw Error('Bitte die Suchgrenzen vervollständigen oder das offene Kriterium entfernen.');
   const saved=new Set(search.saved.map(x=>T.cid(x.id)));
   const counties=ids?new Map(D.counties.map(c=>[c.id,c])):null;
-  const source=ids?ids.map(id=>counties.get(id)):[...D.counties].sort(byName);
+  const source=ids?ids.map(id=>counties.get(id)):[...(mode==='selection'?D.counties:GeoScope.counties())].sort(byName);
   const rows=new Map();
   for(const c of source){
    const id=T.cid(c.id),status=window.RegionSearchCore.status(search.rules,k=>T.value(c,k));
@@ -108,7 +108,7 @@
    if(cat!=='TOTAL')metric(cat==='ARABLE'?'arableShare':'agShare');
   }
   const both=checked('nsg')&&checked('wsg');
-  const protections=[checked('nsg')&&'NSG',checked('wsg')&&'WSG',both&&checked('overlap')&&'BOTH',both&&'EITHER'].filter(Boolean);
+  const protections=[checked('nsg')&&'NSG',checked('wsg')&&'WSG',checked('overlap')&&'BOTH',both&&'EITHER'].filter(Boolean);
   for(const k of protections){
    for(const [cat,title] of land){
     const row=r=>r.areas.get(cat+'_'+k);

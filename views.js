@@ -3,7 +3,7 @@
  const tabs=[...document.querySelectorAll('.page-tabs button')];
  const tables=[...document.querySelectorAll('.table-nav button')];
  const target=b=>$(b.getAttribute('aria-controls'));
- let active=tabs[0],table=tables[0];
+ let active=tabs[0],table=tables[1];
  function refresh(){
   const save=$('regionSave');
   $('mapActions').hidden=state.region===D.root;
@@ -12,7 +12,8 @@
    $('mapSave').textContent=save.textContent;
    $('mapSave').setAttribute('aria-pressed',save.getAttribute('aria-pressed'));
   }
-  $('tableContext').textContent=regionName()+' · '+definition().title+' · '+currentLabel();
+  $('tableContext').textContent=definition().title+' · Flächen für das gewählte Gebiet, unabhängig von Suchgrenzen';
+  if(active===tabs[1]&&table===tables[0])window.RegionTables?.profile();
   if(active===tabs[1]&&table===tables[1])RegionSearch.renderTable();
   if(active===tabs[1]&&target(table).id==='farmTable')Farm.refresh();
   if(active===tabs[2])openSources();
@@ -35,6 +36,8 @@
    button.setAttribute('aria-pressed',String(on));
   }
   document.body.classList.toggle('reading',tab!==tabs[0]);
+  $('atlasLayout').hidden=tab===tabs[2];document.body.classList.toggle('table-mode',tab===tabs[1]);
+  window.AreaNames?.hide();
   refresh();
   if(focus)tab.focus({preventScroll:true});
   window.scrollTo(0,0);

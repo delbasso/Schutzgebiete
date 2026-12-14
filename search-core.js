@@ -30,7 +30,13 @@
   }
   return unknown?'unknown':'match';
  }
- const api={number,validate,status};root.RegionSearchCore=api;
+ function quartiles(values){
+  const v=values.filter(Number.isFinite).sort((a,b)=>a-b),n=v.length;
+  if(!n)return null;
+  if(n<4)return null;
+  const a=Math.round(n/4),b=Math.round(n/2),c=Math.round(n*3/4);
+  return {n,ranges:[['',v[a-1]],[v[a],v[b-1]],[v[b],v[c-1]],[v[c],'']]};
+ }
+ const api={quartiles,number,validate,status};root.RegionSearchCore=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-

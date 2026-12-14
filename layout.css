@@ -1,0 +1,80 @@
+#atlasLayout[hidden],.controls [hidden],#tablesView [hidden]{display:none!important}
+#atlasLayout{align-items:start}
+#atlasLayout .controls{min-width:0;padding:8px 12px 12px;scrollbar-width:thin}
+#atlasLayout .region-pickers{display:grid;grid-template-columns:42% 1fr;gap:6px}
+.region-pickers label{min-width:0;color:#355449;font-weight:600;font-size:10px}
+.region-pickers select{width:100%;margin-top:3px;max-width:100%}
+#topicMenu{margin:7px 0 3px}
+#topicMenu .topic-head label{font-size:13px;font-weight:680}
+#topicQuery{padding:5px 7px}
+#topicList{padding:4px 6px}
+#topicList .topic-tabs button{padding:3px}
+#topicGroups{max-height:min(38vh,340px);overscroll-behavior:auto;scrollbar-width:thin}
+#topicGroups summary,.controls .map-topic>summary,#transferControls .map-topic>summary{padding:4px 0;line-height:1.32}
+#topicGroups details[open]>summary{color:#155a39}
+#topicGroups .topic-row button:only-child{flex:1}
+#topicGroups .topic-row button{font-size:11px}
+#topicGroups .topic-row button:first-child{background:#f4f8f4}
+#topicGroups .topic-row button:first-child:hover{border-color:#47765f}
+#topicGroups .topic-row button[aria-pressed=true]{background:#235640}
+.paint-state{display:block;float:right;font-size:10px;font-weight:650;margin-left:4px}
+#clearTone{padding:3px 0;white-space:normal;text-align:left;font-weight:650}
+#transferLegend strong{display:none}
+#transferControls .transfer-legend{padding:4px}
+#transferControls #standortControls .transfer-legend{padding:5px}
+.controls #regionSearch{margin:5px 0;padding:5px 0}
+#searchRows .rule-name{grid-column:1/3;align-self:center;font-weight:600;line-height:1.3}
+#searchRows .search-rule{grid-template-columns:1fr 1fr 22px;gap:3px 5px}
+#searchRows select{grid-column:1/-1}
+#searchRows label:first-of-type{grid-column:1}
+#searchRows label:nth-of-type(2){grid-column:2/4}
+#searchRows .rule-error:empty{display:none}
+#searchRows .preset-rule label{display:none}
+#atlasLayout .region-pickers{grid-template-columns:47% minmax(0,1fr)}
+#atlasLayout .region-pickers select{padding-inline:3px}
+#searchResults{background:#225640;color:white;border-color:#225640}
+#searchCount{margin:3px 0 5px}
+#searchMapKey{line-height:1.3}
+#landBasis{padding:3px 6px;background:#f3f6f2}
+#landBasis p{font-size:10px;line-height:1.3;margin:4px 0}
+#onlyBoth{padding:1px 0 4px}
+#hoverLabel{right:10px;top:10px;max-width:min(420px,calc(100% - 78px));white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;box-shadow:0 2px 6px #1937291c}
+.table-mode .exports,.table-mode .export-menu .export-options:not(#csvOptions){display:none!important}
+#tablesView{width:100%;min-width:0;padding:7px 12px 14px;max-width:none;box-sizing:border-box}
+#tablesView .table-nav{gap:4px;margin:0 0 7px}
+#tablesView .table-nav button{font-size:12px;padding:5px 9px}
+#tablesView h2{font-size:16px;line-height:1.25;margin:0}
+#tablesView p{line-height:1.38;margin:4px 0 6px}
+#tablesView #comparisonTable,#tablesView #farmTable,#tablesView #transferSummary,#tablesView .results,#tablesView .metricPanel{padding:9px 11px;background:white;border:1px solid var(--line);border-radius:8px}
+#tablesView .area-context{font-size:11px;margin:0 0 5px}
+#tablesView #transferSummary,#tablesView .metricPanel,#tablesView .results,#tablesView .bottom-grid,#tablesView #extraProtectionAreas{margin:0 0 6px}
+#tablesView .transfer-kpis{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px 12px}
+#tablesView .transfer-kpis strong{font-size:14px}
+#tablesView .section-title{font-size:13px;gap:8px;flex-wrap:wrap;margin:0 0 5px}
+#tablesView .section-title .text-btn,#tablesView .area-context .text-btn{font-size:11px}
+#tablesView .transfer-summary summary{padding:3px 0}
+#tablesView .metrics{margin:4px 0;gap:7px}
+#tablesView .metrics article{padding:5px 8px}
+#tablesView .metrics strong{font-size:18px;margin:0}
+#tablesView .metrics span,#tablesView .metrics small{font-size:10px}
+#tablesView td,#tablesView th,#tablesView #farmTable td,#tablesView #farmTable th,#tablesView #foerderung td,#tablesView #foerderung th,#tablesView #wasserentnahme td,#tablesView #wasserentnahme th{padding:6px 8px;line-height:1.32;font-size:11.5px}
+#tablesView button:not(.text-btn){font-size:11.5px;padding:5px 8px}
+#tablesView table button{font-size:11px;padding:2px!important}
+#tablesView .search-toolbar{gap:6px;margin:5px 0}
+#tablesView .search-toolbar select,#tablesView .farm-tools select,#tablesView .farm-tools input{padding:4px 6px;font-size:11px}
+#tablesView .search-toolbar label{max-width:min(320px,100%)}
+#tablesView .search-toolbar select{max-width:100%}
+#tablesView .search-table-wrap{max-height:calc(100vh - 263px);min-height:145px}
+#tablesView #foerderung,#tablesView #wasserentnahme{margin:0}
+#tablesView .fund-top,#tablesView .fund-tabs,#tablesView .fund-tools,#tablesView .fees-head,#tablesView .fees-bar{padding:5px 10px 3px;gap:5px}
+#tablesView .fund-foot,#tablesView .fees-foot{padding:6px 10px}
+#tablesView #fundGuide,#tablesView .fees-note{margin:5px 10px;padding:5px 8px}
+#tablesView .fund-scroll,#tablesView .fees-table{max-height:max(210px,calc(100vh - 284px))}
+#tablesView .farm-summary{margin:6px 0;gap:5px}
+#tablesView .farm-summary div{padding:5px 8px;font-size:11px}
+#tablesView .farm-summary strong{font-size:15px}
+#tablesView #farmTable p,#tablesView #farmTable small{font-size:11px}
+#tablesView #farmTable .farm-scroll{max-height:max(230px,calc(100vh - 385px))}
+#tablesView .farm-links{gap:5px;font-size:11px}
+@media(min-width:721px){#atlasLayout>.controls{max-height:calc(100dvh - 51px);top:0}body.table-mode #atlasLayout>.controls{top:50px}}
+@media(max-width:720px){#tablesView{padding:8px}.table-mode #tablesView{order:1}#atlasLayout .controls{padding:7px 11px}.table-mode .controls{max-height:42vh;overflow:auto}#topicGroups summary,.controls .map-topic>summary{padding:7px 0}#tablesView .transfer-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#tablesView .table-nav{display:flex}#tablesView .table-nav button{height:auto}#tablesView .metrics{grid-template-columns:1fr}}

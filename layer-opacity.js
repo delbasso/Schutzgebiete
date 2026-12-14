@@ -29,6 +29,7 @@ window.LayerOpacity=(()=>{
   const land=Transfer.activeTheme()?12:82;
   add('agriculture','Landwirtschaftsfläche',all('[data-layer="agriculture"]'),land);
   add('arable','Ackerland',all('[data-layer="arable"]'),land);
+  add('neighbors','Andere Bundesländer',all('#stateShade'),26);
   const overlay=map.querySelector('#searchOutlines');
   if(overlay?.hasAttribute('data-active'))layers.unshift({id:'match',title:'Trefferfüllung',nodes:all('[data-search-match]')});
   return layers;
@@ -43,7 +44,7 @@ window.LayerOpacity=(()=>{
   return {row,slider,out};
  }
  function paint(){
-  const surface=entries.some(e=>e.id!=='match'&&(custom.get(e.id)??e.base)>0);
+  const surface=entries.some(e=>e.id!=='match'&&e.id!=='neighbors'&&(custom.get(e.id)??e.base)>0);
   const protect=new Set();
   for(const e of entries){
    const match=e.id==='match';
@@ -58,7 +59,7 @@ window.LayerOpacity=(()=>{
     matchAlpha=value/100;
     document.querySelector('.no-map-key')?.style.setProperty('--match-alpha',value+'%');
    }
-   for(const node of e.nodes)node.setAttribute(match?'fill-opacity':'opacity',String(value/100));
+   for(const node of e.nodes)node.setAttribute(match?'fill-opacity':'opacity',String((e.id==='neighbors'?100-value:value)/100));
   }
   $('opacityValue').textContent=protect.size>1||protect.size===1&&!protect.has(Number(master.value))?'einzeln eingestellt':master.value+' %';
   const selection=map.querySelector('.county-hit[data-selected]');

@@ -183,7 +183,7 @@ function paintPoints(){
   const open=()=>show(multi?`${items.length} Einträge im Kartenausschnitt`:p.name,items.length>=30?cards(items):items.map(partnerCard).join(''));
   g.addEventListener('pointerdown',e=>e.stopPropagation());g.addEventListener('click',e=>{e.stopPropagation();open()});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();open()}});layer.append(g);
  }
- svg.append(layer);
+ svg.insertBefore(layer,svg.querySelector('#stateFocus'));
 }
 function summary(){
  const geo=['agShare','arableShare','overlapShare','overlapHa'].includes(metric)||!!window.ProtectionStats?.specs[metric];

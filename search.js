@@ -93,7 +93,7 @@ function mapOutlines(){
   }
   if(marked)g.append(svgEl('path',{d:x.c.path,fill:'none',stroke:'#9a6018','stroke-width':2.8,'stroke-dasharray':'5 3','vector-effect':'non-scaling-stroke','data-search-saved':x.c.id}));
  }
- svg.insertBefore(g,svg.querySelector('[data-layer="countyNames"],[data-layer="cities"],#transferPoints'));
+ svg.insertBefore(g,svg.querySelector('[data-layer="countyNames"],[data-layer="cities"],#transferPoints,#stateFocus'));
  $('showSavedRow').hidden=!saved.size;
  if(!saved.size)$('showSaved').checked=false;
  $('showSavedRow').querySelector('span').textContent='Gemerkte Kreise anzeigen ('+saved.size+')';

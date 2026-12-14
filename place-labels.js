@@ -71,7 +71,7 @@ window.PlaceLabels = (() => {
   for(const el of exportSize?[]:svg.parentElement.querySelectorAll('.map-tools,.map-legend,.no-map-key:not([hidden])')){
    const r=el.getBoundingClientRect();if(r.width&&r.height)reserved.push([r.left-rect.left,r.top-rect.top,r.right-rect.left,r.bottom-rect.top]);
   }
-  const insert=g=>svg.insertBefore(g,svg.querySelector('#transferPoints'));
+  const insert=g=>svg.insertBefore(g,svg.querySelector('#transferPoints,#stateFocus'));
   const showPlaces=enabled&&data?.cities&&transform?.origin;
   const cities=showPlaces?(visibleIds?data.cities.filter(c=>visibleIds.has(String(c[0]))):data.cities):[];
   const measure=(name,font)=>{ctx.font=`600 ${font}px Arial, sans-serif`;return ctx.measureText(name).width;};

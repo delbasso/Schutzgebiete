@@ -23,10 +23,10 @@
  ];
  const soils={eitherRisk:'Erosion oder Ton',risk:'Hohe Erosion',clay:'Schwere Böden'};
  const presetNames=['Niedrige Anforderungen','Mittlere Anforderungen','Hohe Anforderungen'];
- const card=document.createElement('details');card.className='map-topic';card.id='nocsPanel';
+ const card=document.createElement('details');card.className='map-topic';card.id='nocsPanel';card.open=true;
  card.innerHTML=`<summary><span>NOcsPS-Eignung</span><small></small></summary>
   <div class="card-content">
-   <div class="no-result"><strong id="noCount" role="status"></strong><button type="button" class="text-btn" id="noTable">Kreise ansehen ↗</button></div>
+   <div class="no-result"><strong id="noCount" role="status"></strong></div>
    <div id="noScope"></div>
    <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche">
     ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
@@ -147,7 +147,6 @@
  $('noZero').onclick=choosePreset;
  $('noAll').onclick=()=>apply(true);
  $('noClear').onclick=()=>search.setRules(fields.map(f=>({key:f.key,remove:true})));
- $('noTable').onclick=()=>search.showMatches();
  $('noExtras').onclick=e=>{if(e.target.dataset.extra)TopicCards.reveal(e.target.dataset.extra)};
  let lastReport;
  function sync(rows,report){
@@ -157,8 +156,8 @@
   const active=rows.length&&report.valid;
   const missing=unknown?' · '+unknown+' offen':'';
   const status=!rows.length?total+' Kreise':!report.valid?'Grenzen prüfen':n+' von '+total+' Kreisen';
-  chip($('noCount'),status);$('noTable').disabled=!report.valid;
-  chip($('noScope'),GeoScope.name()+' · '+(rows.length?rows.length+' Filter'+missing:'Kriterien einzeln auswählen'));
+  chip($('noCount'),status);
+  chip($('noScope'),rows.length?GeoScope.name()+' · '+rows.length+' Filter'+missing:'');
   const badge=card.querySelector('summary small');
   chip(badge,rows.length?(report.valid?n+' Treffer':'Grenzen prüfen'):'');
   card.classList.toggle('has-choice',!!rows.length);
@@ -211,11 +210,10 @@
  }};
  // An explicitly opened demonstration must not overwrite previously saved filters.
  if(location.hash==='#nocsps-weit'||location.hash==='#nocsps-hoch'){
-  card.open=true;level=location.hash==='#nocsps-hoch'?2:0;preset.value=String(level);
+  level=location.hash==='#nocsps-hoch'?2:0;preset.value=String(level);
   for(const f of fields)f.val.value=suggest(f.key);
   apply(true,false);
  }else{
-  if(location.hash==='#nocsps')card.open=true;
   search.update();
  }
 })();

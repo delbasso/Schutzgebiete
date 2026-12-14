@@ -44,6 +44,7 @@
  }
  const orientation=card('Orientierung',scope.querySelector('.region-pickers'),$('mapActions'),$('county').closest('fieldset'));
  orientation.id='orientationOptions';
+ orientation.parentElement.open=true;
  const protection=card('Schutzgebiete',$('nsg').closest('fieldset'),$('extraProtectionControls'),scope.querySelector('label[for="opacity"]'),$('opacity'));
  const agriculture=card('Landwirtschaft'), water=card('Wasser'),climate=card('Klima & Boden'),other=card('Weitere Kriterien');
  const catchment=$('catchmentLayer').closest('label');
@@ -178,7 +179,7 @@
   if(tone.value!=='none')change(tone,'none');
   if(layer.value!=='none')change(layer,'none');
   window.NocsPanel?.reset();SoilMix.reset();RegionSearch.clear();
-  for(const details of deck.querySelectorAll('details[open]'))details.open=false;
+  for(const details of deck.querySelectorAll('details'))details.open=details===orientation.parentElement||details.id==='nocsPanel';
   if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
   if(state.definition!==D.defaultDefinition)change($('definition'),D.defaultDefinition);
   chooseRegion(D.root,true,false);sync();scope.scrollTop=0;

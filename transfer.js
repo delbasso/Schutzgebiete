@@ -21,7 +21,7 @@ const specs={
 Object.assign(specs,window.ProtectionStats?.specs||{},Regional.specs);
 const palette=['#f3f5d8','#cee1c5','#91c3a9','#4f9a88','#1c625a'];
 const metricYear=k=>specs[k]?.year==='land'?definition().year:window.ProtectionStats?.specs[k]?window.ProtectionStats.year(k,definition().year):['agShare','arableShare','overlapShare','overlapHa'].includes(k)?definition().year:specs[k].year;
-let metric='none'; let active=new Set(Object.keys(groups)); let showCentres=false; let filter=''; let drawPending=false;
+let metric='none'; let active=new Set(); let showCentres=false; let filter=''; let drawPending=false;
 const cid=id=>id.startsWith('county:')?id:/^\d{5}$/.test(id)?'county:'+id:id;
 function value(c,key){
  if(Regional.specs[key])return Regional.value(c.id,key,D.root,definition());
@@ -38,7 +38,7 @@ function value(c,key){
 }
 function color(v){return v==null?'url(#transfer-missing)':palette[specs[metric].bins.filter(b=>v>=b).length]}
 const box=document.createElement('section');box.id='transferControls';
-box.innerHTML=`<label class="field" for="transferMetric">Suchkriterium · Kreisvergleich</label><select id="transferMetric"><option value="none">Keine zusätzliche Kreisfarbe</option>${Regional.options(specs,k=>`<option value="${k}">${esc(specs[k].title)}</option>`)}</select><p id="transferMetricNote" hidden></p><section id="partnerControls"><div class="section-title">Potenzielle Partner <button id="partnerList" class="text-btn">Liste ↗</button></div><div class="partner-grid">${Object.entries(groups).map(([k,[name,col,symbol]])=>`<label class="layer"><span><i class="partner-key" style="--swatch:${col}">${symbol}</i>${name}</span><input type="checkbox" data-partner-group="${k}" checked></label>`).join('')}</div><label class="sr-only" for="partnerSearch">Partner oder Ort suchen</label><input id="partnerSearch" type="search" placeholder="Partner oder Ort suchen"></section><label class="layer" id="centreControl"><span>◇ Mittel- und Oberzentren</span><input id="transferCentres" type="checkbox"></label>`;
+box.innerHTML=`<label class="field" for="transferMetric">Suchkriterium · Kreisvergleich</label><select id="transferMetric"><option value="none">Keine zusätzliche Kreisfarbe</option>${Regional.options(specs,k=>`<option value="${k}">${esc(specs[k].title)}</option>`)}</select><p id="transferMetricNote" hidden></p><section id="partnerControls"><div class="section-title">Potenzielle Partner <button id="partnerList" class="text-btn">Liste ↗</button></div><div class="partner-grid">${Object.entries(groups).map(([k,[name,col,symbol]])=>`<label class="layer"><span><i class="partner-key" style="--swatch:${col}">${symbol}</i>${name}</span><input type="checkbox" data-partner-group="${k}"></label>`).join('')}</div><label class="sr-only" for="partnerSearch">Partner oder Ort suchen</label><input id="partnerSearch" type="search" placeholder="Partner oder Ort suchen"></section><label class="layer" id="centreControl"><span>◇ Mittel- und Oberzentren</span><input id="transferCentres" type="checkbox"></label>`;
 document.querySelector('.controls .section-title').before(box);
 const panel=document.createElement('section');panel.id='transferSummary';panel.className='transfer-summary';document.querySelector('.metricPanel').before(panel);
 const legend=document.createElement('div');legend.id='transferLegend';legend.className='transfer-legend';$('transferMetric').after(legend);

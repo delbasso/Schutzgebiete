@@ -4,7 +4,7 @@ const BW_DATA=D;
 D.root='BW';D.rootName='Baden-Württemberg';D.states=[];D.rasterSize=50;D.defaultDefinition='fiona';
 D.boundary='VG250-2026-GF4-BW';D.protection='LUBW-2026-10-19-verordnet-festgesetzt';
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
-const defaultVisibleLayers=new Set(['nsg','wsg','overlap','agriculture','arable']);
+const defaultVisibleLayers=new Set();
 const layerIds=['stateLines','nsg','wsg','overlap','agriculture','arable','county','labels','cities'];
 for(const id of layerIds)$(id).checked=defaultVisibleLayers.has(id);
 const state={definition:'fiona',region:'BW',view:[...D.bounds],drag:null};
@@ -34,7 +34,7 @@ function setView(v){window.AreaNames?.hide();state.view=v;$('map').setAttribute(
 function padded(b,p=.07){return [b[0]-b[2]*p,b[1]-b[3]*p,b[2]*(1+2*p),b[3]*(1+2*p)]}
 function drawMap(){
  const svg=$('map');svg.replaceChildren();
- svg.append(svgEl('path',{d:D.layers[D.root],fill:'#fafbf7',stroke:'#87988b','stroke-width':.22,'fill-rule':'evenodd'}));
+ svg.append(svgEl('path',{d:D.layers[D.root],fill:'#fff',stroke:'none','fill-rule':'evenodd'}));
  const rasters=definition().rasters;
  for(const [id,key] of [['agriculture','AGRICULTURE'],['arable','ARABLE']])if($(id).checked&&rasters?.[key])svg.append(svgEl('image',{href:rasters[key],x:0,y:0,width:D.bounds[2],height:D.bounds[3],opacity:window.Transfer?.activeTheme() ? .12 : .82,'data-layer':id}));
  const opacity=Number($('opacity').value)/100;

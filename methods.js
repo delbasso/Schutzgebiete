@@ -92,7 +92,7 @@
    const kind=['ffh','spa'].includes(k)?'Teil von Natura 2000. ':['bio','nup'].includes(k)?'Gesamtgebiet einschließlich aller Zonen. ':'';
    area(p.title,p.year,kind+'Flächenanteile für Landwirtschaft und Ackerland sowie Ackerfläche in ha.','Überlappungen mit anderen Gebietstypen möglich. Anteile nicht addieren.',link('BfN',p.source),esc('BfN nach Daten von Bund und Ländern · Abruf 10.12.2026 · GeoNutzV. '+(p.excluded?p.excluded+' Datensätze ausgeschlossen.':''))+(k==='ffh'?more('FFH und weitere Schutzgebietskulissen'):''));
   }
-  county('Kriterien kombinieren','Je Auswahl','Ein Kreis muss alle gewählten Grenzen erfüllen. Grenzwerte zählen mit.','Keine Gewichtung. Merkliste und Grenzen bleiben im Browser gespeichert.',[],more('Eigene Kriterien und Regionenvergleich'));
+  county('Kriterien kombinieren','Je Auswahl','Ein Kreis muss alle gewählten Grenzen erfüllen. Grenzwerte zählen mit.','Keine Gewichtung. Filter gelten für diese Sitzung. Die Merkliste bleibt im Browser gespeichert.',[],more('Eigene Kriterien und Regionenvergleich'));
   county('Quartile','Je Gebiet','25 %, 50 % und 75 % der sortierten gültigen Kreiswerte vor der Filterung.','Bei weniger als vier Werten nur freie Grenzen. Gleichstände können in zwei Quartile fallen.');
   county('Fehlende Werte','Je Quelle','Schraffur bei fehlenden oder unvergleichbaren Werten. „Offene Daten“ bei ungeklärtem Treffer.','Grenzänderungen betreffen u. a. Hanau, Main-Kinzig und Wartburgkreis.',[],more('Grenzen des Kreisvergleichs'));
   county('Getreide & Mais','2020','Getreide enthält Körnermais und CCM. Zur Kombination kommt Silomais hinzu.','Mais umfasst Körnermais, CCM und Silomais bzw. Grünmais. Körnermais nur einmal zählen.',stat('Statistik','crops'));

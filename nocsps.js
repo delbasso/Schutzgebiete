@@ -28,12 +28,11 @@
   <div class="card-content">
    <div class="no-result"><strong id="noCount" role="status"></strong><button type="button" class="text-btn" id="noTable">Kreise ansehen ↗</button></div>
    <div id="noScope"></div>
-   <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche" aria-describedby="noExample">
+   <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche">
     ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
    </select><div class="no-actions"><button type="button" id="noAll">Alle 9</button><button type="button" id="noClear">Abwählen</button></div></div>
-   <small id="noExample">Frei gewählte Beispiele · keine Eignungsbewertung</small>
-   <div id="noManual"><span>≤ 0 erlaubt nur den Wert 0.</span><button type="button" class="text-btn" id="noZero">Alle Werte auf 0</button></div>
    <div id="noRules"></div><div id="noExtras" hidden></div>
+   <div id="noManual"><span>≤ 0 erlaubt nur den Wert 0.</span><button type="button" class="text-btn" id="noZero">Alle Werte auf 0</button></div>
    <small id="noHint">WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet</small>
    <details class="no-info"><summary>Grenzen und Bezugsflächen</summary>
    <ul class="no-summary">

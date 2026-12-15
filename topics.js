@@ -129,7 +129,7 @@
  function sync(){
   const chosen=new Set(RegionSearch.chosen()),metric=T.selectedMetric(),image=layer.value;
   for(const [key,{paint,limit,el}] of metrics){
-   pressed(paint,key===metric,key===metric?'Farbe entfernen':'Kreise färben');
+   pressed(paint,key===metric,key===metric?'Farbe entfernen':D.municipal?'Gemeinden färben':'Kreise färben');
    pressed(limit,chosen.has(key),chosen.has(key)?'Filter entfernen':'+ Filter');
    const label=T.specs[key].unit+' · '+T.metricYear(key);
    if(el.children[1].textContent!==label)el.children[1].textContent=label;
@@ -153,7 +153,7 @@
    badge.title=label;block.classList.toggle('has-choice',!!label);
    if(label)any=true;
   }
-  reset.hidden=!any&&(!$('noArea')||$('noArea').value==='WSG')&&D.root==='DE'&&state.definition===D.defaultDefinition&&$('opacity').value==='80'&&!$('partnerSearch').value;
+  reset.hidden=!D.municipal&&!any&&(!$('noArea')||$('noArea').value==='WSG')&&D.root==='DE'&&state.definition===D.defaultDefinition&&$('opacity').value==='80'&&!$('partnerSearch').value;
  }
  function reveal(key){
   const el=metrics.get(key)?.el;if(!el)return;
@@ -174,6 +174,7 @@
  });
 
  $('defaults').addEventListener('click',async()=>{
+  if(D.municipal)await Municipal.switchLevel(false);
   for(const el of deck.querySelectorAll('[data-partner-group]:checked,#catchmentLayer:checked,#bakeryTowns:checked'))el.click();
   $('showSaved').checked=false;
   $('partnerSearch').value='';$('partnerSearch').dispatchEvent(new Event('input'));

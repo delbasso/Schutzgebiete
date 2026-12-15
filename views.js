@@ -14,6 +14,8 @@
   // Keep the map and its linked tables on the same geographic selection.
   const owner=profile?$('profileScope'):compare?$('compareScope'):$('orientationOptions');
   county.hidden=compare;
+  $('unitChoice').parentElement.hidden=isTable;
+  if(D.municipal)$('districtPicker').hidden=false;
   if(pickers.parentElement!==owner)owner.prepend(pickers);
  }
  let active=tabs[0],table=tables[1];

@@ -31,19 +31,27 @@
   fixed('disposable','Gesamteinkommen','min','Jahresbevölkerung × verfügbares Einkommen je Kopf im Kreis (2024).','Mio. €');
   fixed('nitrate','Nitrat im Grundwasser','max','Anteil der kartierten Grundwasserfläche im Kreis in schlechtem Zustand wegen Nitrat. Keine Konzentration am Brunnen.');
   fixed('farmAPct','PSM-Messstellen','gt','Anteil der auswertbaren Messstellen im Kreis mit mindestens einer Überschreitung von 0,1 µg/l durch einen Wirkstoff oder einen relevanten (rM) bzw. potenziell relevanten Metaboliten (xM). FARM 1973–2021. Genau 25 % zählen bei > 25 % nicht mit. Kleine Messnetze beachten.');
+  if(D.municipal){
+   for(const r of rows){
+    if(MunicipalData.countyValue(r[0])){r[1]+=' · Kreiswert';continue}
+    const adapt=t=>t.replaceAll('Kreisacker','Gemeindeacker').replaceAll('im Kreis','in der Gemeinde').replaceAll('des Kreises','der Gemeinde').replaceAll('die Kreisfläche','die Gemeindefläche');
+    r[1]=adapt(r[1]);r[3]=adapt(r[3]);
+   }
+  }
   definitions=rows;
  }
  function initReference(){
-  const atlas=window.ATLAS_DE;
+  const atlas=D.municipal?D:window.ATLAS_DE;
   if(!atlas)return false;
   const def=atlas.definitions.lbm;
   const table=card.querySelector('#noQuartiles tbody');
   table.replaceChildren();
-  card.querySelector('#noQuartiles caption').textContent='Deutschland · '+basis.name+' und Kreiswerte';
+  card.querySelector('#noQuartiles caption').textContent='Deutschland · '+(basis.id==='COUNTY'&&D.municipal?'Gesamte Gemeinde':basis.name)+(D.municipal?' · Gemeinden':' und Kreiswerte');
   for(const [key,name,side,,unit] of definitions){
    if(key in extras)continue;
    if(!reference.has(key)){
-    const values=atlas.counties.map(c=>T.value(c,key,atlas.root,def));
+    const sourceAtlas=D.municipal&&MunicipalData.countyValue(key)?window.ATLAS_DE:atlas;
+    const values=sourceAtlas.counties.map(c=>T.value(c,key,sourceAtlas.root,def));
     reference.set(key,C.quartilePair(values,key==='disposable'?0:1));
    }
    const ref=reference.get(key);
@@ -106,7 +114,7 @@
  }
  function chip(el,txt){if(el.textContent!==txt)el.textContent=txt}
  function makeField([key,name,side,description,unit,slot,group],index){
-  if(group==='county'&&definitions[index-1][6]!=='county')list.insertAdjacentHTML('beforeend','<div class="no-extra-title">Gesamter Kreis</div>');
+  if(group==='county'&&definitions[index-1][6]!=='county')list.insertAdjacentHTML('beforeend','<div class="no-extra-title">'+(D.municipal?'Gesamte Gemeinde und Kreiswerte':'Gesamter Kreis')+'</div>');
   const row=document.createElement('div');row.className='no-rule';
   const label='<label for="no-'+key+'">'+name+'</label>';
   row.innerHTML=`<input type="checkbox" id="no-${key}" aria-label="${name}"><div class="no-name">${label}${slot==='fus'?'<span>0 % = gering oder mittel</span>':key==='farmAPct'?'<span>Wirkstoffe + rM/xM &gt; 0,1 µg/l</span>':''}<small hidden></small></div>
@@ -261,7 +269,7 @@
   const total=report.all.length,n=report.matching.length,unknown=report.unknown.length;
   const active=rows.length&&report.valid;
   const missing=unknown?' · '+unknown+' offen':'';
-  const status=!rows.length?total+' Kreise':!report.valid?'Grenzen prüfen':n+' von '+total+' Kreisen';
+  const status=!rows.length?total+(D.municipal?' Gemeinden':' Kreise'):!report.valid?'Grenzen prüfen':n+' von '+total+(D.municipal?' Gemeinden':' Kreisen');
   chip($('noCount'),status);
   chip($('noScope'),rows.length?GeoScope.name()+' · '+rows.length+' Filter'+missing:'');
   const badge=card.querySelector('summary small');
@@ -286,11 +294,11 @@
     else if(two)hint='bis '+decimal(r.max)+' · Im Thema ändern ↗';
    }
    const ref=reference.get(f.key);
-   if(ref)f.row.title+=' Deutschland (n = '+ref.n+') · Q25 = '+decimal(ref.q25)+' · Median = '+decimal(ref.median)+' · Q75 = '+decimal(ref.q75);
+   if(ref)f.row.title+=' Deutschland · '+(D.municipal&&!MunicipalData.countyValue(f.key)?'Gemeinden':'Kreise')+' (n = '+ref.n+') · Q25 = '+decimal(ref.q25)+' · Median = '+decimal(ref.median)+' · Q75 = '+decimal(ref.q75);
    if(f.key in extras&&!hint){
     const counted=report.all.reduce((n,x)=>n+Number(Number.isFinite(T.value(x.c,f.key))),0);
-    if(!counted)hint='Keine Kreiswerte in dieser Auswahl';
-    else if(item&&counted<total)hint=counted+' von '+total+' Kreisen mit Daten';
+    if(!counted)hint=D.municipal?'Keine Gemeindewerte in dieser Auswahl':'Keine Kreiswerte in dieser Auswahl';
+    else if(item&&counted<total)hint=counted+' von '+total+(D.municipal?' Gemeinden mit Daten':' Kreisen mit Daten');
    }
    f.check.disabled=!reference.size;
    f.updateStepper();
@@ -301,22 +309,39 @@
   $('noExtras').innerHTML=others.length?'Weitere Filter: '+others.map(r=>'<button class="text-btn" type="button" data-extra="'+esc(r.key)+'">'+esc(T.specs[r.key].title)+' ↗</button>').join(''):'';
   $('noClear').disabled=!fields.some(f=>f.check.checked);
   chip($('noBasis'),preset.value==='custom'?'':[
-   '≥ obere 75 % der Kreise · ≤ untere 75 %',
-   '≥ obere Hälfte der Kreise · ≤ untere Hälfte',
-   '≥ obere 25 % der Kreise · ≤ untere 25 %'
+   '≥ obere 75 % · ≤ untere 75 %',
+   '≥ obere Hälfte · ≤ untere Hälfte',
+   '≥ obere 25 % · ≤ untere 25 %'
   ][level]);
   $('noAll').disabled=!reference.size||fields.every(f=>f.check.checked);
-  $('noHint').textContent=active&&unknown===total?'Für alle Kreise fehlen benötigte Werte.':active&&!n?'Kein Treffer. Grenze lockern oder ein Kriterium abwählen.':'WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet';
+  $('noHint').textContent=active&&unknown===total?'Für alle Regionen fehlen benötigte Werte.':active&&!n?'Kein Treffer. Grenze lockern oder ein Kriterium abwählen.':'WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet';
   keyBox.hidden=!active;
   if(active){
    const key=criteriaKey(report.rules);
-   keyBox.firstElementChild.innerHTML='<i></i>'+n+(n===1?' Kreis':' Kreise')+' · '+key.title+(unknown?'<i class="unknown"></i>'+unknown+' mit Datenlücken':'');
-   keyBox.lastElementChild.innerHTML='<table aria-label="Aktive Kreiskriterien"><tbody>'+key.entries.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+esc(r.value)+'</td></tr>').join('')+'</tbody></table>'+
+   keyBox.firstElementChild.innerHTML='<i></i>'+n+(D.municipal?(n===1?' Gemeinde':' Gemeinden'):(n===1?' Kreis':' Kreise'))+' · '+key.title+(unknown?'<i class="unknown"></i>'+unknown+' mit Datenlücken':'');
+   keyBox.lastElementChild.innerHTML='<table aria-label="Aktive Kriterien"><tbody>'+key.entries.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+esc(r.value)+'</td></tr>').join('')+'</tbody></table>'+
     key.notes.map(note=>'<small>'+esc(note)+'</small>').join('');
   }else keyBox.open=false;
   if($('labels').checked||$('cities').checked)drawCities();
  }
- window.NocsPanel={sync,
+ function changeLevel(){
+  const old=fields,manual=new Set(old.filter(f=>level===null||f.dir.value!==f.side||C.number(f.val.value)!==C.number(suggest(f.key,f.side))).map(f=>f.key));
+  $('noArea').querySelector('[value="COUNTY"]').textContent=D.municipal?'Gesamte Gemeinde':'Gesamter Kreis';
+  const info=card.querySelector('.no-summary');
+  if(!info.dataset.original)info.dataset.original=info.innerHTML;
+  info.innerHTML=D.municipal?info.dataset.original.replaceAll('je Kreis.','je Gemeinde.').replaceAll('Kreisacker','Gemeindeacker').replaceAll('im Kreis.','in der Gemeinde.').replaceAll('der Kreise','der Gemeinden').replaceAll('Kreiswerte','Gemeindewerte').replaceAll('nur Kreise','nur Gemeinden').replaceAll('auf Kreisebene','auf Gemeindeebene')+'<li>Ertrag und Einkommen behalten die bundesweiten Quartile der Kreise.</li>':info.dataset.original;
+  reference.clear();mount();
+  const updates=[];
+  for(const f of fields){
+   const prev=old.find(x=>x.key===f.key);
+   if(!prev)continue;
+   if(manual.has(f.key)){f.val.value=prev.val.value;f.dir.value=prev.dir.value;f.updateStepper();continue}
+   const r=source.find(r=>r.key===f.key);
+   if(r&&!r.q&&!(r.min!==''&&r.max!=='')){f.check.checked=true;updates.push(rule(f))}
+  }
+  if(updates.length)search.setRules(updates);
+ }
+ window.NocsPanel={sync,changeLevel,
   profileKeys:()=>[basis.land,basis.share,basis.keys.wheatArable].filter(Boolean),
   restoreArea:(id,previous)=>{
    const b=bases.find(x=>x.id===id)||bases[0];

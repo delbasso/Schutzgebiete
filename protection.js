@@ -8,8 +8,9 @@ $('nsg').closest('fieldset').after(field);
 const areaPanel=document.createElement('details');areaPanel.id='extraProtectionAreas';areaPanel.innerHTML='<summary>FFH und weitere Gebiete · Flächenanteile</summary><button id="extraCSV" class="text-btn">Weitere Schutzgebiete CSV ↓</button><div id="extraProtectionAreaBody"></div>';
 document.querySelector('.results').after(areaPanel);
 function areaTable(){
- const records=Object.entries(P).map(([k,p])=>({k,p,r:window.ProtectionStats.row(definition(),state.region,k)}));
- $('extraProtectionAreaBody').innerHTML=`<p class="hint">${esc(regionName())} · ${esc(definition().title)}. Anteil jeweils an der genannten Fläche. Gebietstypen überlappen; Werte nicht addieren.</p><div class="protection-table-scroll"><table><thead><tr><th>Gebietstyp</th><th>Gesamtfläche</th><th>Landwirtschaft</th><th>Ackerland</th><th>Ackerland · ha</th></tr></thead><tbody>${records.map(({p,r})=>`<tr><th scope="row">${esc(p.title)}<small>Schutzdaten ${p.year}</small></th>${[0,1,2].map(i=>`<td>${r&&r.pct[i]!=null?format(r.pct[i],2)+' %':'Keine Daten'}</td>`).join('')}<td>${r?format(r.ha[2],2):'Keine Daten'}</td></tr>`).join('')}</tbody></table></div>`;
+ const municipality=D.byId?.get(state.region);
+ const records=Object.entries(P).map(([k,p])=>({k,p,r:window.ProtectionStats.row(definition(),municipality?.parent.id||state.region,k)}));
+ $('extraProtectionAreaBody').innerHTML=`<p class="hint">${esc(municipality?'Kreiswerte · '+regionName(municipality.parent.id):regionName())} · ${esc(municipality?ATLAS_DE.definitions[state.definition].title:definition().title)}. Anteil jeweils an der genannten Fläche. Gebietstypen überlappen; Werte nicht addieren.</p><div class="protection-table-scroll"><table><thead><tr><th>Gebietstyp</th><th>Gesamtfläche</th><th>Landwirtschaft</th><th>Ackerland</th><th>Ackerland · ha</th></tr></thead><tbody>${records.map(({p,r})=>`<tr><th scope="row">${esc(p.title)}<small>Schutzdaten ${p.year}</small></th>${[0,1,2].map(i=>`<td>${r&&r.pct[i]!=null?format(r.pct[i],2)+' %':'Keine Daten'}</td>`).join('')}<td>${r?format(r.ha[2],2):'Keine Daten'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 const pending=new Map();
 function load(k){

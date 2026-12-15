@@ -1,8 +1,12 @@
 'use strict';
 (() => {
 const T=window.Transfer,C=window.RegionSearchCore,specs=T.specs,keys=Object.keys(specs).filter(k=>k!=='none');
-const storageKey='schutzgebiete-region-search-v1';let rows=[],saved=new Set(),storageOK=true,report=null,dialogMode='results',resultMode='match',sortKey='name',descending=false,previous=[],previousArea='WSG';
-try{const old=JSON.parse(localStorage.getItem(storageKey)||'{}');previousArea=old.basis||'WSG';previous=Array.isArray(old.rows)?old.rows.slice(0,keys.length).map(r=>({strictMin:r.strictMin===true&&!r.q,q:['low','midlow','midhigh','high'].includes(r.q)?r.q:'',key:keys.includes(r.key)?r.key:'',min:String(r.min??'').slice(0,30),max:String(r.max??'').slice(0,30)})).filter(r=>r.key):[];saved=new Set(Array.isArray(old.saved)?old.saved.filter(x=>/^county:\d{5}$/.test(x)):[])}catch{storageOK=false}
+let page=0,storageKey='schutzgebiete-region-search-v1';let rows=[],saved=new Set(),storageOK=true,report=null,dialogMode='results',resultMode='match',sortKey='name',descending=false,previous=[],previousArea='WSG';
+function readSelection(){
+ previous=[];saved=new Set();previousArea='WSG';
+ try{const old=JSON.parse(localStorage.getItem(storageKey)||'{}');previousArea=old.basis||'WSG';previous=Array.isArray(old.rows)?old.rows.slice(0,keys.length).map(r=>({strictMin:r.strictMin===true&&!r.q,q:['low','midlow','midhigh','high'].includes(r.q)?r.q:'',key:keys.includes(r.key)?r.key:'',min:String(r.min??'').slice(0,30),max:String(r.max??'').slice(0,30)})).filter(r=>r.key):[];saved=new Set(Array.isArray(old.saved)?old.saved.filter(x=>/^(?:county:\d{5}|gemeinde:\d{8})$/.test(x)):[])}catch{storageOK=false}
+}
+readSelection();
 const ui=document.querySelector('.controls');
 const restore=document.createElement('button');
 restore.className='text-btn';restore.type='button';restore.hidden=!previous.length;
@@ -22,14 +26,14 @@ function persist(filters=false){
  try{localStorage.setItem(storageKey,JSON.stringify({rows:previous,basis:previousArea,saved:[...saved]}))}catch{storageOK=false}
 }
 const fmt=(n,d=2)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:d}).format(n);
-function name(c){return c.name+' · '+c.kind}
+function name(c){return c.name+' · '+c.kind+(c.ags?' · '+c.parent.name+' · '+c.ags:'')}
 function val(c,k){const v=T.value(c,k);return v==null||!Number.isFinite(v)?null:v}
 function valueHTML(c,k){const v=val(c,k);return v===null?'<span class="search-missing" title="Keine Daten">–</span>':`<span title="Wert: ${esc(fmt(v,9))}">${fmt(v,['income','farms','middle','upper'].includes(k)?0:2)}</span>`}
 function bounds(r){if(r.strictMin)return 'mehr als '+fmt(r.min,9)+(r.max===null?'':' bis einschließlich '+fmt(r.max,9))+' '+specs[r.key].unit;return (r.min!==null&&r.max!==null?fmt(r.min,9)+' bis '+fmt(r.max,9):r.min!==null?'mindestens '+fmt(r.min,9):'höchstens '+fmt(r.max,9))+' '+specs[r.key].unit}
 function ruleText(r){return specs[r.key].title+': '+bounds(r)+' · '+T.metricYear(r.key)}
 function context(){return GeoScope.name()+' · '+definition().title}
 let baseStamp='';
-function stamp(){return D.root+'|'+state.definition+'|'+GeoScope.name()}
+function stamp(){return D.root+'|'+state.definition+'|'+GeoScope.name()+'|'+(D.municipal?$('districtChoice').value:'')}
 function limits(k){
  const stats=C.quartiles(GeoScope.counties().map(c=>val(c,k)));
  if(!stats)return [];
@@ -99,7 +103,7 @@ function mapOutlines(){
  svg.insertBefore(g,svg.querySelector('[data-layer="countyNames"],[data-layer="cities"],#transferPoints,#stateFocus'));
  $('showSavedRow').hidden=!saved.size;
  if(!saved.size)$('showSaved').checked=false;
- $('showSavedRow').querySelector('span').textContent='Gemerkte Kreise anzeigen ('+saved.size+')';
+ $('showSavedRow').querySelector('span').textContent=(D.municipal?'Gemerkte Gemeinden anzeigen (':'Gemerkte Kreise anzeigen (')+saved.size+')';
 }
 function refresh(){
  updateBase();
@@ -108,12 +112,12 @@ function refresh(){
  for(let i=0;i<rows.length;i++){
   const b=$('ruleResults'+i);
   b.hidden=!report.valid;
-  b.textContent=report.matching.length+' von '+report.all.length+' Kreisen · Tabelle ↗';
+  b.textContent=report.matching.length+' von '+report.all.length+(D.municipal?' Gemeinden · Tabelle ↗':' Kreisen · Tabelle ↗');
  }
 
  const county=D.counties.find(c=>c.id===state.region);$('regionSave')?.remove();
  if(county){const b=document.createElement('button');b.id='regionSave';b.className='text-btn';b.textContent=saved.has(T.cid(county.id))?'★ Gemerkt':'☆ Region merken';b.setAttribute('aria-pressed',String(saved.has(T.cid(county.id))));b.onclick=()=>toggle(county.id);$('transferSummary').querySelector('.section-title').append(b)}
- if($('transferCompare')){$('transferCompare').textContent='Kreise vergleichen ↗';$('transferCompare').onclick=()=>open('results')}
+ if($('transferCompare')){$('transferCompare').textContent=D.municipal?'Gemeinden vergleichen ↗':'Kreise vergleichen ↗';$('transferCompare').onclick=()=>open('results')}
  mapOutlines();window.LayerOpacity?.sync();window.NocsPanel?.sync(rows,report);window.AtlasViews?.refresh();
  $('exportQuality').onchange?.();
 }
@@ -122,6 +126,7 @@ function sorted(list){return [...list].sort((a,b)=>{if(sortKey==='name')return (
 function statusLabel(s){return {match:report.rules.length?'Alle Grenzen erfüllt':'Keine Grenzen gesetzt',unknown:'Offene Daten',outside:'Außerhalb der Grenzen',draft:'Filter unvollständig'}[s]}
 function conditions(){return report.valid&&report.rules.length?`<details class="search-conditions"><summary>${report.rules.length} aktive Filter</summary><ul>${report.rules.map(r=>`<li>${esc(ruleText(r))}</li>`).join('')}</ul></details>`:!report.valid?'<p>Filter unvollständig.</p>':''}
 function results(){
+ const plural=D.municipal?'Gemeinden':'Kreise';
  const available=new Set(keys.filter(k=>report.all.some(x=>val(x.c,k)!==null)));
  if(sortKey!=='name'&&!available.has(sortKey))sortKey='name';
  const sortOptions=[...Regional.catalogue(specs)].map(([group,groupKeys])=>{
@@ -132,16 +137,20 @@ function results(){
  for(const c of D.counties){if(names.has(c.name))duplicates.add(c.name);names.add(c.name)}
  if(!report.rules.length||resultMode==='unknown'&&!report.unknown.length)resultMode='match';
  const cols=[...new Set([...report.rules.map(r=>r.key),...(sortKey!=='name'?[sortKey]:[]),...(T.selectedMetric()!=='none'?[T.selectedMetric()]:[])])];if(!cols.length)cols.push('overlapHa','grainMaize','density');
- const list=sorted(report.all.filter(x=>resultMode==='all'||x.status===(resultMode==='unknown'?'unknown':'match')));
- return `<div class="search-toolbar"><label ${report.rules.length?'':'hidden'}>Anzeige<select id="searchResultMode"><option value="match" ${resultMode==='match'?'selected':''}>${report.rules.length?'Treffer':'Alle Kreise'} (${report.matching.length})</option>${report.unknown.length?'<option value="unknown" '+(resultMode==='unknown'?'selected':'')+'>Offene Daten ('+report.unknown.length+')</option>':''}${report.rules.length?'<option value="all" '+(resultMode==='all'?'selected':'')+'>Alle Kreise ('+report.all.length+')</option>':''}</select></label>${report.rules.length?'':'<span>'+report.all.length+' Kreise</span>'}<label>Sortierung<select id="searchSort"><option value="name">Kreisname</option>${sortOptions}</select></label><button id="searchDirection" aria-label="Sortierrichtung ändern">${descending?'Absteigend ↓':'Aufsteigend ↑'}</button><button id="selectionCSV">Auswahl CSV ↓</button><button id="searchCSV">Alle Werte CSV ↓</button><button data-dialog-mode="saved">Merkliste (${saved.size}) ↗</button></div><div class="search-table-wrap"><table class="search-results"><thead><tr><th scope="col">Kreis</th><th scope="col">Merken</th>${cols.map(k=>`<th scope="col">${esc(specs[k].title)}<small>${esc(specs[k].unit)} · ${T.metricYear(k)}</small></th>`).join('')}${report.rules.length&&resultMode==='all'?'<th scope="col">Status</th>':''}</tr></thead><tbody>${list.map(({c,status})=>`<tr><th scope="row"><button data-show-region="${esc(c.id)}">${esc(c.name)}${duplicates.has(c.name)?' · '+esc(c.kind):''}</button></th><td><button data-save-region="${esc(c.id)}" aria-pressed="${saved.has(T.cid(c.id))}" aria-label="${esc(c.name)} ${saved.has(T.cid(c.id))?'nicht mehr merken':'merken'}">${saved.has(T.cid(c.id))?'★':'☆'}</button></td>${cols.map(k=>`<td>${valueHTML(c,k)}</td>`).join('')}${report.rules.length&&resultMode==='all'?'<td>'+statusLabel(status)+'</td>':''}</tr>`).join('')}</tbody></table></div>${list.length?'':`<p class="search-empty">${resultMode==='unknown'?'Keine Kreise mit offenen Daten in dieser Auswahl.':'Keine Kreise erfüllen diese Kombination. Grenzen anpassen oder einzelne Kriterien entfernen.'}</p>`}`;
+ const full=sorted(report.all.filter(x=>resultMode==='all'||x.status===(resultMode==='unknown'?'unknown':'match')));
+ const size=D.municipal?150:Math.max(full.length,1);
+ page=Math.max(0,Math.min(page,Math.ceil(full.length/size)-1));
+ const list=full.slice(page*size,(page+1)*size);
+ const pages=full.length>size?'<div class="mun-pages"><button data-turn="-1" '+(!page?'disabled':'')+'>‹ Zurück</button><span>'+(page*size+1)+'–'+(page*size+list.length)+' von '+full.length+' Gemeinden</span><button data-turn="1" '+((page+1)*size>=full.length?'disabled':'')+'>Weiter ›</button><small>CSV · gesamte Auswahl</small></div>':'';
+ return `<div class="search-toolbar"><label ${report.rules.length?'':'hidden'}>Anzeige<select id="searchResultMode"><option value="match" ${resultMode==='match'?'selected':''}>${report.rules.length?'Treffer':'Alle '+plural} (${report.matching.length})</option>${report.unknown.length?'<option value="unknown" '+(resultMode==='unknown'?'selected':'')+'>Offene Daten ('+report.unknown.length+')</option>':''}${report.rules.length?'<option value="all" '+(resultMode==='all'?'selected':'')+'>Alle '+plural+' ('+report.all.length+')</option>':''}</select></label>${report.rules.length?'':'<span>'+report.all.length+' '+plural+'</span>'}<label>Sortierung<select id="searchSort"><option value="name">${D.municipal?'Gemeindename':'Kreisname'}</option>${sortOptions}</select></label><button id="searchDirection" aria-label="Sortierrichtung ändern">${descending?'Absteigend ↓':'Aufsteigend ↑'}</button><button id="selectionCSV">Auswahl CSV ↓</button><button id="searchCSV">Alle Werte CSV ↓</button><button data-dialog-mode="saved">Merkliste (${saved.size}) ↗</button></div>${pages}<div class="search-table-wrap"><table class="search-results"><thead><tr><th scope="col">${D.municipal?'Gemeinde · Kreis':'Kreis'}</th><th scope="col">Merken</th>${cols.map(k=>`<th scope="col">${esc(specs[k].title)}<small>${esc(specs[k].unit)} · ${T.metricYear(k)}</small></th>`).join('')}${report.rules.length&&resultMode==='all'?'<th scope="col">Status</th>':''}</tr></thead><tbody>${list.map(({c,status})=>`<tr><th scope="row"><button data-show-region="${esc(c.id)}">${esc(c.name)}${c.ags?'<small>'+esc(c.parent.name)+' · '+c.ags+'</small>':duplicates.has(c.name)?' · '+esc(c.kind):''}</button></th><td><button data-save-region="${esc(c.id)}" aria-pressed="${saved.has(T.cid(c.id))}" aria-label="${esc(c.name)} ${saved.has(T.cid(c.id))?'nicht mehr merken':'merken'}">${saved.has(T.cid(c.id))?'★':'☆'}</button></td>${cols.map(k=>`<td>${valueHTML(c,k)}</td>`).join('')}${report.rules.length&&resultMode==='all'?'<td>'+statusLabel(status)+'</td>':''}</tr>`).join('')}</tbody></table></div>${list.length?'':`<p class="search-empty">${resultMode==='unknown'?'Keine '+plural+' mit offenen Daten in dieser Auswahl.':'Keine '+plural+' erfüllen diese Kombination. Grenzen anpassen oder einzelne Kriterien entfernen.'}</p>`}`;
 }
 function comparison(){
  const list=report.all.filter(x=>saved.has(T.cid(x.c.id))).sort((a,b)=>name(a.c).localeCompare(name(b.c),'de')),outside=saved.size-list.length;
  const cols=[...new Set([...report.rules.map(r=>r.key),...(T.selectedMetric()!=='none'?[T.selectedMetric()]:[]),...keys.filter(k=>list.some(x=>val(x.c,k)!==null))])];
- return `<div class="search-toolbar"><button data-dialog-mode="results">Zur Kreisliste ↗</button><button id="selectionCSV" ${list.length&&report.valid?'':'disabled'}>Indikatoren CSV ↓</button><button id="searchCSV" ${list.length?'':'disabled'}>Vergleich CSV ↓</button></div><p>${list.length} ${list.length===1?'gemerkter Kreis':'gemerkte Kreise'} in ${esc(GeoScope.name())}.${outside?` ${outside} weitere liegen außerhalb dieser Ansicht. <button id="savedGermany" class="text-btn">Deutschlandansicht öffnen ↗</button>`:''} </p>${list.length?`<div class="search-table-wrap"><table class="search-comparison"><thead><tr><th scope="col">Kennwert</th>${list.map(({c})=>`<th scope="col"><button data-show-region="${esc(c.id)}">${esc(name(c))}</button><button class="text-btn" data-save-region="${esc(c.id)}" aria-label="${esc(c.name)} aus Merkliste entfernen">Entfernen ×</button></th>`).join('')}</tr></thead><tbody>${report.rules.length?'<tr><th scope="row">Filter</th>'+list.map(x=>'<td>'+statusLabel(x.status)+'</td>').join('')+'</tr>':''}${cols.map(k=>`<tr><th scope="row">${esc(specs[k].title)}<small>${esc(specs[k].unit)} · ${T.metricYear(k)}</small></th>${list.map(({c})=>`<td>${valueHTML(c,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="search-empty">Mit ☆ in der Kreisliste speichern.</p>'}`;
+ return `<div class="search-toolbar"><button data-dialog-mode="results">Zur Ergebnisliste ↗</button><button id="selectionCSV" ${list.length&&report.valid?'':'disabled'}>Indikatoren CSV ↓</button><button id="searchCSV" ${list.length?'':'disabled'}>Vergleich CSV ↓</button></div><p>${list.length} ${D.municipal?(list.length===1?'gemerkte Gemeinde':'gemerkte Gemeinden'):(list.length===1?'gemerkter Kreis':'gemerkte Kreise')} in ${esc(GeoScope.name())}.${outside?` ${outside} weitere liegen außerhalb dieser Ansicht. <button id="savedGermany" class="text-btn">Deutschlandansicht öffnen ↗</button>`:''} </p>${list.length?`<div class="search-table-wrap"><table class="search-comparison"><thead><tr><th scope="col">Kennwert</th>${list.map(({c})=>`<th scope="col"><button data-show-region="${esc(c.id)}">${esc(name(c))}</button><button class="text-btn" data-save-region="${esc(c.id)}" aria-label="${esc(c.name)} aus Merkliste entfernen">Entfernen ×</button></th>`).join('')}</tr></thead><tbody>${report.rules.length?'<tr><th scope="row">Filter</th>'+list.map(x=>'<td>'+statusLabel(x.status)+'</td>').join('')+'</tr>':''}${cols.map(k=>`<tr><th scope="row">${esc(specs[k].title)}<small>${esc(specs[k].unit)} · ${T.metricYear(k)}</small></th>${list.map(({c})=>`<td>${valueHTML(c,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="search-empty">Mit ☆ in der Ergebnisliste speichern.</p>'}`;
 }
 function renderDialog(){
- $('searchTitle').textContent=dialogMode==='saved'?'Gemerkte Regionen vergleichen':'Kreisvergleich';
+ $('searchTitle').textContent=dialogMode==='saved'?'Gemerkte Regionen vergleichen':D.municipal?'Gemeindevergleich':'Kreisvergleich';
  if(!report.valid&&dialogMode==='results'){$('searchBody').innerHTML='<p>Unvollständige Filter auf der Karte ergänzen oder entfernen.</p>';return}
  const notes='<details class="table-notes"><summary>Hinweise zum Vergleich</summary><p>'+esc(context())+' · – = keine Daten</p><p>WSG steht für Wasserschutzgebiet. Bei Boden und Erosion auch die Datenabdeckung prüfen. Fehlende Werte bleiben offen. Für die Filter gelten ungerundete Werte.</p><p>Bei „Offene Daten“ fehlt mindestens ein benötigter Wert. Kein bekannter Wert widerspricht den Grenzen.</p><p>'+(storageOK?'Die Merkliste bleibt in diesem Browser gespeichert.':'Die Auswahl bleibt nur in dieser Sitzung erhalten.')+'</p></details>';
  $('searchBody').innerHTML=(dialogMode==='saved'?comparison():results())+conditions()+notes;
@@ -150,7 +159,7 @@ function open(mode){dialogMode=mode;report=compute();if(mode==='results'&&!repor
 function dialogList(){return dialogMode==='saved'?report.all.filter(x=>saved.has(T.cid(x.c.id))):sorted(report.all.filter(x=>resultMode==='all'||x.status===(resultMode==='unknown'?'unknown':'match')));}
 function csv(){
  const list=dialogList();
- const matrix=[['Kreis','Kreisschlüssel','Ansicht','Datengrundlage','Auswahlstatus','Grenzwerte (UND)','Quellen der neuen Kreisindikatoren',...keys.map(k=>specs[k].title+' ['+specs[k].unit+'; '+T.metricYear(k)+']')],...list.map(({c,status})=>[name(c),T.cid(c.id).slice(7),GeoScope.name(),definition().title,statusLabel(status),report.rules.map(ruleText).join(' UND '),Regional.credits(keys).join(' · '),...keys.map(k=>val(c,k)??'Keine Daten')])];
+ const matrix=[[D.municipal?'Gemeinde':'Kreis',D.municipal?'Gemeindeschlüssel':'Kreisschlüssel','Ansicht','Datengrundlage','Auswahlstatus','Grenzwerte (UND)','Quellen der neuen Kreisindikatoren',...keys.map(k=>specs[k].title+' ['+specs[k].unit+'; '+T.metricYear(k)+']')],...list.map(({c,status})=>[name(c),c.ags||T.cid(c.id).slice(7),GeoScope.name(),definition().title,statusLabel(status),report.rules.map(ruleText).join(' UND '),Regional.credits(keys).join(' · '),...keys.map(k=>val(c,k)??'Keine Daten')])];
  const quote=v=>'"'+String(typeof v==='number'?String(v).replace('.',','):v).replaceAll('"','""')+'"';
  download(new Blob(['\ufeff'+matrix.map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`Regionen_${dialogMode}_${D.root}_${state.definition}.csv`);
 }
@@ -163,20 +172,26 @@ function clearFilters(){if(rows.length){rows=[];drawRows();refresh()}}
 
 $('searchBody').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.turn){page+=Number(b.dataset.turn);renderDialog();return}
  if(b.dataset.saveRegion){toggle(b.dataset.saveRegion);return}
  if(b.dataset.showRegion){chooseRegion(b.dataset.showRegion);return}
  if(b.dataset.dialogMode){open(b.dataset.dialogMode);return}
  if(b.id==='searchDirection'){descending=!descending;renderDialog()}
  if(b.id==='searchCSV')csv();
  if(b.id==='selectionCSV')window.IndicatorCSV.save('regions',dialogMode,dialogList().map(x=>x.c.id),dialogMode==='results'?(sortKey!=='name'?[sortKey]:!report.rules.length&&T.selectedMetric()==='none'?['overlapHa','grainMaize','density']:[]):[]);
- if(b.id==='savedGermany'){$('scope').value='DE';await switchScope('DE');open('saved')}
+ if(b.id==='savedGermany'){if(D.municipal)chooseRegion('DE',true,false);else{$('scope').value='DE';await switchScope('DE')}open('saved')}
 });
-$('searchBody').addEventListener('change',e=>{if(e.target.id==='searchResultMode'){resultMode=e.target.value;renderDialog()}if(e.target.id==='searchSort'){sortKey=e.target.value;renderDialog()}});
+$('searchBody').addEventListener('change',e=>{if(e.target.id==='searchResultMode'){page=0;resultMode=e.target.value;renderDialog()}if(e.target.id==='searchSort'){page=0;sortKey=e.target.value;renderDialog()}});
 function exportData(){report=compute();return {scope:GeoScope.name(),definition:definition().title,valid:report.valid,rules:report.valid?report.rules.map(r=>({...r,title:specs[r.key].title,unit:specs[r.key].unit,year:T.metricYear(r.key),label:ruleText(r)})):[],matches:report.valid&&report.rules.length?report.matching.length:null,unknown:report.unknown.length,saved:report.all.filter(x=>saved.has(T.cid(x.c.id))).map(x=>({id:x.c.id,name:name(x.c)}))}}
-function exportLines(){const d=exportData();if(!$('showSaved').checked)d.saved=[];if(!d.rules.length&&!d.saved.length)return [];return [d.rules.length?`Umrandung: ${d.matches} Kreise erfüllen alle ${d.rules.length} Grenzen · ${d.unknown} mit offenen Daten.`:d.valid?'Keine Suchgrenzen gesetzt.':'Filter unvollständig – keine Treffer markiert.',...(d.saved.length?[`Gestrichelt: ${d.saved.length} gemerkte Kreise in dieser Ansicht.`]:[]),...d.rules.map(r=>r.label)]}
+function exportLines(){const d=exportData();if(!$('showSaved').checked)d.saved=[];if(!d.rules.length&&!d.saved.length)return [];return [d.rules.length?`Umrandung: ${d.matches} ${D.municipal?'Gemeinden':'Kreise'} erfüllen alle ${d.rules.length} Grenzen · ${d.unknown} mit offenen Daten.`:d.valid?'Keine Suchgrenzen gesetzt.':'Filter unvollständig – keine Treffer markiert.',...(d.saved.length?[`Gestrichelt: ${d.saved.length} gemerkte ${D.municipal?'Gemeinden':'Kreise'} in dieser Ansicht.`]:[]),...d.rules.map(r=>r.label)]}
 const oldRefresh=T.refresh,oldMethods=T.methodsHTML,oldExport=T.exportInfo;
 T.refresh=()=>{oldRefresh();refresh()};T.methodsHTML=()=>`<h3>Eigene Kriterien und Regionenvergleich</h3><p>In den Themenfiltern werden Quartile je Kriterium aus allen vorhandenen Kreiswerten der gewählten Gebietskulisse ohne Vorfilter berechnet. Die sortierten Werte werden an den gerundeten Rangpositionen für 25, 50 und 75 Prozent geteilt. Unten und oben bleibt je eine Grenze offen. Unter vier gültigen Werten stehen nur freie Grenzen zur Verfügung. Bei Gebietswechsel werden Quartile neu bestimmt, freie Grenzen bleiben fest. Gleiche Werte an den Grenzen können mehreren Quartilen angehören. Alle Grenzen gelten gleichzeitig. ≥ und ≤ schließen den Grenzwert ein, > schließt ihn aus. Die bundesweiten NOcsPS-Quartile sind separat erläutert. Es gibt keine Gewichtung und keinen Gesamtscore. Ein Kreis mit mindestens einer nachweislich verletzten Grenze liegt außerhalb der Auswahl. Wenn keine bekannte Grenze verletzt wird, aber ein benötigter Wert fehlt, steht er unter „Offene Daten“. Sortierung und Farbgebung verändern die Filter nicht. Verglichen wird innerhalb der aktuellen Ansicht und Datengrundlage; ein Wechsel berechnet die Ergebnisse neu. Merkliste und letzte Grenzwerte bleiben im Browser gespeichert. Die Karte startet ohne aktive Filter. Über „Orientierung“ lassen sich die letzten Filter wieder laden. Die Standortkarten dienen der Orientierung. Für die Ährenfusariose gibt es zusätzlich filterbare Flächenanteile im Kreis und auf Winterweizen im Wasserschutzgebiet.</p>`+oldMethods();T.exportInfo=()=>({...oldExport(),search:exportData()});
-window.RegionSearch={setRules,showMatches:()=>{resultMode='match';open('results')},update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
+function changeLevel(){
+ storageKey=D.municipal?'schutzgebiete-municipal-search-v1':'schutzgebiete-region-search-v1';
+ readSelection();page=0;baseStamp='';dialogMode='results';resultMode='match';
+ $('showSaved').checked=false;
+}
+window.RegionSearch={changeLevel,setRules,showMatches:()=>{resultMode='match';open('results')},update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
 window.addEventListener('atlascontext',refresh);
 drawRows();refresh();
 

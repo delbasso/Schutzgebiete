@@ -1,0 +1,13 @@
+#orientationOptions .unit-choice,#orientationOptions #unitStatus,.municipal-mode #orientationOptions #localPicker{grid-column:1/-1}
+#orientationOptions .unit-choice{display:flex;align-items:center;gap:8px}
+#orientationOptions .unit-choice select{flex:1;min-width:0;margin:0;font-weight:600;color:#1c533f;border-color:#a1bbac}
+.region-pickers [hidden],#townBorder[hidden]{display:none!important}
+#unitStatus{font-size:10.5px;line-height:1.35;color:#446657}
+.table-mode #unitStatus{display:none}
+.mun-pages{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin:4px 0}
+.mun-pages button{padding:4px 10px;min-height:26px}
+.mun-pages small{color:#50695b}
+.municipal-mode .search-results th small{display:block;color:inherit;font-weight:400}
+.municipal-mode #nocsPanel .no-name label{line-height:1.2}
+.municipal-mode .map-wrap .county-hit{cursor:pointer}
+.municipal-mode #noQuartiles tbody th{overflow-wrap:anywhere}

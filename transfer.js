@@ -20,10 +20,15 @@ const specs={
 };
 Object.assign(specs,window.ProtectionStats?.specs||{},Regional.specs);
 const palette=['#f3f5d8','#cee1c5','#91c3a9','#4f9a88','#1c625a'];
-const metricYear=k=>specs[k]?.year==='land'?definition().year:window.ProtectionStats?.specs[k]?window.ProtectionStats.year(k,definition().year):['agShare','arableShare','overlapShare','overlapHa'].includes(k)?definition().year:specs[k].year;
+const metricYear=k=>D.municipal&&k==='density'?2025:specs[k]?.year==='land'?definition().year:window.ProtectionStats?.specs[k]?window.ProtectionStats.year(k,definition().year):['agShare','arableShare','overlapShare','overlapHa'].includes(k)?definition().year:specs[k].year;
 let metric='none'; let active=new Set(); let filter=''; let drawPending=false;
 const cid=id=>id.startsWith('county:')?id:/^\d{5}$/.test(id)?'county:'+id:id;
 function value(c,key,scope=D.root,def=definition()){
+ if(c.ags){
+  if(MunicipalData.countyValue(key))return value(c.parent,key,scope,window.ATLAS_DE.definitions[def.id]);
+  if(key==='density')return c.pop/c.km2;
+  if(Regional.specs[key])return Regional.municipalValue(c,key,def);
+ }
  if(Regional.specs[key])return Regional.value(c.id,key,scope,def);
  if(window.ProtectionStats?.specs[key])return window.ProtectionStats.value(def,c.id,key);
  if(['agShare','arableShare','overlapShare','overlapHa'].includes(key)){
@@ -153,7 +158,7 @@ function drawTheme(){
  if(metric==='none'){legend.hidden=true;return}
  const s=specs[metric];legend.hidden=false;
  const n=(window.GeoScope?.counties()||D.counties).filter(c=>value(c,metric)!=null).length;
- legend.innerHTML=`<strong>${esc(s.title)}</strong><small>${metricYear(metric)} · ${esc(s.unit)}</small>${palette.map((col,i)=>`<span><i style="--swatch:${col}"></i>${i===0?'unter '+format(s.bins[0]):i===4?'ab '+format(s.bins[3]):format(s.bins[i-1])+' bis unter '+format(s.bins[i])}</span>`).join('')}<span><i class="missing-swatch"></i>Keine vergleichbaren Daten</span><small>${n} von ${(window.GeoScope?.counties()||D.counties).length} Kreisen mit Wert</small>`;
+ legend.innerHTML=`<strong>${esc(s.title)}</strong><small>${metricYear(metric)} · ${esc(s.unit)}</small>${palette.map((col,i)=>`<span><i style="--swatch:${col}"></i>${i===0?'unter '+format(s.bins[0]):i===4?'ab '+format(s.bins[3]):format(s.bins[i-1])+' bis unter '+format(s.bins[i])}</span>`).join('')}<span><i class="missing-swatch"></i>Keine vergleichbaren Daten</span><small>${n} von ${(window.GeoScope?.counties()||D.counties).length} ${D.municipal?'Gemeinden':'Kreisen'} mit Wert</small>`;
  const layer=svgEl('g',{id:'transferTheme','pointer-events':'none'});
  const defs=svgEl('defs');const pat=svgEl('pattern',{id:'transfer-missing',width:5,height:5,patternUnits:'userSpaceOnUse'});pat.append(svgEl('rect',{width:5,height:5,fill:'#ecece8'}),svgEl('path',{d:'M0 5L5 0',stroke:'#c2c7c2','stroke-width':.5}));defs.append(pat);layer.append(defs);
  for(const c of D.counties)layer.append(svgEl('path',{d:c.path,fill:color(value(c,metric)),'fill-rule':'evenodd'}));

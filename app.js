@@ -23,7 +23,8 @@ let sources=[
 ];
 const BW_SOURCES=sources;
 function definition(){return D.definitions[state.definition]}
-function regionName(id=state.region){if(id===D.root)return D.rootName;const c=[...(D.states||[]),...D.counties].find(c=>c.id===id);return c?`${c.name} (${c.kind})`:id}
+function regionObject(id){return D.byId?.get(id)||D.districts?.get(id)||D.states?.find(s=>s.id===id)||D.counties.find(c=>c.id===id)}
+function regionName(id=state.region){if(id===D.root)return D.rootName;const c=regionObject(id);if(c?.ags)return c.name+' · '+c.parent.name+' ('+c.ags+')';return c?`${c.name} (${c.kind})`:id}
 function row(cat,p){return definition().records[state.region]?.find(r=>r.land_category===cat&&r.protection===p)}
 function currentProtection(){return $('nsg').checked?($('wsg').checked?'EITHER':'NSG'):($('wsg').checked?'WSG':$('overlap').checked?'BOTH':null)}
 function percentage(cat,p){const r=row(cat,p);return r&&r.denominator_ha>0?100*r.protected_ha/r.denominator_ha:null}
@@ -53,7 +54,12 @@ function drawMap(){
  for(const [id,key] of [['agriculture','AGRICULTURE'],['arable','ARABLE']])if($(id).checked&&rasters?.[key])svg.append(svgEl('image',{href:rasters[key],x:0,y:0,width:D.bounds[2],height:D.bounds[3],opacity:window.Transfer?.activeTheme() ? .12 : .82,'data-layer':id}));
  const opacity=Number($('opacity').value)/100;
  for(const [id,key] of [['wsg','WSG'],['nsg','NSG'],['overlap','BOTH']])if($(id).checked)svg.append(svgEl('path',{d:D.layers[key],fill:colors[key],opacity,'fill-rule':'evenodd','data-layer':id,...(key==='BOTH'&&!$('wsg').checked&&!$('nsg').checked?{stroke:colors.BOTH,'stroke-width':1.25,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}:{})}));
- for(const c of D.counties){const selected=state.region===c.id;const path=svgEl('path',{d:c.path,...(selected?{'data-selected':'true'}:{}),fill:selected?'#fff1a323':'transparent',stroke:selected?'#203e32':($('county').checked?'#465d50':'none'),'stroke-width':selected?.75:.2,'fill-rule':'evenodd','data-county':c.id,class:'county-hit','vector-effect':'non-scaling-stroke'});if($('county').checked||selected)path.setAttribute('stroke-width',selected?'2.2':'0.7');svg.append(path)}
+ const borders=$(D.municipal?'townLines':'county').checked;
+ for(const c of D.counties){const selected=state.region===c.id;const path=svgEl('path',{d:c.path,...(selected?{'data-selected':'true'}:{}),fill:selected?'#fff1a323':'transparent',stroke:selected?'#203e32':(borders?'#465d50':'none'),'stroke-width':selected?.75:.2,'fill-rule':'evenodd','data-county':c.id,class:'county-hit','vector-effect':'non-scaling-stroke'});if(borders||selected)path.setAttribute('stroke-width',selected?'2.2':D.municipal?'0.42':'0.7');svg.append(path)}
+ if(D.municipal)for(const district of D.districts.values()){
+  const selected=state.region===district.id;
+  if($('county').checked||selected)svg.append(svgEl('path',{d:district.path,fill:'none',stroke:'#203e32','stroke-width':selected?2.3:1.05,'pointer-events':'none','vector-effect':'non-scaling-stroke'}));
+ }
  if($('stateLines').checked)for(const s of D.states||[])svg.append(svgEl('path',{d:s.path,fill:'none',stroke:'#213e32','stroke-width':1.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'}));
  drawStateFocus(svg);
  setView(state.view);
@@ -80,7 +86,7 @@ function fillRegions(filter='all'){
 function chooseRegion(id,zoom=true,goMap=true){
  if(goMap&&window.AtlasViews&&$('mapView').hidden)AtlasViews.map();
  state.region=id;window.GeoScope?.align(id);
- $('region').value=id;if(zoom)setView(padded(id===D.root?D.bounds:[...(D.states||[]),...D.counties].find(c=>c.id===id).bounds,.12));render()
+ $('region').value=id;if(zoom)setView(padded(id===D.root?D.bounds:regionObject(id).bounds,.12));render()
 }
 function configureData(){
 
@@ -118,7 +124,7 @@ $('zoomIn').onclick=()=>zoom(.75);$('zoomOut').onclick=()=>zoom(1.3);$('resetVie
 function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse())}
 $('map').addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.12:.89,point(e))},{passive:false});
 $('map').addEventListener('pointerdown',e=>{if(e.button!==0)return;state.drag={start:point(e),view:[...state.view],client:[e.clientX,e.clientY],county:e.target.dataset.county};$('map').setPointerCapture(e.pointerId)});
-$('map').addEventListener('pointermove',e=>{if(state.drag){const p=point(e),d=state.drag;setView([state.view[0]+d.start.x-p.x,state.view[1]+d.start.y-p.y,state.view[2],state.view[3]])}else{const c=D.counties.find(c=>c.id===e.target.dataset.county);window.AreaNames?.move(c,point(e))}});
+$('map').addEventListener('pointermove',e=>{if(state.drag){const p=point(e),d=state.drag;setView([state.view[0]+d.start.x-p.x,state.view[1]+d.start.y-p.y,state.view[2],state.view[3]])}else{const c=e.target.dataset.county?regionObject(e.target.dataset.county):null;window.AreaNames?.move(c,point(e))}});
 $('map').addEventListener('pointerup',e=>{const d=state.drag;state.drag=null;if(d&&Math.hypot(e.clientX-d.client[0],e.clientY-d.client[1])<5&&d.county)chooseRegion(window.GeoScope?.clickTarget(d.county)||d.county);if($('map').hasPointerCapture(e.pointerId))$('map').releasePointerCapture(e.pointerId)});
 $('map').addEventListener('pointercancel',()=>state.drag=null);$('map').addEventListener('pointerleave',()=>$('hoverLabel').hidden=true);
 $('map').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoom(.75)}if(e.key==='-'){e.preventDefault();zoom(1.3)}if(e.key==='Home'){e.preventDefault();chooseRegion(D.root)}});
@@ -157,7 +163,7 @@ function updateOrientation(){
 // Keep the interactive key and all export formats on the same filter snapshot.
 function criteriaKey(rules){
  const compact={
-  arableShare:'Ackeranteil im Kreis',wsgShare:'Acker im WSG / Acker gesamt',nsgShare:'Acker im NSG / Acker gesamt',
+  arableShare:D.municipal?'Ackeranteil in der Gemeinde':'Ackeranteil im Kreis',wsgShare:'Acker im WSG / Acker gesamt',nsgShare:'Acker im NSG / Acker gesamt',
   wheatArable:'Winterweizen am WSG-Acker',rootsArable:'Kartoffeln, Zuckerrüben und Raps am WSG-Acker',
   yield5:'Winterweizenertrag 2021–2025',eitherRisk:'WSG-Acker mit hoher Erosionsgefahr oder schwerem Boden',
   risk:'WSG-Acker mit hoher Erosionsgefahr',clay:'WSG-Acker mit schwerem Boden',
@@ -170,7 +176,7 @@ function criteriaKey(rules){
  const entries=rules.map(({key,min,max,strictMin})=>{
   const spec=window.Transfer.specs[key];
   const value=strictMin?'> '+number(min)+(max!=null?' bis ≤ '+number(max):''):min!=null&&max!=null?(min===max?'= '+number(min):number(min)+' bis '+number(max)):min!=null?'≥ '+number(min):'≤ '+number(max);
-  const label=spec.brief||compact[key]||spec.title;
+  const label=D.municipal&&MunicipalData.countyValue(key)?spec.title:spec.brief||compact[key]||spec.title;
   const shortUnit=spec.brief||compact[key];
   const unit=shortUnit&&spec.unit.startsWith('%')?'%':spec.unit;
   return {label,value:value+' '+unit};
@@ -201,10 +207,11 @@ function legendItems(map,tr){
  }
  if(visible('#standortCatchment'))add('Trinkwassereinzugsgebiete · Bayern','#437cff','hatch');
  if($('stateLines').checked&&D.states?.length)add('Landesgrenzen','#213e32','line');
+ if(D.municipal&&$('townLines').checked)add('Gemeindegrenzen','#465d50','thin');
  if($('county').checked)add('Kreisgrenzen','#465d50','thin');
  if(state.region!==D.root)add(regionName(),'#203e32','outline');
  if(map.querySelector('[data-search-saved]'))add('Gemerkt','#9a6018','line','6 4');
- if(map.querySelector('.county-label'))add('Kreisnamen','#2e453a','type');
+ if(map.querySelector('.county-label'))add(D.municipal?'Gemeindenamen':'Kreisnamen','#2e453a','type');
  if(map.querySelector('[data-place]'))add('Städte und Orte','#26372f','dot');
  // Use the rendered markers so zoom, clustering and the partner filter agree with the map.
  const markers=[...map.querySelectorAll('.transfer-point')].map(g=>({
@@ -299,11 +306,11 @@ function exportLayout(items,tr,{frame,ratio,height,slide},credits){
  if(outputEnabled('outRegion')&&!areaOptions.some(([id])=>outputEnabled(id)))section('Region',[{label:regionName()}]);
  if(showCriteria){
   const search=tr.search,key=criteriaKey(search.rules),total=GeoScope.counties().length;
-  const counts=search.matches+' von '+total+' Kreisen · '+search.scope;
+  const counts=search.matches+' von '+total+(D.municipal?' Gemeinden · ':' Kreisen · ')+search.scope;
   const rows=[{kind:'match',label:key.title,bold:true,colorText:'#154e39'},{label:counts,size:17},...key.entries];
-  if(search.unknown)rows.push({kind:'open',label:'Datenlücken · '+search.unknown+(search.unknown===1?' Kreis':' Kreise'),size:17});
+  if(search.unknown)rows.push({kind:'open',label:'Datenlücken · '+search.unknown+(D.municipal?(search.unknown===1?' Gemeinde':' Gemeinden'):(search.unknown===1?' Kreis':' Kreise')),size:17});
   rows.push(...key.notes.map(label=>({label,size:15,colorText:'#516a5b'})));
-  section('Kreisauswahl',rows);
+  section(D.municipal?'Gemeindeauswahl':'Kreisauswahl',rows);
  }
  if(items.length){
   const theme=items[0].kind==='heading';
@@ -380,7 +387,7 @@ function exportSnapshot(){
  // Retain label positions and convert screen strokes to map units once.
  const scale=map.getScreenCTM().a;
  // Keep the country silhouette visible on white slides, even without boundary layers.
- if(!$('county').checked&&!$('stateLines').checked){
+ if(!$('county').checked&&!$('stateLines').checked&&!(D.municipal&&$('townLines').checked)){
   const base=clone.firstElementChild;
   base.setAttribute('stroke','#879d92');
   base.setAttribute('stroke-width',String(2.2/scale));
@@ -401,7 +408,7 @@ function exportSnapshot(){
   t.setAttribute('font-family','system-ui, sans-serif');t.setAttribute('paint-order','stroke');
   t.setAttribute('stroke','#fff');t.setAttribute('stroke-linejoin','round');t.setAttribute('fill','#2e453a');
  }
- const credits=[D.root==='DE'?'WasserBLIcK/BfG & Länder · BfN nach Angaben der Länder · © BKG (2026) · CC BY 4.0 / dl-de/by-2-0':'Grundlage: UIS der LUBW · MLR (2026), dl-de/by-2-0 · © BKG (2026), dl-de/by-2-0 / LBM: CC BY 4.0',
+ const credits=[D.municipal&&'Gemeinden · BKG VG250-EW 31.12.2025 · dl-de/by-2-0 · eigene Flächenberechnung (10-m-Raster)',D.root==='DE'?'WasserBLIcK/BfG & Länder · BfN nach Angaben der Länder · © BKG (2026) · CC BY 4.0 / dl-de/by-2-0':'Grundlage: UIS der LUBW · MLR (2026), dl-de/by-2-0 · © BKG (2026), dl-de/by-2-0 / LBM: CC BY 4.0',
   window.BAKERY_NETWORKS?.attribution,tr.additionalProtection?.length&&tr.additionalProtectionCredit,tr.environment?.credit,tr.catchment?.credit,
   ...Regional.credits([window.Transfer.selectedMetric(),...(tr.search?.rules||[]).map(r=>r.key)]),
   map.querySelector('[data-place]')&&'GeoNames (CC BY 4.0) · https://www.geonames.org/', 'Eigene Darstellung · https://delbasso.github.io/Schutzgebiete/'].filter(Boolean);
@@ -411,7 +418,7 @@ function exportSnapshot(){
  const meta=JSON.stringify({credits,transparent,orientation:layout.height>exportWidth?'portrait':'landscape',slide:page.slide,definition:definition().title,region:regionName(),viewBox:clone.getAttribute('viewBox'),
   legend:items.map(i=>i.label),sources:[...Regional.sources,...sources.map(s=>({title:s[0],url:s[2]})),...(definition().sources||[])],
   additionalProtection:tr.additionalProtection,environment:tr.environment,catchment:tr.catchment,criteria:tr.search?.rules});
- return {clone,...layout,transparent,meta,filename:'Schutzgebiete_'+state.region+'_'+state.definition};
+ return {clone,...layout,transparent,meta,filename:'Schutzgebiete_'+(D.municipal?'Gemeinden_':'')+state.region+'_'+state.definition};
 }
 $('exportQuality').onchange=()=>{
  const p=currentProtection();

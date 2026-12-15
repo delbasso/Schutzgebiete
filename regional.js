@@ -56,7 +56,7 @@
   b.keys={land:b.land,share:b.share};
   const group='Anbau · '+b.name;
   if(index)areaGroups.push(group);
-  const dataset=(k,scope)=>window.AtlasAreas[scope+k]?.[index];
+  const dataset=(k,scope)=>scope?.areas?scope.areas[index]:window.AtlasAreas[scope+k]?.[index];
   if(index&&b.share)add(group,b.land,'Ackeranteil an der Gebietsfläche'+tag,'% der Gebietsfläche',cuts,'land',(s,z,rows)=>{
    const get=category=>rows?.find(r=>r.protection===b.id&&r.land_category===category)?.protected_ha;
    return pct(get('ARABLE'),get('TOTAL'));
@@ -98,6 +98,24 @@
   if(b.share)specs[b.land].brief='Ackeranteil an der Gebietsfläche'+tag;
  }
 
+ function municipalValue(c,key,def){
+  if(key==='population')return c.pop;
+  const env=['nitrate','pesticides','groundCover','fusDensity','fusDensityCover','fusClimate','fusClimateCover'].indexOf(key);
+  if(env>=0)return c.env[env];
+  if(key.startsWith('farm')){
+   const i=['farmA','farmB','farmCore','farmNoTfa','farmBoth'].indexOf(key.replace(/(Base|Pct)$/,''));
+   const total=c.farm?.[i*2+1];
+   if(i<0||!total)return null;
+   const hit=c.farm[i*2];
+   return key.endsWith('Base')?total:key.endsWith('Pct')?pct(hit,total):hit;
+  }
+  if(key.startsWith('fus')){
+   const i=key.startsWith('fusDensity')?0:2,base=c.wheat[i+1];
+   return key.endsWith('Cover')?pct(base,c.zone[2]):key.endsWith('Base')?(base?base/100:null):pct(c.wheat[i],base);
+  }
+  const v=getters[key](null,c.zone,def.records[c.id],c.ags,c);
+  return Number.isFinite(v)?v:null;
+ }
  function value(id,key,scope,def){
   const k=id.slice(-5),s=stats[k],z=zones[scope+k];
   if(!s||!z)return null;
@@ -167,5 +185,5 @@
  <p><b>Grundwasser.</b> ${link(7)} (CC BY 4.0), dritter Bewirtschaftungszyklus 2022–2027. Flächen der Grundwasserkörper mit schlechtem chemischem Zustand wegen Nitrat bzw. PSM (Code 3), geteilt durch die insgesamt kartierte Grundwasserfläche im Kreis. Überlagerte Horizonte zählen je Fläche einmal, eine betroffene Schicht reicht aus. 0 % bedeutet keine entsprechende Einstufung. Daraus folgen keine Messwerte in mg/l, Aufbereitungskosten oder Aussagen zum Trinkwasser einzelner Brunnen.</p>
  <p><b>Ertrag.</b> Winterweizen im Kreis, arithmetisches Mittel der fünf Jahreserträge 2021–2025 nur bei vollständiger Reihe. 2021–2024 nach ${link(8)} (CC BY 4.0, Methode ${link(9)}, t/ha × 10), 2025 nach ${link(10)} in dt/ha. Gebietsstand der historischen Reihe 2020. Beim Wartburgkreis bleibt nur 2025. Rheinland-Pfalz ordnet die Stadtergebnisse umliegenden Landkreisen zu. Fehlende und gesperrte Werte bleiben offen. Hanau und Main-Kinzig erhalten keine gemeinsamen historischen Kreiswerte.</p>
  <p><b>Marktgröße.</b> ${link(11)}, Jahr 2024, Tabellen 2.1, 2.4 und 3. Das amtliche Gesamteinkommen der privaten Haushalte entspricht dem Produkt aus Jahresbevölkerung und verfügbarem Einkommen je Kopf vor Rundung. Das ist keine Nachfrageprognose. Der Stichtagswert 31.12.2025 aus ${link(12)} wurde mit ${link(13)} abgeglichen und bleibt separat. © Statistische Ämter des Bundes und der Länder, Deutschland 2026, dl-de/by-2-0. Eigene Zusammenstellung und Berechnung.</p>`;
- window.Regional={bases,related,areaGroups,specs,value,catalogue,options,sources,credits,methods};
+ window.Regional={municipalValue,bases,related,areaGroups,specs,value,catalogue,options,sources,credits,methods};
 })();

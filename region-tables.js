@@ -22,9 +22,9 @@
  $('areaCSV').onclick=()=>serialize('Flächenbilanz',header,areas(marks));
  $('extraCSV').onclick=()=>{
   const values=Object.entries(PROTECTION_DATA).map(([k,p])=>{
-   const r=ProtectionStats.row(definition(),state.region,k);return [p.title,p.year,...[0,1,2].map(i=>r?.pct[i]),r?.ha[2]];
+   const r=ProtectionStats.row(definition(),D.byId?.get(state.region)?.parent.id||state.region,k);return [p.title,p.year,...[0,1,2].map(i=>r?.pct[i]),r?.ha[2]];
   });
-  serialize('Weitere Schutzgebiete',['Gebietstyp','Stand','Gesamtfläche %','Landwirtschaft %','Ackerland %','Ackerland ha'],values);
+  serialize(D.byId?.has(state.region)?'Weitere Schutzgebiete · Kreiswert '+D.byId.get(state.region).parent.name:'Weitere Schutzgebiete',['Gebietstyp','Stand','Gesamtfläche %','Landwirtschaft %','Ackerland %','Ackerland ha'],values);
  };
  function profile(){
   const county=D.counties.find(c=>c.id===state.region);
@@ -42,7 +42,7 @@
   button.hidden=!county;
   button.onclick=()=>serialize('Regionsprofil',['Kriterium','Stand','Wert','Einheit','Quellen'],items.map(v=>[...v,Regional.credits(list).join(' · ')]));
   const lead=$('tableContext');
-  lead.textContent=definition().title;
+  lead.textContent=D.municipal&&!county?ATLAS_DE.definitions[state.definition].title:definition().title;
  }
  window.RegionTables={profile};
 })();

@@ -10,7 +10,7 @@
  const areaTypes=[['TOTAL','Gesamtfläche'],['AGRICULTURE','Landwirtschaftsfläche'],['ARABLE','Ackerland']];
  const pathCache=new WeakMap(), context=document.createElement('canvas').getContext('2d');
  function countyOf(p,xy){
-  if(p.county)return T.cid(p.county);
+  if(!D.municipal&&p.county)return T.cid(p.county);
   // Older entries have a representative town point but no county code.
   const [x,y]=xy(p);
   for(const c of D.counties){
@@ -33,16 +33,17 @@
    if(!ids){
     if(mode==='saved'&&!saved.has(id))continue;
     if((mode==='selection'||mode==='matches')&&status!=='match')continue;
-    if(mode==='selection'&&state.region!==D.root&&state.region!==c.id&&state.region!=='state:'+c.state_id)continue;
+    if(mode==='selection'&&state.region!==D.root&&state.region!==c.id&&state.region!==c.parent?.id&&state.region!=='state:'+c.state_id)continue;
    }
    const land=def.records[c.id]||[];
    const areas=new Map(land.map(r=>[r.land_category+'_'+r.protection,r]));
-   const extra=new Map(info.additionalProtection.map(p=>[p.key,P.row(def,c.id,p.key)]));
+   const extra=new Map(info.additionalProtection.map(p=>[p.key,P.row(def,c.parent?.id||c.id,p.key)]));
    rows.set(id,{c,id,status,saved:saved.has(id),land,areas,extra,points:[]});
   }
   let count=0;
   for(const p of partners.points){
    const id=countyOf(p,partners.xy);
+   if(!id&&D.municipal)continue;
    if(!id)throw Error('Kreiszuordnung fehlt für '+p.name+' in '+p.city+'.');
    if(rows.has(id)){rows.get(id).points.push(p);count++}
   }
@@ -53,9 +54,17 @@
   function add(label,get,key=label){
    if(!seen.has(key)){cols.push({label,get});seen.add(key)}
   }
+  if(D.municipal){
+   add('Gemeinde',r=>r.c.name);
+   add('Gemeindeschlüssel (VG250-EW)',r=>r.c.ags);
+   add('Kreis',r=>r.c.parent.name);
+   add('Kreisschlüssel',r=>r.c.parent.id.slice(7));
+   if(detail)add('Gebietszuordnung',()=>'Standortpunkt, näherungsweise');
+  }else{
   add('Kreis',r=>r.c.name);
   add('Kreistyp',r=>r.c.kind);
   add('Kreisschlüssel',r=>r.id.slice(7));
+  }
   if(detail){
    add('Partnergruppe',(_,a)=>a.label);
    add('Partner',(_,a)=>a.p.name);
@@ -89,7 +98,7 @@
   }
   add('Kartenansicht',()=>D.rootName);
   add('Datengrundlage',()=>def.title);
-  add('Gemerkter Kreis',r=>r.saved?'Ja':'Nein');
+  add(D.municipal?'Gemerkte Gemeinde':'Gemerkter Kreis',r=>r.saved?'Ja':'Nein');
   add('Auswahlstatus',r=>search.rules.length?({match:'Alle Grenzen erfüllt',unknown:'Offene Daten',outside:'Außerhalb der Grenzen'})[r.status]:'Keine Grenzen gesetzt');
   if(search.rules.length)add('Grenzwerte (UND)',()=>search.rules.map(r=>r.label).join(' UND '));
   const metric=k=>{
@@ -120,7 +129,7 @@
   }
   for(const p of info.additionalProtection){
    for(const [cat,title] of land){
-    const i=areaTypes.findIndex(([id])=>id===cat),label=p.title+' ('+p.year+') · '+title;
+    const i=areaTypes.findIndex(([id])=>id===cat),label=p.title+' ('+p.year+') · '+title+(D.municipal?' · Kreiswert':'');
     if(i===2){metric('extra_'+p.key+'_arableHa');metric('extra_'+p.key+'_arableShare');continue}
     add(label+' [ha]',r=>known(r.extra.get(p.key)?.ha[i]));
     if(i===1)metric('extra_'+p.key+'_agShare');
@@ -129,7 +138,7 @@
   }
   for(const layer of [info.environment,info.catchment].filter(Boolean)){
    if(layer.fusKey){metric(layer.fusKey);metric(layer.fusKey+'Wheat');continue}
-   if(layer.farmKey){metric(layer.farmKey+'Pct');add(layer.title+' · Bezug',()=>layer.credit+' · Kreiswerte aus separater Rohdatenauswertung');continue}
+   if(layer.farmKey){metric(layer.farmKey+'Pct');add(layer.title+' · Bezug',()=>layer.credit+' · Regionale Werte aus separater Rohdatenauswertung');continue}
    add(layer.title+' · '+layer.stamp,()=>'Nur Kartenebene, kein Kreiswert');
   }
   if(partners.types.length){
@@ -143,7 +152,7 @@
     }
     if(partners.branches){
      add('Bäckereien · Filialorte je Betrieb summiert',r=>r.points.filter(p=>p.branch).length);
-     add('Bäckereien · kartierte Verkaufsstellen im Kreis',r=>r.points.reduce((n,p)=>n+(p.branch?p.count:0),0));
+     add(D.municipal?'Bäckereien · kartierte Verkaufsstellen in der Gemeinde':'Bäckereien · kartierte Verkaufsstellen im Kreis',r=>r.points.reduce((n,p)=>n+(p.branch?p.count:0),0));
     }
    }
    if(partners.types.some(t=>t.key==='bakery'))add('Quelle der Filialdaten',()=>window.BAKERY_NETWORKS.attribution);
@@ -160,8 +169,8 @@
  function save(kind,mode=select.value,ids=null,additional=[]){
   try{
    const detail=kind==='partners',data=snapshot(mode,ids);
-   if(!data.rows.length)throw Error('Keine Kreise in dieser Auswahl.');
-   if(detail&&!data.count)throw Error('Keine ausgewählten Partner in diesen Kreisen.');
+   if(!data.rows.length)throw Error('Keine Regionen in dieser Auswahl.');
+   if(detail&&!data.count)throw Error('Keine ausgewählten Partner in diesen Regionen.');
    const cols=columns(data,detail,additional);
    const lines=[cols.map(col=>quote(col.label)).join(';')];
    function write(r,p){lines.push(cols.map(col=>quote(col.get(r,p))).join(';'))}
@@ -169,7 +178,7 @@
     if(!detail)write(r);
     else for(const p of r.points)write(r,{p,...data.partners.details(p)});
    }
-   const name=detail?'Partner':'Kreise';
+   const name=detail?'Partner':D.municipal?'Gemeinden':'Kreise';
    download(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),name+'_Indikatoren_'+D.root+'_'+state.definition+'.csv');
   }catch(e){toast(e.message)}
  }
@@ -181,8 +190,8 @@
    region.disabled=!data.rows.length;
    partner.disabled=!data.count;
    const scope=select.value==='selection'?regionName()+' · ':'';
-   hint.textContent=scope+data.rows.length+(data.rows.length===1?' Kreis · ':' Kreise · ')+data.count+(data.count===1?' Partnerstandort':' Partnerstandorte')+
-    (data.info.environment?.farmKey?' · Mit FARM-Kreiswerten, sofern zuordenbar.':data.info.environment?.fusKey?' · Mit JKI-Flächenanteilen und Abdeckung.':data.info.environment||data.info.catchment?' · Standortkarten und Einzugsgebiete nur als Hinweis, ohne Kreiswerte.':'');
+   hint.textContent=scope+data.rows.length+(D.municipal?(data.rows.length===1?' Gemeinde · ':' Gemeinden · '):(data.rows.length===1?' Kreis · ':' Kreise · '))+data.count+(data.count===1?' Partnerstandort':' Partnerstandorte')+
+    (data.info.environment?.farmKey?' · Mit regionalen FARM-Werten, sofern zuordenbar.':data.info.environment?.fusKey?' · Mit JKI-Flächenanteilen und Abdeckung.':data.info.environment||data.info.catchment?' · Standortkarten und Einzugsgebiete nur als Hinweis, ohne Kreiswerte.':'');
   }catch(e){region.disabled=partner.disabled=true;hint.textContent=e.message}
  }
  window.IndicatorCSV={save};

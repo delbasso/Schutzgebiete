@@ -29,7 +29,7 @@
 #nocsPanel .no-extra-title{font-weight:650;padding-top:5px}
 #nocsPanel .no-name:has(>span) label{min-height:0}
 #nocsPanel .no-rule .no-name>span{display:block;white-space:normal;line-height:1.2}
-#nocsPanel .no-rule{display:grid;grid-template-columns:14px minmax(0,1fr) 29px 50px 30px;align-items:center;gap:2px;padding:1px;border-top:1px solid #e1e9e3;line-height:1.24}
+#nocsPanel .no-rule{display:grid;grid-template-columns:14px minmax(0,1fr) 29px 56px 41px;align-items:center;gap:2px;padding:1px;border-top:1px solid #e1e9e3;line-height:1.24}
 #nocsPanel .no-rule.is-chosen{background:#edf6ef}
 #nocsPanel .no-rule input[type=checkbox]{width:14px;height:14px;cursor:pointer;margin:0;accent-color:#21654e}
 #nocsPanel .no-name label{font-size:11px;cursor:pointer;display:flex;align-items:center;min-height:24px;padding:1px 0}
@@ -69,7 +69,7 @@
  .no-map-key{bottom:38px}
 }
 @media(max-width:720px){
- #nocsPanel .no-rule{grid-template-columns:16px minmax(0,1fr) 33px 56px 33px}
+ #nocsPanel .no-rule{grid-template-columns:16px minmax(0,1fr) 33px 62px 43px}
  #nocsPanel .no-rule input[type=checkbox]{width:16px;height:16px}
  #nocsPanel .no-rule select,#nocsPanel .no-rule input[type=text],#nocsPanel .no-name label{font-size:12px;min-height:28px}
 }
@@ -94,7 +94,7 @@
 #nocsPanel .no-stepper:has(input:disabled) .no-arrows{display:none}
 #nocsPanel .no-stepper input[type=text]:disabled{padding-right:4px}
 @media(pointer:coarse){
- #nocsPanel .no-rule{grid-template-columns:16px minmax(0,1fr) 34px 68px 33px;gap:3px}
+ #nocsPanel .no-rule{grid-template-columns:16px minmax(0,1fr) 34px 68px 44px;gap:3px}
  #nocsPanel .no-rule select{height:34px}
  #nocsPanel .no-arrows{visibility:visible}
  #nocsPanel .no-stepper{--step-width:26px}

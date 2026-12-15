@@ -167,7 +167,7 @@ function criteriaKey(rules){
   wheatArable:'Winterweizen am WSG-Acker',rootsArable:'Kartoffeln, Zuckerrüben und Raps am WSG-Acker',
   yield5:'Winterweizenertrag 2021–2025',eitherRisk:'WSG-Acker mit hoher Erosionsgefahr oder schwerem Boden',
   risk:'WSG-Acker mit hoher Erosionsgefahr',clay:'WSG-Acker mit schwerem Boden',
-  disposable:'Verfügbares Einkommen 2024',eitherShare:'Acker in NSG oder WSG / Acker gesamt',
+  disposable:'Verfügbares Gesamteinkommen 2024',perHead:'Verfügbares Einkommen pro Kopf 2024',density:'Bevölkerungsdichte '+(D.municipal?2025:2023),eitherShare:'Acker in NSG oder WSG / Acker gesamt',
   nitrate:'Grundwasserfläche mit schlechtem Zustand wegen Nitrat',
   farmAPct:'Messstellen mit Wirkstoffen oder rM/xM > 0,1 µg/l (1973–2021)',
   fusDensityWheat:'Starke bis sehr starke Fusariengefahr auf WSG-Winterweizen (JKI 1999)'

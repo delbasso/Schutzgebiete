@@ -29,7 +29,8 @@
   if(local&&!united)add('share',k.share,'Kreisacker im '+basis.short,'min','Anteil des gesamten Ackerlands im Kreis innerhalb der gewählten Schutzgebiete.','%','county');
   fixed('eitherShare','Kreisacker in NSG oder WSG','min','Ackerfläche in mindestens einem der beiden Schutzgebiete geteilt durch das gesamte Ackerland im Kreis. Gemeinsame Flächen zählen einmal.');
   fixed('yield5','Winterweizenertrag · 5 Jahre','max','Mittel 2021–2025 im Kreis. Nur vollständige Reihen. Niedrige Erträge belegen keine extensive Bewirtschaftung.','dt/ha');
-  fixed('disposable','Gesamteinkommen','min','Jahresbevölkerung × verfügbares Einkommen je Kopf im Kreis (2024).','Mio. €');
+  fixed('perHead','Einkommen pro Kopf','min','Durchschnittliches verfügbares Jahreseinkommen je Einwohner im Kreis (2024).','€/Jahr');
+  fixed('density','Bevölkerungsdichte','min',D.municipal?'Einwohner je Quadratkilometer in der Gemeinde (2025).':'Einwohner je Quadratkilometer im Kreis (2023).','EW/km²');
   fixed('nitrate','Nitrat im Grundwasser','max','Anteil der kartierten Grundwasserfläche im Kreis in schlechtem Zustand wegen Nitrat. Keine Konzentration am Brunnen.');
   fixed('farmAPct','PSM-Messstellen','gt','Anteil der auswertbaren Messstellen im Kreis mit mindestens einer Überschreitung von 0,1 µg/l durch einen Wirkstoff oder einen relevanten (rM) bzw. potenziell relevanten Metaboliten (xM). FARM 1973–2021. Genau 25 % zählen bei > 25 % nicht mit. Kleine Messnetze beachten.');
   if(D.municipal){
@@ -53,7 +54,7 @@
    if(!reference.has(key)){
     const sourceAtlas=D.municipal&&MunicipalData.countyValue(key)?window.ATLAS_DE:atlas;
     const values=sourceAtlas.counties.map(c=>T.value(c,key,sourceAtlas.root,def));
-    reference.set(key,C.quartilePair(values,key==='disposable'?0:1));
+    reference.set(key,C.quartilePair(values,key==='perHead'?0:1));
    }
    const ref=reference.get(key);
    if(!ref)continue;
@@ -91,7 +92,7 @@
     <li>Bundesweit, je Kriterium nur Kreise mit Wert. Die Länderauswahl ändert die Grenzen nicht.</li>
     <li>Beispiel Ackeranteil ≥ Mindestwert. Bei 75 % entfällt das untere Viertel, beim Median die untere Hälfte. Bei 25 % bleibt nur das obere Viertel.</li>
     <li>Gleichstände und Rundungen können die Anteile verschieben. Alle aktiven Filter zusammen können auch 0 Treffer ergeben.</li>
-    <li>Pfeiltasten ↑ und ↓ · 0,5 Prozentpunkte, 0,5 dt/ha oder 100 Mio. € je Schritt</li>
+    <li>Pfeiltasten ↑ und ↓ · 0,5 Prozentpunkte, 0,5 dt/ha, 100 € pro Kopf oder 1 EW/km² je Schritt</li>
     <li>Fusarien und PSM haben eigene, veränderbare Vorgaben außerhalb der Quartile.</li>
     <li>Vorstudie auf Kreisebene · keine Bewertung einzelner Schläge</li>
    </ul>
@@ -130,7 +131,7 @@
   const check=row.querySelector('input'),dir=row.querySelector('.no-dir'),val=row.querySelector('input[type=text]'),note=row.querySelector('small');
   const f={row,check,dir,val,note,key,side,name,description,slot,group};
   dir.value=side;val.value=suggest(key,side);
-  const step=key==='disposable'?100:0.5, max=unit==='%'?100:Infinity;
+  const step=key==='perHead'?100:key==='density'?1:0.5, max=unit==='%'?100:Infinity;
   const stepLabel=decimal(step)+' '+(unit==='%'?'Prozentpunkte':unit);
   const control=row.querySelector('.no-stepper'),buttons=control.querySelectorAll('button');
   if(Number.isFinite(max))val.setAttribute('aria-valuemax',String(max));

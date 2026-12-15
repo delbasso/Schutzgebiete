@@ -20,6 +20,12 @@
  },'Anteil der Wasserschutzfläche im Kreis, der nach gewählter Datengrundlage Ackerland ist.');
  const mapped='DLR-Satellitenkarte 2025. Kleine Flächen können unsichere Anteile ergeben.';
  add(crop,'cropArea','Kartierte Ackerkulturen im WSG · ha','ha',ha,2025,(s,z)=>z[1]?z[1]/100:null,mapped);
+ const cerealsHint='Winterweizen, Wintergerste, Winterroggen, sonstiges Wintergetreide, Sommerweizen, Sommergerste und Sommerhafer. Mais ist eine eigene DLR-Klasse. Winterweizen ist im Getreideanteil enthalten.';
+ const cerealsAt=(k,scope,index)=>scope?.areas?scope.cereals?.[index]:window.CerealCounts?.[scope+k]?.[index];
+ add(crop,'cerealArable','Getreide (ohne Mais) / Ackerkulturen im WSG','% der kartierten Ackerkulturen im WSG',[20,40,60,80],2025,
+   (s,z,rows,k,scope)=>pct(cerealsAt(k,scope,0),z[1]),cerealsHint+' '+mapped);
+ add(crop,'cerealWSG','Getreide (ohne Mais) / gesamte WSG-Fläche','% der WSG',[5,10,20,40],2025,
+   (s,z,rows,k,scope)=>z[1]?pct(cerealsAt(k,scope,0),z[0]):null,cerealsHint+' Bezugsfläche einschließlich nicht klassifizierter Zellen.');
  for(const [key,label,ix] of [['wheat','Winterweizen',2],['roots','Kartoffeln, Zuckerrüben und Raps',0],['potato','Kartoffeln',3],['beet','Zuckerrüben',4],['rape','Raps',5]]){
   const n=z=>ix?z[ix]:z[3]+z[4]+z[5];
   for(const total of [false,true])add(crop,key+(total?'WSG':'Arable'),label+(total?' / gesamte WSG-Fläche':' / Ackerkulturen im WSG'),total?'% der WSG':'% der kartierten Ackerkulturen im WSG',ix===2&&!total?[10,20,30,40]:share,2025,
@@ -62,6 +68,7 @@
    return pct(get('ARABLE'),get('TOTAL'));
   },'Ackerfläche geteilt durch die gesamte ausgewählte Gebietsfläche im Kreis. Überschneidungen zählen einmal.');
   for(const [key,title,unit,n,d,bins,year,brief] of [
+   ['cerealArable','Getreide (ohne Mais)','% der kartierten Ackerkulturen',null,0,[20,40,60,80],2025,'Getreide (ohne Mais) am Acker'],
    ['wheatArable','Winterweizen','% der kartierten Ackerkulturen',1,0,[10,20,30,40],2025,'Winterweizen am Acker'],
    ['rootsArable','Kartoffeln, Zuckerrüben und Raps','% der kartierten Ackerkulturen',2,0,share,2025,'Hackfrüchte und Raps am Acker'],
    ['risk','Hohe Wassererosionsgefahr','% des auswertbaren Ackers',6,5,cuts,'DLR 2025 / BGR','Acker mit hoher Erosionsgefahr'],
@@ -80,8 +87,9 @@
    if(index){
     add(group,code,title+tag,unit,bins,year,(s,z,rows,k,scope)=>{
      const v=dataset(k,scope);
+     if(key==='cerealArable')return v?pct(cerealsAt(k,scope,index),v[0]):null;
      return !v?null:d===null?(v[n]?v[n]/100:null):pct(v[n],v[d]);
-    },'Bezugsfläche · '+b.name+'. '+(key.startsWith('fus')?'Historische Gefährdung, keine aktuelle Vorhersage. ':key==='clay'?'Tonreiche Oberböden als Näherung für schwere Böden. ':key==='risk'?'Potenzielle Erosion ab 15 t/ha im Jahr. ':'')+'Kleine Bezugsflächen und Datenabdeckung beachten.');
+    },'Bezugsfläche · '+b.name+'. '+(key==='cerealArable'?cerealsHint+' ':key.startsWith('fus')?'Historische Gefährdung, keine aktuelle Vorhersage. ':key==='clay'?'Tonreiche Oberböden als Näherung für schwere Böden. ':key==='risk'?'Potenzielle Erosion ab 15 t/ha im Jahr. ':'')+'Kleine Bezugsflächen und Datenabdeckung beachten.');
    }
    // Apply the aligned five-cell soil grid to the original WSG indicators, too.
    if(!index&&/^(risk|clay|eitherRisk)/.test(code))getters[code]=(s,z,rows,k,scope)=>{
@@ -93,7 +101,7 @@
    specs[code].areaMetric=key;
   }
   for(const name of ['risk','clay','eitherRisk'])related[b.keys[name]]=[b.keys[name+'Cover'],b.keys.cropArea];
-  for(const name of ['wheatArable','rootsArable'])related[b.keys[name]]=[b.keys.cropArea];
+  for(const name of ['cerealArable','wheatArable','rootsArable'])related[b.keys[name]]=[b.keys.cropArea];
   related[b.keys.fusDensityWheat]=[b.keys.fusDensityWheatCover,b.keys.fusDensityBase];
   if(b.share)specs[b.land].brief='Ackeranteil an der Gebietsfläche'+tag;
  }
@@ -178,7 +186,7 @@
  ${Farm.methods}
  <p>Die Farbe stellt jeweils einen Wert für den ganzen Kreis dar. Filter lassen sich unabhängig davon kombinieren. Die Klassengrenzen dienen der Darstellung. Schraffur bedeutet fehlende oder räumlich nicht vergleichbare Daten.</p>
  <p><b>Acker und Schutzflächen.</b> Die Flächenbilanz verwendet die gewählte Datengrundlage. „In Natur- oder Wasserschutzgebieten“ zählt die Vereinigung von NSG und WSG, die Schnittmenge nur einmal. FFH und Vogelschutz sind getrennt auswählbar. Ihre Anteile können sich überlappen. Für WSG gelten die Schutzgebiete der jeweiligen Kartenansicht mit allen verfügbaren Zonen zusammen. Auch ${link(3)} behandelt die Zonen gemeinsam. Die Studie ersetzt hier keine amtlichen Grenzen. Ein Schutzgebiet ist kein Nachweis für das tatsächliche Einzugsgebiet eines Brunnens.</p>
- <p><b>Kulturen im Wasserschutzgebiet (WSG).</b> Eigene Verschneidung der unvereinfachten WSG je Kreis mit ${link(0)} (CC BY 4.0, ${link(1)}, ${link(2)}). Maßgeblich ist der Mittelpunkt der 10-m-Zelle. 100 Zellen entsprechen ungefähr einem Hektar. Winterweizen hat Code 11, Kartoffeln 50, Zuckerrüben 60 und Raps 71. Die Summe der letzten drei zählt jede Zelle einmal.</p>
+ <p><b>Kulturen im Wasserschutzgebiet (WSG).</b> Eigene Verschneidung der unvereinfachten WSG je Kreis mit ${link(0)} (CC BY 4.0, ${link(1)}, ${link(2)}). Maßgeblich ist der Mittelpunkt der 10-m-Zelle. 100 Zellen entsprechen ungefähr einem Hektar. Getreide ohne Mais umfasst die Klassen 11–14 und 21–23. Winterweizen hat Code 11, Kartoffeln 50, Zuckerrüben 60 und Raps 71. Die Summe der letzten drei zählt jede Zelle einmal.</p>
  <p>„Gesamte WSG-Fläche“ schließt alle Rasterzellen im WSG ein, auch nicht klassifizierte. „Ackerkulturen im WSG“ umfasst die DLR-Klassen 11–14, 21–23, 30, 40–42, 50, 60, 71, 72, 84 und 120. Grünland, Dauerkulturen und sonstige oder unbekannte Nutzung bleiben dabei außen vor. Diese Näherung bleibt unabhängig von LBM und FIONA. Ohne kartierte Ackerkulturen bleibt der Kulturanteil offen. Satellitenklassifikationen können Kulturen verwechseln. Bei kleinen Flächen die Hektarzahl mitprüfen. Keine Aussage zu einzelnen Schlägen oder zum Einsatz von Pflanzenschutzmitteln (PSM).</p>
  <p><b>Boden und Erosion.</b> Eigene Auswertung von ${link(4)} und ${link(5)}, © BGR, Hannover, 2024. Je Legendeneinheit (GEN_ID) gilt das flächenstärkste Ackerprofil mit mineralischer Bodenart im obersten Horizont, bei Gleichstand die niedrigere Bodenformnummer. Bodenarten mit T am Anfang dienen als enge Näherung für schwere Böden. Das ist eine Arbeitsdefinition und keine Messung am Schlag.</p>
  <p>${link(6)}, © BGR, Hannover. Potenzielle Wassererosion ab der Klasse „hoch“ (≥ 15 t/ha im Jahr). Auswertung der Kartenklassen im 250-m-Raster, Klima 1961–1990, CORINE 2006. Für die Verknüpfung mit den DLR-Zellen wurden beide Standortkarten auf ein gemeinsames 50-m-Raster übertragen (Zellmittelpunkt, nächstgelegene Klasse). Die räumliche Aussagekraft bleibt durch die ursprünglichen Übersichtskarten begrenzt. Die Übersichtsebene zur Orientierung kann gröber dargestellt sein. Die Anteile beziehen sich auf die jeweils auswertbaren kartierten Ackerkulturen im WSG. Für „oder“ müssen beide Standortwerte vorliegen. Jede betroffene Zelle zählt einmal. Der jeweilige Abdeckungswert zeigt die Größe der Datenlücke.</p>

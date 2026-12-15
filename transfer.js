@@ -8,7 +8,7 @@ const specs={
  arableShare:{title:'Ackerland / Kreisfläche',unit:'%',bins:[10,20,35,50],year:2021},
  overlapShare:{title:'Ackerland in Natur- ∩ Wasserschutzgebiet',unit:'% des Ackerlands',bins:[.1,1,3,7],year:2021},
  overlapHa:{title:'Ackerland in Natur- ∩ Wasserschutzgebiet · ha',unit:'ha',bins:[10,100,500,1500],year:2021},
- grain:{title:'Getreideanteil am Ackerland',unit:'%',bins:[25,40,55,70],year:2020},
+ grain:{title:'Getreide inkl. Körnermais und CCM / Ackerland',unit:'%',bins:[25,40,55,70],year:2020},
  maize:{title:'Maisanteil am Ackerland',unit:'%',bins:[5,15,25,40],year:2020},
  grainMaize:{title:'Getreide + Silomais / Ackerland',unit:'%',bins:[40,55,70,85],year:2020},
  density:{title:'Bevölkerungsdichte',unit:'EW/km²',bins:[75,150,300,1000],year:2023},

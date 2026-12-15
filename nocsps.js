@@ -15,6 +15,7 @@
   const rows=[];
   const add=(slot,key,name,side,description,unit='%',group='area')=>rows.push([key,name,side,description,unit,slot,group]);
   add('land',k.land,'Ackerflächenanteil','min','Ackerfläche geteilt durch die gesamte gewählte Bezugsfläche im Kreis. Grundlage gemäß Auswahl unter Landwirtschaft.');
+  add('cereals',k.cerealArable,'Getreide (ohne Mais)','min','Winter- und Sommergetreide einschließlich Winterweizen an allen kartierten Ackerkulturen der Bezugsfläche (DLR 2025). Mais bleibt im Nenner. Bei Auswahl beider Kriterien gelten beide Mindestanteile getrennt.');
   add('wheat',k.wheatArable,'Winterweizen','min','Anteil von Winterweizen an den kartierten Ackerkulturen in der Bezugsfläche (DLR 2025).');
   add('roots',k.rootsArable,'Hackfrüchte + Raps','max','Kartoffeln, Zuckerrüben und Raps zusammen an den kartierten Ackerkulturen in der Bezugsfläche (DLR 2025).');
   if(combined)add('eitherRisk',k.eitherRisk,'Erosion oder schwerer Boden','max','Anteil mit hoher Erosionsgefahr oder tonreichem Oberboden am beidseitig bewerteten Acker. Überschneidungen zählen einmal.');
@@ -260,7 +261,7 @@
    level=Math.max(0,demo);preset.value=String(level);
    mount();
    if(demo!==-1){
-    for(const f of fields)f.check.checked=f.slot!=='land';
+    for(const f of fields)f.check.checked=f.slot!=='land'&&f.slot!=='cereals';
     apply(false,false);return;
    }
   }
@@ -342,7 +343,7 @@
   if(updates.length)search.setRules(updates);
  }
  window.NocsPanel={sync,changeLevel,
-  profileKeys:()=>[basis.land,basis.share,basis.keys.wheatArable].filter(Boolean),
+  profileKeys:()=>[basis.land,basis.share,basis.keys.cerealArable,basis.keys.wheatArable].filter(Boolean),
   restoreArea:(id,previous)=>{
    const b=bases.find(x=>x.id===id)||bases[0];
    selectArea(b.id,previous.some(r=>r.key===b.keys.eitherRisk));

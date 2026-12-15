@@ -12,15 +12,15 @@ window.Municipal=(()=>{
  }
  async function load(){
   if(atlas)return atlas;
-  const [shapes,values,cereals]=await Promise.all([
+  const [shapes,values,baking]=await Promise.all([
     Promise.all(Array.from({length:8},(_,i)=>unpack(i))),
     Promise.all(Array.from({length:3},(_,i)=>unpack('werte'+i))),
-    unpack('getreide')
+    unpack('backgetreide')
   ]);
   const data=MunicipalData.build(window.ATLAS_DE,shapes.flat(),values.flat());
   for(const c of data.counties){
-   c.cereals=cereals[c.ags];
-   if(c.cereals?.length!==4)throw Error('Unvollständige Getreidedaten.');
+   c.baking=baking[c.ags];
+   if(c.baking?.length!==4||c.baking.some(row=>row.length!==5))throw Error('Unvollständige Getreidedaten.');
   }
   atlas=data;
   return atlas;

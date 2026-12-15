@@ -15,8 +15,10 @@
   const rows=[];
   const add=(slot,key,name,side,description,unit='%',group='area')=>rows.push([key,name,side,description,unit,slot,group]);
   add('land',k.land,'Ackerflächenanteil','min','Ackerfläche geteilt durch die gesamte gewählte Bezugsfläche im Kreis. Grundlage gemäß Auswahl unter Landwirtschaft.');
-  add('cereals',k.cerealArable,'Getreide (ohne Mais)','min','Winter- und Sommergetreide einschließlich Winterweizen an allen kartierten Ackerkulturen der Bezugsfläche (DLR 2025). Mais bleibt im Nenner. Bei Auswahl beider Kriterien gelten beide Mindestanteile getrennt.');
+  add('bread',k.breadArable,'Weizen + Winterroggen','min','Winterweizen, Sommerweizen und Winterroggen zusammen am kartierten Acker. Die Mischklasse für Dinkel und Triticale bleibt außen vor.');
   add('wheat',k.wheatArable,'Winterweizen','min','Anteil von Winterweizen an den kartierten Ackerkulturen in der Bezugsfläche (DLR 2025).');
+  add('rye',k.ryeArable,'Winterroggen','min','Anteil von Winterroggen an den kartierten Ackerkulturen der Bezugsfläche (DLR 2025).');
+  add('speltMix',k.speltMixArable,'Winterdinkel + Triticale','min','Gemeinsame DLR-Klasse 14. Dinkel allein lässt sich daraus nicht bestimmen. Reine Winterdinkelflächen für zehn bayerische Landkreise unter Landwirtschaft → Kulturen & Betriebe im Kreis.');
   add('roots',k.rootsArable,'Hackfrüchte + Raps','max','Kartoffeln, Zuckerrüben und Raps zusammen an den kartierten Ackerkulturen in der Bezugsfläche (DLR 2025).');
   if(combined)add('eitherRisk',k.eitherRisk,'Erosion oder schwerer Boden','max','Anteil mit hoher Erosionsgefahr oder tonreichem Oberboden am beidseitig bewerteten Acker. Überschneidungen zählen einmal.');
   else{
@@ -85,6 +87,8 @@
     <li>„Ackerflächenanteil“ bezieht sich auf die gewählte Gebietsfläche. „Kreisacker“ bezieht sich auf das gesamte Ackerland im Kreis.</li>
     <li>Kulturen und Boden beziehen sich auf kartierte Ackerkulturen, Fusarien auf bewerteten Winterweizen. Ohne Bezugsfläche kein Wert.</li>
     <li>Die Gebietswahl ändert die Quartile der Anbaukriterien. Eigene Grenzwerte bleiben erhalten.</li>
+    <li>Weizen + Winterroggen umfasst Winterweizen, Sommerweizen und Winterroggen. Bei zusätzlicher Einzelwahl gelten beide Mindestanteile.</li>
+    <li>Winterdinkel und Triticale sind in der DLR-Karte nur gemeinsam erfasst. Keine Aussage über die Backqualität.</li>
     <li>Treffer nur bei Erfüllung aller angehakten Kriterien</li>
     <li>≥ mindestens · ≤ höchstens · &gt; mehr als</li>
     <li>Je Filter zählt der Anteil der Kreise, die diese einzelne Grenze erfüllen. Bei mehreren Filtern bleiben nur die gemeinsamen Treffer.</li>
@@ -119,7 +123,7 @@
   if(group==='county'&&definitions[index-1][6]!=='county')list.insertAdjacentHTML('beforeend','<div class="no-extra-title">'+(D.municipal?'Gesamte Gemeinde und Kreiswerte':'Gesamter Kreis')+'</div>');
   const row=document.createElement('div');row.className='no-rule';
   const label='<label for="no-'+key+'">'+name+'</label>';
-  row.innerHTML=`<input type="checkbox" id="no-${key}" aria-label="${name}"><div class="no-name">${label}${slot==='fus'?'<span>0 % = gering oder mittel</span>':key==='farmAPct'?'<span>Wirkstoffe + rM/xM &gt; 0,1 µg/l</span>':''}<small hidden></small></div>
+  row.innerHTML=`<input type="checkbox" id="no-${key}" aria-label="${name}"><div class="no-name">${label}${slot==='speltMix'?'<span>Nur gemeinsam erfasst</span>':slot==='fus'?'<span>0 % = gering oder mittel</span>':key==='farmAPct'?'<span>Wirkstoffe + rM/xM &gt; 0,1 µg/l</span>':''}<small hidden></small></div>
    <select class="no-dir" aria-label="Grenzrichtung für ${name}">${side==='gt'?'<option value="gt">&gt;</option>':''}<option value="min">≥</option><option value="max">≤</option></select>
    <div class="no-stepper">
     <input type="text" role="spinbutton" aria-valuemin="0" inputmode="decimal" autocomplete="off" maxlength="24">
@@ -262,7 +266,7 @@
    level=Math.max(0,demo);preset.value=String(level);
    mount();
    if(demo!==-1){
-    for(const f of fields)f.check.checked=f.slot!=='land'&&f.slot!=='cereals';
+    for(const f of fields)f.check.checked=!['land','bread','rye','speltMix'].includes(f.slot);
     apply(false,false);return;
    }
   }
@@ -344,7 +348,7 @@
   if(updates.length)search.setRules(updates);
  }
  window.NocsPanel={sync,changeLevel,
-  profileKeys:()=>[basis.land,basis.share,basis.keys.cerealArable,basis.keys.wheatArable].filter(Boolean),
+  profileKeys:()=>[basis.land,basis.share,basis.keys.breadArable,basis.keys.wheatArable,basis.keys.ryeArable,basis.keys.speltMixArable].filter(Boolean),
   restoreArea:(id,previous)=>{
    const b=bases.find(x=>x.id===id)||bases[0];
    selectArea(b.id,previous.some(r=>r.key===b.keys.eitherRisk));

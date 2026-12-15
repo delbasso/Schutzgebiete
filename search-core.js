@@ -28,7 +28,7 @@
  function status(rules,get){
   let unknown=false;
   for(const r of rules){const v=get(r.key);
-   if(v==null||!Number.isFinite(v)){unknown=true;continue}
+   if(v==null||!Number.isFinite(v)){if(r.key==='overallRank')return 'outside';unknown=true;continue}
    if((r.min!==null&&(r.strictMin?v<=r.min:v<r.min))||(r.max!==null&&v>r.max))return 'outside';
   }
   return unknown?'unknown':'match';

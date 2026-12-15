@@ -74,6 +74,10 @@ function updateBase(){
 
 function compute(){const v=C.validate(rows,specs);const all=GeoScope.counties().map(c=>({c,status:v.valid?C.status(v.rules,k=>val(c,k)):'draft'}));return {...v,all,matching:all.filter(x=>x.status==='match'),unknown:all.filter(x=>x.status==='unknown')}}
 function drawRows(){
+ const ranked=rows.some(row=>row.key==='overallRank');
+ if(ranked&&!drawRows.wasRanked){sortKey='overallRank';descending=false;resultMode='match';page=0}
+ if(!ranked&&sortKey==='overallRank'){sortKey='name';descending=false}
+ drawRows.wasRanked=ranked;
  ui.querySelectorAll('.search-rule').forEach(el=>el.remove());
  restore.hidden=!previous.length||!!rows.length;
  restore.textContent='Letzte Filter laden ('+previous.length+')';
@@ -84,6 +88,7 @@ function mapOutlines(){
  const svg=$('map');svg.querySelector('#searchOutlines')?.remove();const g=svgEl('g',{id:'searchOutlines','pointer-events':'none'});
  const active=report.valid&&report.rules.length>0;
  if(active)g.setAttribute('data-active','true');
+ const ranked=active&&report.rules.some(r=>r.key==='overallRank');
  if(active&&report.unknown.length){
   const defs=svgEl('defs'),pattern=svgEl('pattern',{id:'searchMissing',width:5,height:5,patternUnits:'userSpaceOnUse'});
   pattern.append(svgEl('rect',{width:5,height:5,fill:matchStyle.fill,'fill-opacity':matchStyle.opacity/100*matchStyle.openRatio}),
@@ -95,7 +100,7 @@ function mapOutlines(){
    const attrs={d:x.c.path,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'};
    if(match){
     g.append(svgEl('path',{...attrs,fill:'none',stroke:'#fff','stroke-width':4.5,'stroke-linejoin':'round'}),
-     svgEl('path',{...attrs,fill:matchStyle.fill,'fill-opacity':matchStyle.opacity/100,stroke:matchStyle.stroke,'stroke-width':2.5,'stroke-linejoin':'round','data-search-match':x.c.id}));
+     svgEl('path',{...attrs,fill:matchStyle.fill,'fill-opacity':matchStyle.opacity/100,stroke:matchStyle.stroke,'stroke-width':2.5,'stroke-linejoin':'round','data-search-match':x.c.id,...(ranked&&!D.municipal?{'data-place-rank':val(x.c,'overallRank'),'data-at':x.c.anchor.join(',')}:{})}));
    }else if(x.status==='unknown')g.append(svgEl('path',{...attrs,fill:'url(#searchMissing)',stroke:matchStyle.openStroke,'stroke-width':1.2,'stroke-dasharray':'4 2','data-search-unknown':x.c.id}));
   }
   if(marked)g.append(svgEl('path',{d:x.c.path,fill:'none',stroke:'#9a6018','stroke-width':2.8,'stroke-dasharray':'5 3','vector-effect':'non-scaling-stroke','data-search-saved':x.c.id}));
@@ -185,13 +190,13 @@ $('searchBody').addEventListener('change',e=>{if(e.target.id==='searchResultMode
 function exportData(){report=compute();return {scope:GeoScope.name(),definition:definition().title,valid:report.valid,rules:report.valid?report.rules.map(r=>({...r,title:specs[r.key].title,unit:specs[r.key].unit,year:T.metricYear(r.key),label:ruleText(r)})):[],matches:report.valid&&report.rules.length?report.matching.length:null,unknown:report.unknown.length,saved:report.all.filter(x=>saved.has(T.cid(x.c.id))).map(x=>({id:x.c.id,name:name(x.c)}))}}
 function exportLines(){const d=exportData();if(!$('showSaved').checked)d.saved=[];if(!d.rules.length&&!d.saved.length)return [];return [d.rules.length?`Umrandung: ${d.matches} ${D.municipal?'Gemeinden':'Kreise'} erfüllen alle ${d.rules.length} Grenzen · ${d.unknown} mit offenen Daten.`:d.valid?'Keine Suchgrenzen gesetzt.':'Filter unvollständig – keine Treffer markiert.',...(d.saved.length?[`Gestrichelt: ${d.saved.length} gemerkte ${D.municipal?'Gemeinden':'Kreise'} in dieser Ansicht.`]:[]),...d.rules.map(r=>r.label)]}
 const oldRefresh=T.refresh,oldMethods=T.methodsHTML,oldExport=T.exportInfo;
-T.refresh=()=>{oldRefresh();refresh()};T.methodsHTML=()=>`<h3>Eigene Kriterien und Regionenvergleich</h3><p>In den Themenfiltern werden Quartile je Kriterium aus allen vorhandenen Kreiswerten der gewählten Gebietskulisse ohne Vorfilter berechnet. Die sortierten Werte werden an den gerundeten Rangpositionen für 25, 50 und 75 Prozent geteilt. Unten und oben bleibt je eine Grenze offen. Unter vier gültigen Werten stehen nur freie Grenzen zur Verfügung. Bei Gebietswechsel werden Quartile neu bestimmt, freie Grenzen bleiben fest. Gleiche Werte an den Grenzen können mehreren Quartilen angehören. Alle Grenzen gelten gleichzeitig. ≥ und ≤ schließen den Grenzwert ein, > schließt ihn aus. Die bundesweiten NOcsPS-Quartile sind separat erläutert. Es gibt keine Gewichtung und keinen Gesamtscore. Ein Kreis mit mindestens einer nachweislich verletzten Grenze liegt außerhalb der Auswahl. Wenn keine bekannte Grenze verletzt wird, aber ein benötigter Wert fehlt, steht er unter „Offene Daten“. Sortierung und Farbgebung verändern die Filter nicht. Verglichen wird innerhalb der aktuellen Ansicht und Datengrundlage; ein Wechsel berechnet die Ergebnisse neu. Merkliste und letzte Grenzwerte bleiben im Browser gespeichert. Die Karte startet ohne aktive Filter. Über „Orientierung“ lassen sich die letzten Filter wieder laden. Die Standortkarten dienen der Orientierung. Für die Ährenfusariose gibt es zusätzlich filterbare Flächenanteile im Kreis und auf Winterweizen im Wasserschutzgebiet.</p>`+oldMethods();T.exportInfo=()=>({...oldExport(),search:exportData()});
+T.refresh=()=>{oldRefresh();refresh()};T.methodsHTML=()=>`<h3>Eigene Kriterien und Regionenvergleich</h3><p>In den Themenfiltern werden Quartile je Kriterium aus allen vorhandenen Kreiswerten der gewählten Gebietskulisse ohne Vorfilter berechnet. Die sortierten Werte werden an den gerundeten Rangpositionen für 25, 50 und 75 Prozent geteilt. Unten und oben bleibt je eine Grenze offen. Unter vier gültigen Werten stehen nur freie Grenzen zur Verfügung. Bei Gebietswechsel werden Quartile neu bestimmt, freie Grenzen bleiben fest. Gleiche Werte an den Grenzen können mehreren Quartilen angehören. Alle Grenzen gelten gleichzeitig. ≥ und ≤ schließen den Grenzwert ein, > schließt ihn aus. Die bundesweiten NOcsPS-Quartile sind separat erläutert. Der Gesamtplatz bezieht sich auf die feste bundesweite Rangliste. Zusätzliche Filter verändern den Platz nicht. Ein Kreis mit mindestens einer nachweislich verletzten Grenze liegt außerhalb der Auswahl. Wenn keine bekannte Grenze verletzt wird, aber ein benötigter Wert fehlt, steht er unter „Offene Daten“. Sortierung und Farbgebung verändern die Filter nicht. Verglichen wird innerhalb der aktuellen Ansicht und Datengrundlage; ein Wechsel berechnet die Ergebnisse neu. Merkliste und letzte Grenzwerte bleiben im Browser gespeichert. Die Karte startet ohne aktive Filter. Über „Orientierung“ lassen sich die letzten Filter wieder laden. Die Standortkarten dienen der Orientierung. Für die Ährenfusariose gibt es zusätzlich filterbare Flächenanteile im Kreis und auf Winterweizen im Wasserschutzgebiet.</p>`+oldMethods();T.exportInfo=()=>({...oldExport(),search:exportData()});
 function changeLevel(){
  storageKey=D.municipal?'schutzgebiete-municipal-search-v1':'schutzgebiete-region-search-v1';
  readSelection();page=0;baseStamp='';dialogMode='results';resultMode='match';
  $('showSaved').checked=false;
 }
-window.RegionSearch={changeLevel,setRules,showMatches:()=>{resultMode='match';open('results')},update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
+window.RegionSearch={showRanking:()=>{sortKey='overallRank';descending=false;resultMode='match';page=0;open('results')},changeLevel,setRules,showMatches:()=>{resultMode='match';open('results')},update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
 window.addEventListener('atlascontext',refresh);
 drawRows();refresh();
 

@@ -81,6 +81,10 @@
    if(n.length)list.push(title+' · '+n.join(' / '));
    else if(main)list.push(title+(errors.has(key(k))?' · Namen nicht geladen':layers.has(key(k))?'':' · Namen laden …'));
   }
+  if($('rankOn')?.checked){
+   const item=window.CountyRanking[(c.parent||c).id.slice(-5)];
+   list.unshift(item?'Gesamtplatz '+item[0]+' · Ø Rang '+item[1].toLocaleString('de-DE')+(item[2]?' · PSM fehlt, mit 0 gewertet':''):'Ohne Gesamtplatz');
+  }
   label.textContent=[c.name+' · '+c.kind,...list].join('\n');
   label.hidden=false;
  }

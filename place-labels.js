@@ -64,7 +64,9 @@ window.PlaceLabels = (() => {
  function draw(svg,{data,transform,view,enabled,counties=[],selected=null,exportSize=null,visibleIds=null}){
   svg.querySelector('[data-layer="cities"]')?.remove();
   svg.querySelector('[data-layer="countyNames"]')?.remove();
-  if(!enabled&&!counties.length)return;
+  svg.querySelector('[data-layer="rankNumbers"]')?.remove();
+  const ranking=[...svg.querySelectorAll('[data-place-rank]')].sort((a,b)=>a.dataset.placeRank-b.dataset.placeRank);
+  if(!enabled&&!counties.length&&!ranking.length)return;
   const rect=exportSize?{width:exportSize[0],height:exportSize[1]}:svg.getBoundingClientRect(), scale=Math.min(rect.width/view[2],rect.height/view[3]);
   if(!Number.isFinite(scale)||scale<=0)return;
   const reserved=[];
@@ -72,6 +74,23 @@ window.PlaceLabels = (() => {
    const r=el.getBoundingClientRect();if(r.width&&r.height)reserved.push([r.left-rect.left,r.top-rect.top,r.right-rect.left,r.bottom-rect.top]);
   }
   const insert=g=>svg.insertBefore(g,svg.querySelector('#transferPoints,#stateFocus'));
+  if(ranking.length){
+   const group=document.createElementNS(NS,'g');
+   group.setAttribute('data-layer','rankNumbers');group.setAttribute('pointer-events','none');
+   for(const node of ranking){
+    const rank=node.dataset.placeRank,[x,y]=node.dataset.at.split(',').map(Number);
+    const px=(rect.width-view[2]*scale)/2+(x-view[0])*scale,py=(rect.height-view[3]*scale)/2+(y-view[1])*scale;
+    const font=exportSize?15:11,half=(rank.length*.32+.35)*font,h=font*.82;
+    const box=[px-half-1,py-h-1,px+half+1,py+h+1];
+    if(box[0]<0||box[1]<0||box[2]>rect.width||box[3]>rect.height||reserved.some(b=>overlaps(box,b)))continue;
+    reserved.push(box);
+    const badge=document.createElementNS(NS,'rect'),num=document.createElementNS(NS,'text');
+    for(const [k,v] of Object.entries({x:x-half/scale,y:y-h/scale,width:2*half/scale,height:2*h/scale,rx:h*.7/scale,fill:'#064859',stroke:'#fff','stroke-width':1/scale}))badge.setAttribute(k,v);
+    for(const [k,v] of Object.entries({x,y:y+font*.34/scale,'font-size':font/scale,'text-anchor':'middle','font-weight':700,'font-family':'Arial, sans-serif',fill:'#fff'}))num.setAttribute(k,v);
+    num.textContent=rank;group.append(badge,num);
+   }
+   insert(group);
+  }
   const showPlaces=enabled&&data?.cities&&transform?.origin;
   const cities=showPlaces?(visibleIds?data.cities.filter(c=>visibleIds.has(String(c[0]))):data.cities):[];
   const measure=(name,font)=>{ctx.font=`600 ${font}px Arial, sans-serif`;return ctx.measureText(name).width;};

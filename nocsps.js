@@ -63,6 +63,15 @@
   <div class="card-content">
    <div class="no-result"><strong id="noCount" role="status"></strong></div>
    <div id="noScope"></div>
+   <div class="rank-filter">
+    <div><label><input id="rankOn" type="checkbox"> Gesamtplatz</label>
+     <input id="rankFrom" type="number" min="1" max="176" step="1" value="1" aria-label="Gesamtplatz von">
+     <span>bis</span><input id="rankTo" type="number" min="1" max="176" step="1" value="176" aria-label="Gesamtplatz bis">
+    </div>
+    <div id="rankActions" hidden><button type="button" class="text-btn" id="rankFull">Alle Plätze</button><button type="button" class="text-btn" id="rankTable">Rangliste ↗</button></div>
+    <small id="rankHelp" hidden></small>
+    <div id="filter-overallRank" hidden></div>
+   </div>
    <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche">
     ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
    </select><div class="no-actions"><button type="button" id="noAll">Alle ${definitions.length}</button><button type="button" id="noClear">Abwählen</button></div></div>
@@ -75,6 +84,7 @@
    <small id="noHint">WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet</small>
    <details class="no-info"><summary>Grenzen und Bezugsflächen</summary>
    <ul class="no-summary">
+    <li>Gesamtplatz · feste Rangfolge von 176 Kreisen. Fünf gleich gewichtete Ränge für Acker im WSG (ha), Weizen und Winterroggen am WSG-Acker, PSM-Messstellenanteil, Einkommen pro Kopf und Bevölkerungsdichte. Fehlende PSM-Anteile zählen als 0. Nur vollständig bewerteter Winterweizen im WSG mit JKI-Klasse 1 oder 2. Die übrigen Filter schränken die Liste weiter ein.</li>
     <li>Bezugsfläche je Kreis. Wasser- oder Naturschutzgebiete umfasst beide Gebietstypen, Überschneidungen nur einmal.</li>
     <li>„Ackerflächenanteil“ bezieht sich auf die gewählte Gebietsfläche. „Kreisacker“ bezieht sich auf das gesamte Ackerland im Kreis.</li>
     <li>Kulturen beziehen sich auf kartierte Ackerkulturen, Fusarien auf bewerteten Winterweizen. Ohne Bezugsfläche kein Wert.</li>
@@ -101,6 +111,18 @@
  keyBox.addEventListener('keydown',e=>{if(e.key==='Escape'){keyBox.open=false;keyBox.firstElementChild.focus()}});
  document.querySelector('.map-wrap').append(keyBox);
  const preset=$('noPreset'),list=$('noRules');
+ const rankOn=$('rankOn'),rankFrom=$('rankFrom'),rankTo=$('rankTo');
+ function applyRank(){
+  const min=rankFrom.valueAsNumber,max=rankTo.valueAsNumber;
+  const bad=rankOn.checked&&(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>176||min>max);
+  for(const el of [rankFrom,rankTo])el.setAttribute('aria-invalid',String(bad));
+  if(bad){$('rankHelp').hidden=false;$('rankHelp').textContent='Ganze Plätze von 1 bis 176. Untergrenze zuerst. Die letzte gültige Auswahl bleibt sichtbar.';return}
+  search.setRules([{key:'overallRank',min,max,remove:!rankOn.checked}]);
+ }
+ rankOn.onchange=applyRank;
+ for(const el of [rankFrom,rankTo])el.oninput=()=>{rankOn.checked=true;applyRank()};
+ $('rankFull').onclick=()=>{rankFrom.value=1;rankTo.value=176;rankOn.checked=true;applyRank()};
+ $('rankTable').onclick=()=>search.showRanking();
  let source=[],level=0;
  const decimal=v=>String(v).replace('.',',');
  const quartile=side=>level===1?'median':(side==='min')===(level===0)?'q25':'q75';
@@ -245,7 +267,7 @@
  preset.onchange=choosePreset;
  $('noZero').onclick=()=>{preset.value='custom';choosePreset()};
  $('noAll').onclick=()=>apply(true);
- $('noClear').onclick=()=>search.setRules(fields.map(f=>({key:f.key,remove:true})));
+ $('noClear').onclick=()=>search.setRules([...fields.map(f=>({key:f.key,remove:true})),{key:'overallRank',remove:true}]);
  $('noExtras').onclick=e=>{if(e.target.dataset.extra)TopicCards.reveal(e.target.dataset.extra)};
  let lastReport;
  function sync(rows,report){
@@ -254,6 +276,7 @@
    started=true;
    level=Math.max(0,demo);preset.value=String(level);
    mount();
+   if(location.hash==='#gesamtplatz'){search.setRules([{key:'overallRank',min:1,max:176}],false);return}
    if(demo!==-1){
     for(const f of fields)f.check.checked=['hectares','bread','fus','perHead','density','farmAPct'].includes(f.slot);
     apply(false,false);return;
@@ -299,10 +322,17 @@
    f.updateStepper();
    f.note.hidden=!hint;chip(f.note,hint);
   }
-  const others=rows.filter(r=>!fields.some(f=>f.key===r.key));
+  const ranked=rows.find(r=>r.key==='overallRank');
+  rankOn.checked=!!ranked;
+  $('rankActions').hidden=$('rankHelp').hidden=!ranked;
+  if(ranked){
+   rankFrom.value=ranked.min;rankTo.value=ranked.max;
+   $('rankHelp').textContent=(D.municipal?'Platz des zugehörigen Kreises. ':'Bundesweit · Fusarien höchstens mittel. ')+(rows.length>1?'Weitere Filter aktiv.':'Gleichstände teilen sich einen Platz.');
+  }
+  const others=rows.filter(r=>r.key!=='overallRank'&&!fields.some(f=>f.key===r.key));
   $('noExtras').hidden=!others.length;
   $('noExtras').innerHTML=others.length?'Weitere Filter: '+others.map(r=>'<button class="text-btn" type="button" data-extra="'+esc(r.key)+'">'+esc(T.specs[r.key].title)+' ↗</button>').join(''):'';
-  $('noClear').disabled=!fields.some(f=>f.check.checked);
+  $('noClear').disabled=!ranked&&!fields.some(f=>f.check.checked);
   chip($('noBasis'),preset.value==='custom'?'':[
    '≥ obere 75 % · ≤ untere 75 %',
    '≥ obere Hälfte · ≤ untere Hälfte',
@@ -317,7 +347,7 @@
    keyBox.lastElementChild.innerHTML='<table aria-label="Aktive Kriterien"><tbody>'+key.entries.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+esc(r.value)+'</td></tr>').join('')+'</tbody></table>'+
     key.notes.map(note=>'<small>'+esc(note)+'</small>').join('');
   }else keyBox.open=false;
-  if($('labels').checked||$('cities').checked)drawCities();
+  drawCities();
  }
  function changeLevel(){
   const old=fields,manual=new Set(old.filter(f=>level===null||f.dir.value!==f.side||C.number(f.val.value)!==C.number(suggest(f.key,f.side))).map(f=>f.key));
@@ -343,7 +373,7 @@
    selectArea(b.id);
   },
   reset:()=>{
-  level=0;preset.value='0';
+  rankFrom.value=1;rankTo.value=176;level=0;preset.value='0';
   selectArea('WSG');
  }};
  search.update();

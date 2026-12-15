@@ -174,6 +174,7 @@ function criteriaKey(rules){
  };
  const number=v=>v.toLocaleString('de-DE',{maximumFractionDigits:9});
  const entries=rules.map(({key,min,max,strictMin})=>{
+  if(key==='overallRank')return {label:D.municipal?'Gesamtplatz des Kreises':'Gesamtplatz',value:min===max?String(min):min+'–'+max};
   const spec=window.Transfer.specs[key];
   const value=strictMin?'> '+number(min)+(max!=null?' bis ≤ '+number(max):''):min!=null&&max!=null?(min===max?'= '+number(min):number(min)+' bis '+number(max)):min!=null?'≥ '+number(min):'≤ '+number(max);
   const label=D.municipal&&MunicipalData.countyValue(key)?spec.title:spec.brief||compact[key]||spec.title;
@@ -182,10 +183,11 @@ function criteriaKey(rules){
   return {label,value:value+' '+unit};
  });
  const notes=[];
+ if(rules.some(r=>r.key==='overallRank'))notes.push('Bundesweit · Fusarien höchstens mittel (JKI 1999)');
  if(rules.some(r=>r.key==='farmAPct'))notes.push('rM/xM = relevante bzw. potenziell relevante Metaboliten');
  if(entries.some(r=>/WSG/.test(r.label)))notes.push('WSG = Wasserschutzgebiet');
  if(entries.some(r=>/NSG/.test(r.label)))notes.push('NSG = Naturschutzgebiet');
- return {title:rules.length===1?'Kriterium erfüllt':'Alle '+rules.length+' Kriterien erfüllt',entries,notes};
+ return {title:rules.length===1&&rules[0].key==='overallRank'?'Gesamtplatz '+entries[0].value:rules.length===1?'Kriterium erfüllt':'Alle '+rules.length+' Kriterien erfüllt',entries,notes};
 }
 function legendItems(map,tr){
  const items=[];

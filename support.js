@@ -92,15 +92,15 @@ window.SupportTable=(()=>{
    if(!firms.has(d))firms.set(d,{names:new Set(),urls:new Map()});
    const {names,urls}=firms.get(d);
    if(d.name!==p.name&&!p.name.startsWith('Harry-Brot ·'))names.add(p.name);
-   if(d.url)urls.set(d.url,d.tag==='X'?'Geprüfte Website':d.second?'Kamps':'Zum Original');
+   if(d.url)urls.set(d.url,d.pending?'Betrieb / Standort':d.tag==='X'?'Geprüfte Website':d.second?'Kamps':'Zum Original');
    if(d.second)urls.set(d.second,'Bäckerei Schmidt');
    const proof=d.proofById?.[companyKey(p)]||d.proof;
    if(proof)urls.set(proof,'Gruppenzuordnung');
   }
   records.bakery=Array.from(firms,([d,{names,urls}])=>{
    const label=topicText(d);
-   return {name:d.name,region:[...names].join(', '),tags:label.split(' · '),topic:label,amount:label,route:d.detail?'Eigenangabe':'',year:window.BAKERY_RESEARCH.date,
-    detail:d.detail||(d.tag==='O'?'Keine eindeutig zuordenbare Unternehmensseite auswertbar.':'Auf den geprüften Seiten wurde kein eindeutiger Hinweis gefunden.'),hint:!!d.detail,
+   return {name:d.pending?d.name+' · '+d.city:d.name,region:[...names].join(', '),tags:label.split(' · '),topic:label,amount:label,route:d.detail?'Eigenangabe':'',year:d.pending?'':window.BAKERY_RESEARCH.date,
+    detail:d.pending?'Nachhaltigkeitsangaben noch nicht geprüft.':d.detail||(d.tag==='O'?'Keine eindeutig zuordenbare Unternehmensseite auswertbar.':'Auf den geprüften Seiten wurde kein eindeutiger Hinweis gefunden.'),hint:!!d.detail,
     links:Array.from(urls,([url,l])=>[l,url])};
   }).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   for(const b of tabs)b.onclick=()=>switchTo(b.dataset.fund);

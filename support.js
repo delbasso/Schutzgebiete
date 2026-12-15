@@ -13,10 +13,11 @@ window.SupportTable=(()=>{
  const searchText=p=>forPoint(p).map(r=>[r.name,r.topic,r.amount,r.region,r.detail].join(' ')).join(' ');
  const linksHTML=r=>r.links.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>').join(' ');
  const card=p=>forPoint(p).map(r=>'<section class="fund-card"><strong>'+esc(r.topic+' · '+r.amount)+'</strong><div>'+esc(r.route+' · '+r.year)+'</div><p>'+esc(r.region)+' · '+esc(r.detail)+'</p>'+linksHTML(r)+'</section>').join('');
- const records={water:model.water,programs:model.programs,bakery:[]};
+ const records={water:model.water,programs:model.programs,bakery:[],organic:[]};
  const hints={
   water:'Die Tabelle trennt Eigenmittel, Kooperationen und öffentliche Gelder. Ältere Beträge dienen dem Vergleich. „Offen“ bedeutet, dass eine eigene Zahlung nicht belegt ist.',
   programs:'Ackerbau · Prämien nicht addieren. Für Öko-Regelungen und mehrjährige Agrarumweltmaßnahmen gelten unterschiedliche Vorgaben. Kultur, Gebiet, Antragsfrist und mögliche Doppelförderung vorab prüfen.',
+  organic:'Bio-Bäckereien sowie Betriebe mit ausschließlich Bio-Getreide oder komplettem Bio-Brotsortiment. Einordnung und Quelle unter Details.',
   bakery:'Eine Zeile je Unternehmen oder Gruppe. Eigenangaben können einzelne Marken oder Produkte betreffen. Sie belegen keine Abnahmezusage für Getreide.'
  };
  const search=$('supportQuery'),topic=$('supportTopic'),evidence=$('supportEvidence');
@@ -24,7 +25,7 @@ window.SupportTable=(()=>{
  const scroll=document.querySelector('#foerderung .fund-scroll');
  const details=tableDetails($('fundBody'),$('fundEntry'));
  let current='water';
- const isBaker=()=>current==='bakery';
+ const isBaker=()=>current==='bakery'||current==='organic';
  const headings=()=>isBaker()?['Unternehmen oder Gruppe','Schwerpunkt','Veröffentlichter Hinweis','Quellen']: [current==='water'?'Versorger oder Kooperation':'Fördermaßnahme','Leistung und Stand','Voraussetzungen und Grenzen','Quellen'];
  const lower=s=>s.toLocaleLowerCase('de');
  const searchAreas={BW:'Baden-Württemberg',BY:'Bayern',NW:'Nordrhein-Westfalen',NRW:'Nordrhein-Westfalen',HB:'Bremen',HH:'Hamburg',HE:'Hessen',NI:'Niedersachsen',BB:'Brandenburg',SN:'Sachsen',ST:'Sachsen-Anhalt',BE:'Berlin'};
@@ -80,26 +81,27 @@ window.SupportTable=(()=>{
   }
   const quote=s=>'"'+(/^\s*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
   const content=matrix.map(row=>row.map(quote).join(';')).join('\r\n');
-  download(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}),({water:'Wasserversorger',programs:'Agrarfoerderung',bakery:'Baeckereien'})[current]+'_Nachhaltigkeit_20261214.csv');
+  download(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}),({water:'Wasserversorger',programs:'Agrarfoerderung',bakery:'Baeckereien',organic:'Bio_Baeckereien'})[current]+'_Nachhaltigkeit_20261215.csv');
  }
  function init(partners,profile,topicText,companyKey){
   for(const r of [...records.water,...records.programs])r.tags=[r.topic];
   const firms=new Map();
   for(const p of partners){
-   if(p.type!=='bakery')continue;
+   if(p.type!=='bakery'&&p.type!=='organic')continue;
    const d=profile(p);
    if(!d)continue;
-   if(!firms.has(d))firms.set(d,{names:new Set(),urls:new Map()});
+   if(!firms.has(d))firms.set(d,{type:p.type,names:new Set(),urls:new Map()});
    const {names,urls}=firms.get(d);
    if(d.name!==p.name&&!p.name.startsWith('Harry-Brot ·'))names.add(p.name);
    if(d.url)urls.set(d.url,d.pending?'Betrieb / Standort':d.tag==='X'?'Geprüfte Website':d.second?'Kamps':'Zum Original');
+   if(d.otherUrl)urls.set(d.otherUrl,'Weitere Angaben');
    if(d.second)urls.set(d.second,'Bäckerei Schmidt');
    const proof=d.proofById?.[companyKey(p)]||d.proof;
    if(proof)urls.set(proof,'Gruppenzuordnung');
   }
-  records.bakery=Array.from(firms,([d,{names,urls}])=>{
+  for(const type of ['bakery','organic'])records[type]=Array.from(firms).filter(([,v])=>v.type===type).map(([d,{names,urls}])=>{
    const label=topicText(d);
-   return {name:d.pending?d.name+' · '+d.city:d.name,region:[...names].join(', '),tags:label.split(' · '),topic:label,amount:label,route:d.detail?'Eigenangabe':'',year:d.pending?'':window.BAKERY_RESEARCH.date,
+   return {name:d.pending?d.name+' · '+d.city:d.name,region:[...names].join(', '),tags:label.split(' · '),topic:label,amount:label,route:d.detail?'Eigenangabe':'',year:d.pending?'':(d.date||window.BAKERY_RESEARCH.date),
     detail:d.pending?'Nachhaltigkeitsangaben noch nicht geprüft.':d.detail||(d.tag==='O'?'Keine eindeutig zuordenbare Unternehmensseite auswertbar.':'Auf den geprüften Seiten wurde kein eindeutiger Hinweis gefunden.'),hint:!!d.detail,
     links:Array.from(urls,([url,l])=>[l,url])};
   }).sort((a,b)=>a.name.localeCompare(b.name,'de'));

@@ -216,7 +216,8 @@
   psm('Boden & Menschen','2014–2018','LUCAS Soil für Böden und GerES V für menschliche Proben.','Keine repräsentative Zuordnung zu einzelnen Kreisen.',[link('LUCAS',find(/LUCAS/)),link('GerES V',find(/GerES/))],more('Boden','Menschen'));
   partner('Partnerstandorte','Dez. 2026','Ausgewählte Mühlen, Bäckereien, Handelsbetriebe, Wasserversorger und Naturschutzkontakte.','Ortsangaben sind teils angenähert. Verwaltungssitze zeigen keine Wassergewinnung. Keine vollständige Erhebung.',[],more('Was ist bereits abgebildet?'));
   partner('Bäckereien & Filialorte','14.12.2026','Auswahl ab vier kartierten Verkaufsstellen je Betrieb oder Marke. B steht für Betrieb oder Beispielstandort, F für einen Filialort je Marke und Gemeinde.','Filialzahlen können abweichen. Verkaufsstellen belegen keine Produktion vor Ort. Sammelpunkte zählen Karteneinträge.',[link('OSM',find(/OpenStreetMap/)),link('Ranking',find(/Branchenranking/)),link('Daten','bakeries.js')],more('Bäckereien und Filialorte'));
-  partner('Nachhaltigkeit','14.12.2026','Angaben der Unternehmen oder Gruppen. Gemeinsame Marken verweisen möglichst auf dasselbe Profil.','Maßnahmen können nur für einzelne Produkte gelten. Fehlende Hinweise belegen keine Untätigkeit.',[],more('Nachhaltigkeit der Bäckereien'));
+  partner('Bio-Bäckereien','15.12.2026','Ö markiert Bio-Bäckereien sowie Betriebe mit vollständig ökologischem Getreidebezug oder Bio-Brotsortiment. Quellen in den Betriebsdetails.','Einzelne Bio-Artikel genügen nicht. Andere Bäckereien können ebenfalls Bio-Produkte führen. Die Zuordnung ist keine Zertifikatsprüfung.',[],more('Bäckereien und Filialorte'));
+  partner('Nachhaltigkeit','14.–15.12.2026','Angaben der Unternehmen oder Gruppen. Gemeinsame Marken verweisen möglichst auf dasselbe Profil.','Maßnahmen können nur für einzelne Produkte gelten. Fehlende Hinweise belegen keine Untätigkeit.',[],more('Nachhaltigkeit der Bäckereien'));
   partner('Förderung','Je Programm','Leistung, Voraussetzungen und Quellen je Versorger und öffentlichem Programm unter „Tabellen“.','Kultur, Gebiet, Antragsfrist und Kombinierbarkeit prüfen. Prämien nicht pauschal addieren.',[],more('Förderung und Zuständigkeit'));
   partner('Wasserentnahmeentgelte','Je Bundesland','Regelungen, Ausnahmen und Mittelverwendung unter „Tabellen“.','Eine Abgabe allein belegt keinen Förderanspruch eines landwirtschaftlichen Betriebs.');
   const derivations={
@@ -232,6 +233,7 @@
    'Partnerstandorte':'Eigene Recherche · Angaben je Standort'
   };
   const tabLinks={
+   'Bio-Bäckereien':[['Betriebe und Nachweise','organic']],
    'Nachhaltigkeit':[['Unternehmensangaben · Bäckereien','bakery']],
    'Förderung':[['Wasserversorger','water'],['Förderprogramme','programs']],
    'Wasserentnahmeentgelte':[['Länderregelungen & Quellen','fees']]

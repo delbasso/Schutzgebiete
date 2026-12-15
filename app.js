@@ -217,7 +217,10 @@ function legendItems(map,tr){
  const markers=[...map.querySelectorAll('.transfer-point')].map(g=>({
   symbol:g.querySelector('text').textContent,color:g.firstElementChild.getAttribute('fill')
  }));
- if(markers.some(m=>m.symbol==='F'))add('Filialorte · Bäckereien','#89562f','point','F');
+ for(const g of tr.groups.filter(g=>['B','Ö'].includes(g.symbol))){
+  const color=g.symbol==='Ö'?g.color:'#89562f';
+  if(markers.some(m=>m.symbol==='F'&&m.color===color))add('Filialorte · '+g.name,color,'point','F');
+ }
  for(const g of tr.groups)if(markers.some(m=>m.symbol===g.symbol))add(g.name,g.color,'point',g.symbol);
 
  if(markers.some(m=>/^\d+$/.test(m.symbol)))add('Anzahl der Einträge','#243b43','point','2');

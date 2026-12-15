@@ -51,7 +51,7 @@
  water.append(catchment,$('catchmentCoverage'));
  mirror(water,scope.querySelector('[data-partner-group="water"]'));
  const partners=subsection(other,'Partner & Nachhaltigkeit',$('partnerControls'));
- const baker=partners.querySelector('[data-partner-group="bakery"]');
+ const bakers=partners.querySelectorAll('[data-partner-group="bakery"],[data-partner-group="organic"]');
  $('landBasis').classList.remove('map-topic');
  $('landBasis').querySelector('summary').firstChild.textContent='Datengrundlage · ';
  agriculture.append($('arable').closest('fieldset'),$('landBasis'));
@@ -139,8 +139,9 @@
   legend.hidden=!target;
   if(target&&target.nextElementSibling!==legend)target.after(legend);
   $('transferMetricNote').hidden=!T.specs[metric]?.hint;
-  $('bakeryTopic').parentElement.hidden=!baker.checked;
-  $('bakeryTowns').closest('label').hidden=!baker.checked;
+  const showBakers=[...bakers].some(b=>b.checked);
+  $('bakeryTopic').parentElement.hidden=!showBakers;
+  $('bakeryTowns').closest('label').hidden=!showBakers;
   const anyPartner=scope.querySelector('[data-partner-group]:checked');
   $('partnerSearch').hidden=!anyPartner;$('partnerList').disabled=!anyPartner;
   for(const {input,copy} of mirrors)copy.checked=input.checked;

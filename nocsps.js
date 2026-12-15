@@ -105,6 +105,10 @@
    <table id="noQuartiles"><caption>Grenzen für die jeweilige Auswahl · Deutschland</caption>
     <thead><tr><th scope="col">Kriterium</th><th scope="col">75 %</th><th scope="col">50 %</th><th scope="col">25 %</th></tr></thead><tbody></tbody></table>
    <dl></dl></details></div>`;
+ const rankDownload=document.querySelector('.table-nav .ranking-download').cloneNode(true);
+ rankDownload.textContent='Excel ↓';
+ rankDownload.setAttribute('aria-label','Rangliste als Excel herunterladen · alle 176 Kreise');
+ card.querySelector('.rank-filter > div').append(rankDownload);
  $('county').closest('.map-topic').after(card);
  const keyBox=document.createElement('details');keyBox.className='no-map-key';keyBox.hidden=true;
  keyBox.innerHTML='<summary></summary><div class="key-body"></div>';

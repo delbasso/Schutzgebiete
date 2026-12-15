@@ -68,7 +68,11 @@
      <input id="rankFrom" type="number" min="1" max="176" step="1" value="1" aria-label="Gesamtplatz von">
      <span>bis</span><input id="rankTo" type="number" min="1" max="176" step="1" value="176" aria-label="Gesamtplatz bis">
     </div>
-    <div id="rankActions" hidden><button type="button" class="text-btn" id="rankFull">Alle Plätze</button><button type="button" class="text-btn" id="rankTable">Rangliste ↗</button></div>
+    <div id="rankActions">
+     <button type="button" class="text-btn" id="rankTop20" disabled title="Gesamtplatz 1 bis 20 in Deutschland anzeigen. Ersetzt Gebietsauswahl und weitere Filter.">Top 20 bundesweit</button>
+     <button type="button" class="text-btn" id="rankFull" hidden>Alle Plätze</button>
+     <button type="button" class="text-btn" id="rankTable" hidden>Rangliste ↗</button>
+    </div>
     <small id="rankHelp" hidden></small>
     <div id="filter-overallRank" hidden></div>
    </div>
@@ -127,6 +131,19 @@
  for(const el of [rankFrom,rankTo])el.oninput=()=>{rankOn.checked=true;applyRank()};
  $('rankFull').onclick=()=>{rankFrom.value=1;rankTo.value=176;rankOn.checked=true;applyRank()};
  $('rankTable').onclick=()=>search.showRanking();
+ const top20Rule={key:'overallRank',min:1,max:20};
+ async function showTop20(){
+  if(D.municipal)await Municipal.switchLevel(false);
+  if(D.municipal)return;
+  if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
+  if(D.root!=='DE')return;
+  chooseRegion('DE');
+  if(basis.id!=='WSG')selectArea('WSG');
+  $('showSaved').checked=false;
+  search.setRules([...search.chosen().map(key=>({key,remove:true})),top20Rule]);
+ }
+ $('rankTop20').onclick=showTop20;
+ window.addEventListener('hashchange',()=>{if(started&&location.hash==='#top20')showTop20()});
  let source=[],level=0;
  const decimal=v=>String(v).replace('.',',');
  const quartile=side=>level===1?'median':(side==='min')===(level===0)?'q25':'q75';
@@ -280,6 +297,7 @@
    started=true;
    level=Math.max(0,demo);preset.value=String(level);
    mount();
+   if(location.hash==='#top20'){search.setRules([top20Rule],false);return}
    if(location.hash==='#gesamtplatz'){search.setRules([{key:'overallRank',min:1,max:176}],false);return}
    if(demo!==-1){
     for(const f of fields)f.check.checked=['hectares','bread','fus','perHead','density','farmAPct'].includes(f.slot);
@@ -328,10 +346,13 @@
   }
   const ranked=rows.find(r=>r.key==='overallRank');
   rankOn.checked=!!ranked;
-  $('rankActions').hidden=$('rankHelp').hidden=!ranked;
+  $('rankTop20').disabled=!started;
+  $('rankFull').hidden=$('rankTable').hidden=$('rankHelp').hidden=!ranked;
+  const top20=ranked&&+ranked.min===1&&+ranked.max===20&&rows.length===1&&!D.municipal&&D.root==='DE'&&total===D.counties.length&&n===20;
+  $('rankTop20').classList.toggle('is-current',!!top20);
   if(ranked){
    rankFrom.value=ranked.min;rankTo.value=ranked.max;
-   $('rankHelp').textContent=(D.municipal?'Platz des zugehörigen Kreises. ':'Bundesweit · Fusarien höchstens mittel. ')+(rows.length>1?'Weitere Filter aktiv.':'Gleichstände teilen sich einen Platz.');
+   $('rankHelp').textContent=top20?'Gesamtplatz 1–20 · fünf gleich gewichtete Kriterien · Fusarien höchstens mittel.':(D.municipal?'Platz des zugehörigen Kreises. ':'Bundesweit · Fusarien höchstens mittel. ')+(rows.length>1?'Weitere Filter aktiv.':'Gleichstände teilen sich einen Platz.');
   }
   const others=rows.filter(r=>r.key!=='overallRank'&&!fields.some(f=>f.key===r.key));
   $('noExtras').hidden=!others.length;

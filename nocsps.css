@@ -122,6 +122,9 @@
 #nocsPanel .rank-filter input[aria-invalid=true]{border-color:#ad4515}
 #nocsPanel .rank-filter small{font-size:10.5px;color:#405f56}
 #nocsPanel .rank-filter button{padding:4px 0;font-size:11px}
+#nocsPanel #rankActions{flex-wrap:wrap}
+#nocsPanel #rankTop20{font-weight:650;font-size:12px}
+#nocsPanel #rankTop20.is-current{text-decoration:underline;text-underline-offset:3px}
 
 .ranking-download{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;font:600 12px/1.35 system-ui;color:#15563e;white-space:nowrap;cursor:pointer;text-underline-offset:3px}
 .table-nav .ranking-download{margin-inline-start:auto;border:1px solid #a6c4b5;border-radius:6px;padding:5px 9px;background:#edf6f1;text-decoration:none}

@@ -79,7 +79,7 @@ window.Municipal=(()=>{
     }
    }else if(!base.hint)delete spec.hint;
    const el=$('filter-'+key);
-   if(el){
+   if(el?.querySelector('.metric-title')){
     el.querySelector('.metric-title').textContent=spec.title;
     el.querySelector('[data-paint]').setAttribute('aria-label',(on?'Gemeindefarbe für ':'Kreisfarbe für ')+spec.title);
     el.querySelector('[data-limit]').setAttribute('aria-label','Filter für '+spec.title);

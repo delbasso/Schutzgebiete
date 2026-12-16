@@ -1,0 +1,52 @@
+#mapView.dc-open{display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,26vw,405px);gap:10px}
+#mapView .dc-toggle,#mapView .dc-clear{position:absolute;z-index:5;top:12px;right:12px;display:flex;align-items:center;gap:7px;min-height:36px;font:600 13px system-ui;border-radius:20px;padding:7px 14px;box-shadow:0 2px 6px #173a3020;background:#17533e;border:1px solid #fff;color:#fff}
+.dc-toggle:before{content:"";width:16px;height:16px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 80%,46% 80%,17% 100%,17% 80%,0 80%,0 0,10% 12%,10% 68%,27% 68%,27% 79%,42% 68%,90% 68%,90% 12%,10% 12%)}
+#mapView .dc-clear{right:auto;left:62px;background:white;color:#903e0c;border-color:#c49578;font-size:12px}
+#mapView .dc-toggle:hover,.dc-panel .dc-mark:hover,.dc-form .dc-box button:hover{background:#0d402d}
+#mapView .dc-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#mapView .dc-overlay:empty,#mapView [hidden].dc-panel,#mapView [hidden].dc-toggle,#mapView [hidden].dc-clear{display:none!important}
+.dc-panel{background:white;border-radius:10px;border:1px solid #cdded3;overflow:hidden;min-width:0;height:var(--map-panel-height);display:flex;flex-direction:column;color:#1b382e;font:14px/1.45 system-ui;text-align:left}
+.dc-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #dfe8df;background:#f4f8f4;font-size:16px}
+.dc-panel button,.dc-panel select{font:inherit;line-height:1.35;color:#15553c;border-radius:7px;background:white;border:1px solid #d5e1d8;cursor:pointer;padding:7px 9px;white-space:normal;text-align:left;overflow-wrap:anywhere;box-shadow:none}
+.dc-panel button:enabled:hover{background:#edf6f1;border-color:#97b7a5}
+.dc-panel .dc-mark:enabled:hover,.dc-panel .dc-box button:enabled:hover{background:#0d402d;border-color:#0d402d}
+.dc-panel :focus-visible{outline:2px solid #137959;outline-offset:1px}
+.dc-head .dc-reset,.dc-head .dc-close{background:none;border:none;padding:4px 6px}
+.dc-head .dc-reset{margin-left:auto;font-size:12px}
+.dc-head .dc-close{font-size:23px;line-height:1}
+.dc-log{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px;scrollbar-width:thin}
+.dc-start h3{margin:0 0 5px;font:650 16px/1.4 system-ui}
+.dc-panel p{margin:4px 0 10px;font-size:13px;color:#425f53}
+.dc-panel p.dc-note,.dc-panel small{color:#4d685e;font:12px/1.45 system-ui;display:block;margin:6px 0}
+.dc-panel .dc-suggest{display:block;width:100%;margin:7px 0;font-size:13px}
+.dc-panel select{width:100%;max-width:100%;font-size:13px;margin:6px 0}
+.dc-question{margin:18px 0 10px auto;background:#e5f3ea;border-radius:12px 12px 2px 12px;padding:8px 11px;width:fit-content;max-width:94%;overflow-wrap:anywhere}
+.dc-answer{padding-bottom:10px;border-bottom:1px solid #dfe8df}
+.dc-heading{font-size:15px;line-height:1.35}
+.dc-choices{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0}
+.dc-choices button{font-size:12px;padding:5px 6px;flex:auto;text-align:center}
+.dc-choices button:disabled{background:#225740;border-color:#225740;color:white;opacity:1;cursor:default}
+.dc-results{list-style:none;padding:0;margin:6px 0 10px}
+.dc-results li{border-top:1px solid #e0eae4;margin:0;padding:0}
+.dc-results li button{border:0;width:100%;display:grid;grid-template-columns:minmax(20px,max-content) 1fr auto;align-items:center;gap:4px;padding:7px 2px;font:600 13px/1.3 system-ui;font-variant-numeric:tabular-nums}
+.dc-results small{font-size:11px;margin:2px 0 0}
+.dc-results b{white-space:nowrap}
+.dc-rank{color:#58736b}
+.dc-panel .dc-mark,.dc-form .dc-box button{background:#17533e;color:white;font-size:13px;width:100%;text-align:center}
+.dc-stat{font-size:22px}
+.dc-panel summary{cursor:pointer;font-size:12px;color:#215b44}
+.dc-form{border-top:1px solid #dfe8df;padding:10px 12px;background:white}
+.dc-form .dc-box{border:1px solid #a1bbab;border-radius:10px;display:flex;align-items:center;padding:4px}
+.dc-form .dc-box:focus-within{border-color:#14694b;box-shadow:0 0 0 1px #14694b}
+.dc-form .dc-box input{min-width:0;flex:1;padding:6px;border:0;outline:none;box-shadow:none;font:14px system-ui;background:white}
+.dc-form .dc-box button{width:34px;height:34px;font-size:20px;line-height:1;padding:0}
+.dc-form .dc-check{display:flex;align-items:center;font-size:12px;gap:6px;margin:0 0 8px;cursor:pointer}
+.dc-check input{width:16px;height:16px;margin:0;accent-color:#17533e}
+.dc-form small{font-size:11px;margin:6px 0 0;text-align:center}
+@media(max-width:1020px){
+ #mapView.dc-open{display:block}
+ #mapView .dc-panel{position:fixed;right:8px;bottom:8px;width:min(395px,100vw - 16px);height:min(740px,100dvh - 24px);z-index:40;box-shadow:0 4px 40px #19372940}
+ .dc-form .dc-box input{font-size:16px}
+ #mapView .dc-clear{top:130px;left:8px;font-size:11px}
+}
+@media print{.dc-panel,.dc-toggle,.dc-overlay,.dc-clear{display:none!important}}

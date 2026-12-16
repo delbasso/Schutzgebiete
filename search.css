@@ -2,3 +2,24 @@
 
 #searchEditor{margin:0 0 5px}#searchEditor[hidden]{display:none}#searchEditor summary{font-size:10px;cursor:pointer;padding:2px 0;color:var(--muted)}
 
+/* Width follows the selected indicators. Wide comparisons scroll inside the table. */
+#tablesView #comparisonTable{width:fit-content;max-width:100%;min-width:min(100%,46rem)}
+#tablesView #comparisonTable .search-toolbar label{flex:0 1 13rem}
+#tablesView #comparisonTable .search-toolbar:has(#searchResultMode:not([disabled])) label:not([hidden]):first-child{flex-basis:9.5rem}
+#tablesView #comparisonTable .search-toolbar:has(label:first-child:not([hidden])) label:nth-of-type(2){flex-basis:10rem}
+#comparisonTable .search-table-wrap{width:fit-content;max-width:100%;margin-top:6px}
+#comparisonTable .search-table-wrap table{width:max-content;min-width:0}
+#tablesView #comparisonTable .search-table-wrap :is(th,td){
+ min-width:5.5rem;max-width:10.5rem;padding:4px 8px;vertical-align:middle;
+ white-space:normal;overflow-wrap:anywhere;hyphens:auto
+}
+#tablesView #comparisonTable .search-table-wrap th:first-child{min-width:9rem;max-width:13rem}
+#tablesView #comparisonTable .search-results :is(th,td):nth-child(2){min-width:0;text-align:center;padding-inline:5px}
+#comparisonTable .search-table-wrap small{margin-top:2px;line-height:1.2}
+#tablesView #comparisonTable .search-table-wrap thead th:not(:first-child):not(:nth-child(2)){vertical-align:bottom;text-wrap:balance}
+#comparisonTable .search-results button[data-show-region]{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#comparisonTable .search-results button[data-save-region]{min-width:24px;min-height:24px}
+@media(max-width:720px){
+ #tablesView #comparisonTable .search-table-wrap th:first-child{min-width:6.5rem;max-width:min(34vw,10rem)}
+ #tablesView #comparisonTable .search-table-wrap :is(th,td){padding-inline:5px;max-width:9rem}
+}

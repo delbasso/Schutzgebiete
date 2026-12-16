@@ -17,7 +17,7 @@ window.SupportTable=(()=>{
  const hints={
   water:'Die Tabelle trennt Eigenmittel, Kooperationen und öffentliche Gelder. Ältere Beträge dienen dem Vergleich. „Offen“ bedeutet, dass eine eigene Zahlung nicht belegt ist.',
   programs:'Ackerbau · Prämien nicht addieren. Für Öko-Regelungen und mehrjährige Agrarumweltmaßnahmen gelten unterschiedliche Vorgaben. Kultur, Gebiet, Antragsfrist und mögliche Doppelförderung vorab prüfen.',
-  bakery:'Status offen = konventionelle Verarbeitung ungeklärt. Einzelne Bio-Artikel sind kein Beleg für ein reines Bio-Sortiment. Nachweise unter Details.'
+  bakery:'Sortimentsprüfung am 16.12.2026 je Betrieb oder Marke. Automatische Textsuche und gezielte Prüfung von Belegen. Einzelne Bio-Artikel und fehlende Bio-Hinweise reichen für eine Zuordnung nicht aus. Nachweise unter Details.'
  };
  const search=$('supportQuery'),topic=$('supportTopic'),evidence=$('supportEvidence');
  const status=$('supportBakeryStatus');
@@ -26,18 +26,18 @@ window.SupportTable=(()=>{
  const details=tableDetails($('fundBody'),$('fundEntry'));
  let current='water';
  const isBaker=()=>current==='bakery';
- const headings=()=>isBaker()?['Unternehmen oder Gruppe','Schwerpunkt','Veröffentlichter Hinweis','Quellen']: [current==='water'?'Versorger oder Kooperation':'Fördermaßnahme','Leistung und Stand','Voraussetzungen und Grenzen','Quellen'];
+ const headings=()=>isBaker()?['Bäckerei oder Marke','Schwerpunkt','Veröffentlichter Hinweis','Quellen']: [current==='water'?'Versorger oder Kooperation':'Fördermaßnahme','Leistung und Stand','Voraussetzungen und Grenzen','Quellen'];
  const lower=s=>s.toLocaleLowerCase('de');
  const searchAreas={BW:'Baden-Württemberg',BY:'Bayern',NW:'Nordrhein-Westfalen',NRW:'Nordrhein-Westfalen',HB:'Bremen',HH:'Hamburg',HE:'Hessen',NI:'Niedersachsen',BB:'Brandenburg',SN:'Sachsen',ST:'Sachsen-Anhalt',BE:'Berlin'};
  function selected(){
   const terms=lower(search.value).trim().split(/\s+/).filter(Boolean);
   return records[current].filter(r=>{
-   if(isBaker()&&status.value&&r.type!==status.value)return false;
+   if(isBaker()&&status.value&&r.type!==status.value&&'open:'+r.audit.open!==status.value)return false;
    if(topic.value&&!r.tags.includes(topic.value))return false;
    if(evidence.checked&&!(isBaker()?r.hint:r.amount.includes('€')))return false;
    if(!terms.length)return true;
    const area=r.region.replace(/\b[A-Z]{2,3}\b/g,m=>searchAreas[m]||m);
-   const full=lower([r.name,r.region,r.status,r.topic,r.route,r.amount,r.year,r.brief,r.detail,area,r.topic==='PSM'?'Pflanzenschutzmittel':''].join(' '));
+   const full=lower([r.name,r.region,r.status,r.audit?.note,r.topic,r.route,r.amount,r.year,r.brief,r.detail,area,r.topic==='PSM'?'Pflanzenschutzmittel':''].join(' '));
    return terms.every(t=>full.includes(t));
   });
  }
@@ -46,9 +46,9 @@ window.SupportTable=(()=>{
   $('supportCount').textContent=list.length===1?'1 Eintrag':list.length+' Einträge';
   $('fundColumns').innerHTML='<tr><th scope="col">'+head[0]+'</th>'+(isBaker()?'<th scope="col">Sortiment</th><th scope="col">Schwerpunkt</th>':'<th scope="col">'+head[1]+'</th><th scope="col">Kernbedingung</th>')+'<th scope="col">Details</th></tr>';
   details.reset(list.map(r=>({name:r.name,links:r.links,fields:[
-   ...(isBaker()?[['Sortiment',r.status]]:[]),
-   [isBaker()?'Weitere Marken':'Gebiet',r.region],
-   [head[1],[r.amount,r.route,r.year].filter(Boolean).join(' · ')],[head[2],r.detail]
+   ...(isBaker()?[['Sortiment',r.status],['Prüfung 16.12.2026',r.audit.note]]:[]),
+   [isBaker()?'Unternehmen / Gruppe':'Gebiet',r.region],
+   [head[1],[r.amount,r.route,r.year].filter(Boolean).join(' · ')],[head[2],r.audit?.note===r.detail?'':r.detail]
   ]})));
   $('fundBody').innerHTML=list.map((r,i)=>{
    const title='<strong>'+esc(r.name)+'</strong>'+(!isBaker()&&r.region?'<span>'+esc(r.region)+'</span>':'');
@@ -77,9 +77,9 @@ window.SupportTable=(()=>{
  function csv(){
   const list=selected();
   if(!list.length){toast('Bitte zuerst die Filter anpassen.');return}
-  const matrix=[[headings()[0],isBaker()?'Weitere Marken':'Gebiet',...(isBaker()?['Sortiment']:[]),'Thema','Leistung oder Hinweis','Art','Stand','Einordnung','Quelle 1','Quelle 2','Quelle 3','Quelle 4']];
+  const matrix=[[headings()[0],isBaker()?'Unternehmen / Gruppe':'Gebiet',...(isBaker()?['Sortiment','Prüfung 16.12.2026','Quelle zum Sortiment']:[]),'Thema','Leistung oder Hinweis','Art','Stand','Einordnung','Quelle 1','Quelle 2','Quelle 3','Quelle 4']];
   for(const r of list){
-   const line=[r.name,r.region,...(isBaker()?[r.status]:[]),r.topic,r.amount,r.route,r.year,r.detail,...r.links.map(([l,u])=>l+' '+u)];
+   const line=[r.name,r.region,...(isBaker()?[r.status,r.audit.note,r.audit.url]:[]),r.topic,r.amount,r.route,r.year,r.detail,...r.links.filter(([l,u])=>u!==r.audit?.url).map(([l,u])=>l+' '+u)];
    while(line.length<matrix[0].length)line.push('');
    matrix.push(line);
   }
@@ -87,28 +87,32 @@ window.SupportTable=(()=>{
   const content=matrix.map(row=>row.map(quote).join(';')).join('\r\n');
   download(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}),({water:'Wasserversorger',programs:'Agrarfoerderung',bakery:'Baeckereien'})[current]+(isBaker()?'_Nachhaltigkeit_20261216.csv':'_Nachhaltigkeit_20261215.csv'));
  }
- function init(partners,profile,topicText,companyKey,groups){
+ function init(partners,profile,topicText,companyKey,groups,openLabels){
   const labels=Object.fromEntries(Object.entries(groups).map(([k,[label]])=>[k,label.replace('Bäckereien · ','')]));
-  for(const [k,label] of Object.entries(labels))status.add(new Option(label,k));
+  for(const [k,label] of Object.entries(labels)){
+   status.add(new Option(label,k));
+   if(k==='bakery')for(const [value,text] of Object.entries(openLabels))status.add(new Option('– '+text,'open:'+value));
+  }
   for(const r of [...records.water,...records.programs])r.tags=[r.topic];
   const firms=new Map();
   for(const p of partners){
    if(!Object.hasOwn(groups,p.type))continue;
    const d=profile(p);
    if(!d)continue;
-   if(!firms.has(d))firms.set(d,{type:p.type,names:new Set(),urls:new Map()});
-   const {names,urls}=firms.get(d);
-   if(d.name!==p.name&&!p.name.startsWith('Harry-Brot ·'))names.add(p.name);
-   if(d.url)urls.set(d.url,d.pending?'Betrieb / Standort':d.tag==='X'?'Geprüfte Website':d.second?'Kamps':'Zum Original');
+   const key=companyKey(p);
+   if(!firms.has(key))firms.set(key,{d,type:p.type,audit:p.assortment,brand:p.name,urls:new Map()});
+   const {urls}=firms.get(key);
+   if(d.url&&!d.pending)urls.set(d.url,d.pending?'Betrieb / Standort':d.tag==='X'?'Geprüfte Website':d.second?'Kamps':'Zum Original');
    if(d.otherUrl)urls.set(d.otherUrl,'Weitere Angaben');
    if(d.second)urls.set(d.second,'Bäckerei Schmidt');
    const proof=d.proofById?.[companyKey(p)]||d.proof;
    if(proof)urls.set(proof,'Gruppenzuordnung');
+   if(p.assortment.url)urls.set(p.assortment.url,'Sortiment');
   }
-  records.bakery=Array.from(firms).map(([d,{type,names,urls}])=>{
-   const label=topicText(d);
-   return {type,status:labels[type]+(d.source?' · '+d.source.slice(-4):''),name:d.pending?d.name+' · '+d.city:d.name,region:[...names].join(', '),tags:label.split(' · '),topic:label,amount:label,route:d.detail?(d.source||'Eigenangabe'):'',year:d.pending?'':(d.date||window.BAKERY_RESEARCH.date),
-    detail:d.pending?'Nachhaltigkeitsangaben noch nicht geprüft.':d.detail||(d.tag==='O'?'Keine eindeutig zuordenbare Unternehmensseite auswertbar.':'Auf den geprüften Seiten wurde kein eindeutiger Hinweis gefunden.'),hint:!!d.detail,
+  records.bakery=Array.from(firms.values()).map(({d,type,audit,brand,urls})=>{
+   const label=d.pending?'Weitere Themen ungeprüft':topicText(d);
+   return {type,audit,status:audit.status+(d.source?' · '+d.source.slice(-4):''),name:d.pending?d.name+' · '+d.city:brand,region:d.name!==brand?d.name:'',tags:label.split(' · '),topic:label,amount:label,route:d.detail?(d.assortmentOnly?'Sortimentsprüfung':d.source||'Eigenangabe'):'',year:d.pending?'':(d.date||window.BAKERY_RESEARCH.date),
+    detail:d.pending?'Weitere Nachhaltigkeitsangaben noch nicht geprüft.':d.detail||(d.tag==='O'?'Keine eindeutig zuordenbare Unternehmensseite auswertbar.':'Auf den geprüften Seiten wurde kein eindeutiger Hinweis gefunden.'),hint:!!d.detail,
     links:Array.from(urls,([url,l])=>[l,url])};
   }).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   for(const b of tabs)b.onclick=()=>switchTo(b.dataset.fund);

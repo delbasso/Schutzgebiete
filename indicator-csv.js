@@ -85,9 +85,12 @@
     field('Wasserversorger · Belege',r=>r.links.map(([l,url])=>l+' '+url).join(' / '));
    }
    if(partners.types.some(t=>t.baker)){
+    add('Sortiment · Prüfung 16.12.2026',(_,a)=>a.audit?.status);
+    add('Sortiment · Einordnung',(_,a)=>a.audit?.note);
+    add('Quelle zum Sortiment',(_,a)=>a.audit?.url);
     add('Unternehmen / Gruppe',(_,a)=>a.d?.name);
     add('Nachhaltigkeit · Thema oder Recherchestatus',(_,a)=>a.topic);
-    add('Nachhaltigkeit · Eigenangabe',(_,a)=>a.d?.detail);
+    add('Nachhaltigkeit · Eigenangabe',(_,a)=>a.d?.assortmentOnly?'':a.d?.detail);
     add('Nachhaltigkeit · Quelle',(_,a)=>a.d?.url);
     add('Nachhaltigkeit · weitere Quelle',(_,a)=>a.d?.second||a.d?.otherUrl);
     add('Gruppenzuordnung · Quelle',(_,a)=>a.proof);

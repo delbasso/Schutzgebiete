@@ -111,6 +111,18 @@
    for(const extra of Regional.related[k]||Fusarium.related[k]||Farm.related[k]||[])metric(extra);
   };
   search.rules.forEach(r=>metric(r.key));
+  if(search.rules.some(r=>r.key==='overallRank')){
+   const row=r=>KreisRang.lookup((r.c.parent||r.c).id.slice(-5));
+   for(const i of KreisRang.indices){
+    const label='Rangliste · '+KreisRang.labels[i];
+    add(label+' ['+KreisRang.criteria[i][1]+']',r=>known(row(r)?.values[i]));
+    add(label+' · Einzelrang',r=>known(row(r)?.ranks[i]));
+    if(i===2){
+     add('Rangliste · auffällige Messstellen',r=>known(row(r)?.hits));
+     add('Rangliste · auswertbare Messstellen',r=>known(row(r)?.base));
+    }
+   }
+  }
   metric(T.selectedMetric());
   additional.forEach(metric);
   const land=areaTypes.filter((_,i)=>i===0||checked(i===1?'agriculture':'arable'));

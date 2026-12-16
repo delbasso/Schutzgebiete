@@ -126,7 +126,7 @@
  }
  function scopeName(id){return id==='DE'?'Deutschland':id?states().find(s=>s.id===id)?.name:GeoScope.name()}
  const areaKeys=k=>Object.keys(basisNames).find(s=>[s+'Ha',s+'Share',s+'Land'].includes(k));
- const mapStamp=()=>[D.root,!!D.municipal,state.definition,$('landChoice').value,$('districtChoice').value].join('|');
+ const mapStamp=()=>[KreisRang.selected.join(','),D.root,!!D.municipal,state.definition,$('landChoice').value,$('districtChoice').value].join('|');
  // Only match complete names. Keep both records when city and county share a name.
  let directory,source;
  function places(text){
@@ -286,6 +286,7 @@
   const data=KreisRang.data();
   if(!data)return note(box,'Die Rangdaten sind unvollständig. Bitte die Karte neu laden.');
   const {all,rows,size}=data;
+  const indices=KreisRang.indices.length?KreisRang.indices:[0,1,2,3,4];
   const slots=q.rankSlots;
   function label(c){
    return (rankNames?.some(([,list])=>list.length>1&&list.includes(c))?
@@ -318,7 +319,7 @@
   if(desc)box.append(el('p','dc-summary',desc));
   for(const r of picked)if(r.reason)note(box,r.label+' ist nicht in der Rangliste. '+r.reason);
   const grid=el('table','dc-profile');
-  grid.setAttribute('aria-label','Bundesweite Platzierung nach fünf Kriterien');
+  grid.setAttribute('aria-label','Bundesweite Platzierung nach ausgewählten Kriterien');
   const head=grid.createTHead().insertRow();
   for(const title of pair?['Kriterium',...names]:['Kriterium','Wert','Rang']){
    const cell=el('th','',title);cell.scope='col';head.append(cell);
@@ -334,6 +335,7 @@
   }
   if(pair)line('Platz von '+size,picked.map(r=>r.place||'–'));
   KreisRang.criteria.forEach(([title,unit],i)=>{
+   if(!indices.includes(i))return;
    const values=picked.map(r=>{
     const v=r.values[i];
     if(!Number.isFinite(v))return 'k. A.';
@@ -348,17 +350,17 @@
    const td=avg.insertCell();td.textContent=r.place?fmt(r.mean):'–';if(!pair)td.colSpan=2;
   }
   box.append(grid);
-  for(const r of picked){
+  if(indices.includes(2))for(const r of picked){
    if(r.values[2]==null)note(box,r.label+' · PSM-Daten fehlen.'+(r.place?' Für den Rang zählt der Ersatzwert 0 %.':''));
    else if(r.base===1)note(box,r.label+' · Nur eine auswertbare PSM-Messstelle.');
    else if(r.hits===0)note(box,r.label+' · Keine der '+r.base+' erfassten Messstellen lag über der PSM-Schwelle.');
   }
-  if(picked.some(r=>r.place))note(box,'Je 20 % Gewicht. Ein hoher Anteil auffälliger PSM-Messstellen zählt als Hinweis auf Handlungsbedarf und führt zu einem besseren Rang.');
+  if(picked.some(r=>r.place))note(box,KreisRang.description()+(indices.includes(2)?' · Ein hoher PSM-Anteil zählt als Hinweis auf Handlungsbedarf.':''));
   const local=!D.municipal?picked.map(r=>D.counties.find(c=>c.id.slice(-5)===r.c.id.slice(-5))):[];
   if(check.checked){
    const info=T.exportInfo().search;
    if(D.municipal||D.root!=='DE'||state.definition!=='lbm'||info.rules.length||$('landChoice').value!=='DE'){
-    note(box,'Feste Bundesrangliste · unabhängig von der aktuellen Kartenauswahl.');
+    note(box,'Bundesweite Rangfolge · unabhängig von Kartenausschnitt und weiteren Filtern.');
    }
   }
   const details=el('details');details.append(el('summary','','Berechnung & Datengrundlage'));

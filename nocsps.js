@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
- const T=Transfer,C=RegionSearchCore,search=RegionSearch;
+ const T=Transfer,C=RegionSearchCore,search=RegionSearch,R=KreisRang;
  const reference=new Map();
  const basis=Regional.bases.find(b=>b.id==='WSG');
  const demo=['#nocsps-weit','#nocsps-median','#nocsps-hoch'].indexOf(location.hash);
@@ -64,21 +64,19 @@
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
    </button>
    <details class="no-logic" id="rankLogic" open>
-    <summary><span>Auswertungslogik 1</span> Feste Rangliste</summary>
+    <summary><span>Auswertungslogik 1</span> Rangliste</summary>
     <div class="rank-facts">
-     <table class="rank-screening" aria-label="Vorauswahl für die feste Rangliste">
+     <table class="rank-screening" aria-label="Vorauswahl für die Rangliste">
       <thead><tr><th scope="col">Ausschlusskriterium</th><th scope="col">Vorgabe</th></tr></thead>
       <tbody><tr><th scope="row">Fusarienrisiko im Wasserschutzgebiet</th><td>höchstens mittel</td></tr></tbody>
      </table>
-     <table class="rank-weights" aria-label="Fünf gleich gewichtete Kriterien der festen Rangliste">
-      <thead><tr><th scope="col">Kriterium</th><th scope="col">Ziel</th><th scope="col">Gewicht</th></tr></thead>
-      <tbody>
-       <tr><th scope="row">Ackerfläche im WSG (ha)</th><td>↑</td><td>20 %</td></tr>
-       <tr><th scope="row">Anteil Weizen + Winterroggen am Ackerland im WSG</th><td>↑</td><td>20 %</td></tr>
-       <tr><th scope="row">Anteil der Grundwassermessstellen mit PSM-Fund über 0,1 µg/l</th><td>↑</td><td>20 %</td></tr>
-       <tr><th scope="row">Verfügbares Einkommen pro Kopf</th><td>↑</td><td>20 %</td></tr>
-       <tr><th scope="row">Bevölkerungsdichte</th><td>↑</td><td>20 %</td></tr>
-      </tbody>
+     <div class="rank-tools"><strong id="rankCount">5 von 5 Kriterien</strong><button type="button" id="rankAll">Alle fünf</button></div>
+     <table class="rank-weights" aria-label="Kriterien für die Rangliste">
+      <thead><tr><th scope="col">Kriterium ↑</th><th scope="col">Einzeln</th><th scope="col">Gewicht</th></tr></thead>
+      <tbody>${R.keys.map((key,i)=>`<tr>
+       <th scope="row"><label title="${R.criteria[i][2]} · ${R.criteria[i][1]} · höhere Werte zuerst"><input type="checkbox" checked data-rank-key="${key}"><span>${['Ackerfläche im WSG (ha)','Weizen + Winterroggen im WSG','PSM-Messstellen > 0,1 µg/l (%)','Einkommen pro Kopf','Bevölkerungsdichte'][i]}</span></label></th>
+       <td><button type="button" data-only="${key}" aria-label="Nur ${R.labels[i]} werten" title="Nur ${R.labels[i]} werten">Nur</button></td>
+       <td data-weight></td></tr>`).join('')}</tbody>
      </table>
     </div>
    <div class="rank-filter">
@@ -87,9 +85,11 @@
      <span>bis</span><input id="rankTo" type="number" min="1" max="176" step="1" value="176" aria-label="Bis Platz">
     </div>
     <div id="rankActions">
+     <button type="button" id="rankTwenty">Top 20</button>
      <button type="button" id="rankFull" title="Plätze 1 bis 176 anzeigen und andere Filter beibehalten"><span aria-hidden="true">↺</span> Alle Plätze</button>
      <button type="button" id="rankTable" title="Gewählte Plätze als Tabelle öffnen" aria-label="Gewählte Plätze als Tabelle öffnen">Tabelle ↗</button>
     </div>
+    <small id="rankInfo" role="status"></small>
     <small id="rankHelp" role="alert" hidden></small>
     <div id="filter-overallRank" hidden></div>
    </div>
@@ -97,7 +97,7 @@
    </div>
    <details class="no-logic" id="filterLogic" open>
    <summary><span>Auswertungslogik 2</span> Eigene Filter</summary>
-   <p class="filter-note">Alle aktiven Filter gelten gemeinsam. Die Rangliste bleibt fest.</p>
+   <p class="filter-note">Alle aktiven Filter gelten gemeinsam. Die Filter ändern die bundesweiten Plätze nicht.</p>
    <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche">
     ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
    </select><div class="no-actions"><button type="button" id="noAll">Alle ${definitions.length+1}</button><button type="button" id="noClearOwn">Abwählen</button></div></div>
@@ -117,7 +117,7 @@
     <button id="fusEdit" type="button" class="text-btn" hidden>Flächenanteil bearbeiten ↗</button>
     <div id="fusScale" hidden></div>
     <details class="no-explain"><summary>Wie werden die Flächen bewertet?</summary>
-     <p>Maßgeblich ist die Gefährdung auf den 2025 kartierten Winterweizenflächen im Wasserschutzgebiet. Die feste Rangliste umfasst nur vollständig bewertete Flächen mit geringer oder mittlerer Gefährdung.</p>
+     <p>Maßgeblich ist die Gefährdung auf den 2025 kartierten Winterweizenflächen im Wasserschutzgebiet. Die Rangliste umfasst nur vollständig bewertete Flächen mit geringer oder mittlerer Gefährdung.</p>
      <p>Schon eine stark oder sehr stark gefährdete Teilfläche schließt die Region aus. Im Gegenfilter genügt eine solche Teilfläche, auch bei lückenhafter Bewertung.</p>
      <p>Die Karte zeigt alle vier Gefährdungsklassen des JKI-Atlas von 1999 flächendeckend, soweit bewertet. Grundlage sind Klima und damalige Anbaudichte. Kein gemessener Befall und keine aktuelle Prognose.</p>
     </details>
@@ -148,8 +148,9 @@
     <thead><tr><th scope="col">Kriterium</th><th scope="col">75 %</th><th scope="col">50 %</th><th scope="col">25 %</th></tr></thead><tbody></tbody></table>
    <dl></dl></details></details></div>`;
  const rankDownload=document.querySelector('.table-nav .ranking-download').cloneNode(true);
- rankDownload.textContent='Excel ↓';
- rankDownload.setAttribute('aria-label','Rangliste als Excel herunterladen · alle 176 Kreise');
+ rankDownload.textContent='Excel · alle 5 ↓';
+ rankDownload.title='Originalrangliste mit allen fünf Kriterien, unabhängig von der Auswahl';
+ rankDownload.setAttribute('aria-label','Rangliste als Excel herunterladen · alle fünf Kriterien und 176 Kreise');
  card.querySelector('#rankActions').append(rankDownload);
  $('county').closest('.map-topic').after(card);
  $('rankMethod').onclick=()=>window.MethodTables.openRanking();
@@ -190,24 +191,71 @@
   const conflict=ranked&&mode==='high'&&!D.municipal;
   $('fusRelease').hidden=!conflict;
   $('fusEdit').hidden=mode!=='manual';
-  chip($('fusHelp'),conflict?'Stark gefährdete Flächen sind in der festen Rangliste ausgeschlossen.':mode==='manual'?'Eigene Prozentgrenze unter Landwirtschaft aktiv.':mode==='low'?'Alle Winterweizenflächen im Schutzgebiet bewertet und höchstens mittel gefährdet.':mode==='high'?'Mindestens eine Teilfläche stark oder sehr stark gefährdet.':'');
+  chip($('fusHelp'),conflict?'Stark gefährdete Flächen sind in der Vorauswahl ausgeschlossen.':mode==='manual'?'Eigene Prozentgrenze unter Landwirtschaft aktiv.':mode==='low'?'Alle Winterweizenflächen im Schutzgebiet bewertet und höchstens mittel gefährdet.':mode==='high'?'Mindestens eine Teilfläche stark oder sehr stark gefährdet.':'');
   syncMap();
  }
  const rankOn=$('rankOn'),rankFrom=$('rankFrom'),rankTo=$('rankTo');
+ const rankInputs=[...card.querySelectorAll('[data-rank-key]')];
+ function syncRank(ranked){
+  const indices=R.indices, count=indices.length;
+  const disabled=!started||!count;
+  $('rankCount').textContent=count+' von 5 Kriterien';
+  $('rankAll').disabled=!started||count===5;
+  rankInputs.forEach((input,i)=>{
+   const row=input.closest('tr');
+   input.checked=indices.includes(i);
+   input.disabled=!started;
+   row.querySelector('[data-only]').disabled=!started;
+   row.querySelector('[data-weight]').textContent=input.checked?R.weight().replace('je ',''):'–';
+  });
+  const size=started&&count?R.data()?.size||176:176;
+  for(const el of [rankFrom,rankTo]){el.max=size;el.disabled=disabled}
+  rankOn.disabled=$('rankTable').disabled=$('rankTwenty').disabled=disabled;
+  $('rankFull').disabled=disabled||!!(ranked&&+ranked.min===1&&+ranked.max===size);
+  $('rankFull').title='Plätze 1 bis '+size+' anzeigen und andere Filter beibehalten';
+  const hints=[];
+  if(!count)hints.push('Mindestens ein Kriterium auswählen.');
+  if(indices.includes(2)){
+   if(count===1)hints.push(size+' Kreise mit PSM-Daten.');
+   else if(ranked)hints.push('Fehlende PSM-Werte zählen als 0 %.');
+  }
+  if(ranked){
+   const cutoff=+ranked.max;
+   const tied=R.data()?.all.filter(r=>r.place&&r.place<=cutoff).length;
+   if(tied>cutoff)hints.push('Gleichstand · Platz '+cutoff+' schließt bundesweit die ersten '+tied+' Kreise ein.');
+  }
+  $('rankInfo').textContent=hints.join(' ');
+  $('rankInfo').hidden=!hints.length;
+ }
+ function chooseRank(keys){
+  const on=rankOn.checked,full=+rankTo.value===+rankTo.max&&+rankFrom.value===1;
+  R.select(keys);
+  if(!keys.length){rankOn.checked=false;applyRank();return}
+  const size=R.data().size;
+  if(!on||+rankFrom.value>size||rankFrom.getAttribute('aria-invalid')==='true'){
+   rankFrom.value=1;rankTo.value=20;
+  }else if(full||+rankTo.value>size)rankTo.value=size;
+  rankOn.checked=true;
+  applyRank();
+ }
+ for(const input of rankInputs)input.onchange=()=>chooseRank(rankInputs.filter(el=>el.checked).map(el=>el.dataset.rankKey));
+ for(const b of card.querySelectorAll('[data-only]'))b.onclick=()=>chooseRank([b.dataset.only]);
+ $('rankAll').onclick=()=>chooseRank(R.keys);
+ $('rankTwenty').onclick=()=>{rankFrom.value=1;rankTo.value=20;rankOn.checked=true;applyRank()};
  function applyRank(){
-  const min=rankFrom.valueAsNumber,max=rankTo.valueAsNumber;
-  const bad=rankOn.checked&&(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>176||min>max);
+  const min=rankFrom.valueAsNumber,max=rankTo.valueAsNumber,limit=R.data()?.size||176;
+  const bad=rankOn.checked&&(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>limit||min>max);
   for(const el of [rankFrom,rankTo])el.setAttribute('aria-invalid',String(bad));
   $('rankHelp').hidden=!bad;
   $('rankTable').disabled=bad;
   $('rankFull').disabled=false;
-  if(bad){$('rankHelp').textContent='Ganze Plätze von 1 bis 176, kleinster Platz zuerst.';return false}
+  if(bad){$('rankHelp').textContent='Ganze Plätze von 1 bis '+limit+', kleinster Platz zuerst.';return false}
   search.setRules([{key:'overallRank',min,max,remove:!rankOn.checked}]);
   return true;
  }
  rankOn.onchange=applyRank;
  for(const el of [rankFrom,rankTo])el.oninput=()=>{rankOn.checked=true;applyRank()};
- $('rankFull').onclick=()=>{rankFrom.value=1;rankTo.value=176;rankOn.checked=true;applyRank()};
+ $('rankFull').onclick=()=>{rankFrom.value=1;rankTo.value=R.data().size;rankOn.checked=true;applyRank()};
  $('rankTable').onclick=()=>{rankOn.checked=true;if(applyRank())search.showRanking()};
  const top20Rule={key:'overallRank',min:1,max:20};
  async function showTop20(){
@@ -215,6 +263,7 @@
   if(D.municipal)return;
   if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
   if(D.root!=='DE')return;
+  R.select();
   chooseRegion('DE');
   $('showSaved').checked=false;
   search.setRules([...search.chosen().map(key=>({key,remove:true})),top20Rule]);
@@ -409,8 +458,7 @@
   if(ranked){rankFrom.value=ranked.min;rankTo.value=ranked.max}
   $('rankHelp').hidden=true;
   for(const el of [rankFrom,rankTo])el.removeAttribute('aria-invalid');
-  $('rankFull').disabled=!started||!!(ranked&&+ranked.min===1&&+ranked.max===176);
-  $('rankTable').disabled=!started;
+  syncRank(ranked);
   rankOn.title=D.municipal?'Plätze der zugehörigen Kreise':'Plätze der Rangliste anzeigen';
   const others=rows.filter(r=>r.key!=='overallRank'&&r.key!==fusKey&&!fields.some(f=>f.key===r.key));
   $('noExtras').hidden=!others.length;
@@ -452,9 +500,9 @@
  window.NocsPanel={sync,changeLevel,
   profileKeys:()=>[fields.find(f=>f.slot==='hectares')?.key,basis.land,basis.share,basis.keys.breadArable,basis.keys.wheatArable,basis.keys.ryeArable,basis.keys.speltMixArable].filter(Boolean),
   reset:()=>{
-  rankFrom.value=1;rankTo.value=176;level=0;preset.value='0';
+  R.select();rankFrom.value=1;rankTo.value=176;level=0;preset.value='0';
   $('rankLogic').open=$('filterLogic').open=true;
-  mount();
+  mount();syncRank(null);
  }};
  search.update();
 })();

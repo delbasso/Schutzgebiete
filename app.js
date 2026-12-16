@@ -184,7 +184,11 @@ function criteriaKey(rules){
   return {label,value:value+' '+unit};
  });
  const notes=[];
- if(rules.some(r=>r.key==='overallRank'))notes.push('Bundesweit · Fusarien höchstens mittel (JKI 1999)');
+ if(rules.some(r=>r.key==='overallRank')){
+  notes.push('Bundesweit · Fusarien höchstens mittel (JKI 1999)');
+  if(KreisRang.indices.length<5)notes.push(...KreisRang.indices.map(i=>KreisRang.labels[i]+' · '+KreisRang.weight().replace('je ','')));
+  else notes.push(KreisRang.description());
+ }
  if(rules.some(r=>r.classFilter&&r.max===0))notes.push('Gesamte Winterweizenfläche im WSG bewertet');
  if(rules.some(r=>r.key==='farmAPct'))notes.push('rM/xM = relevante bzw. potenziell relevante Metaboliten');
  if(entries.some(r=>/WSG/.test(r.label)))notes.push('WSG = Wasserschutzgebiet');

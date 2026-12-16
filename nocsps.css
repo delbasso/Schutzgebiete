@@ -138,7 +138,7 @@
 #nocsPanel .rank-filter input[type=number]{width:55px;min-width:0;height:26px;min-height:0;padding:2px 3px;margin:0;font:inherit;font-size:12px;text-align:right}
 #nocsPanel .rank-filter input[aria-invalid=true]{border-color:#ad4515}
 #nocsPanel .rank-filter small{font-size:10.5px;color:#405f56}
-#nocsPanel .rank-filter #rankActions{display:grid;grid-template-columns:1.28fr 1fr .8fr;gap:4px;margin-top:5px}
+#nocsPanel .rank-filter #rankActions{display:grid;grid-template-columns:.87fr 1.24fr 1fr 1.24fr;gap:4px;margin-top:5px}
 #nocsPanel #rankActions :is(button,a){display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 1px;min-width:0;min-height:27px;border:1px solid #aac5b9;border-radius:5px;background:white;color:#17543e;font:600 11px/1.3 system-ui;white-space:nowrap;cursor:pointer;text-decoration:none}
 #nocsPanel #rankActions #rankTable{background:#215840;color:white;border-color:#215840}
 #nocsPanel #rankActions :is(button,a):is(:hover,:focus-visible):not(:disabled){text-decoration:underline;text-underline-offset:2px}
@@ -172,3 +172,16 @@
 #nocsPanel .psm-rule .no-name span{font-size:10.5px}
 #nocsPanel #psmLocal{grid-column:2/-1;font-size:10.5px;font-weight:600;color:#1b5240;padding:2px 0}
 #nocsPanel .psm-rule .no-name span{font-variant-numeric:tabular-nums}
+
+#nocsPanel .rank-tools{display:flex;align-items:center;justify-content:space-between;margin:5px 0 1px;font:11px system-ui}
+#nocsPanel .rank-tools button,#nocsPanel [data-only]{display:inline-block;width:auto;min-height:21px;padding:1px 5px;font:600 10.5px system-ui;color:#17543e;background:#f4faf6;border:1px solid #c9ded2;border-radius:4px;cursor:pointer}
+#nocsPanel .rank-tools button:disabled{opacity:.55;cursor:default}
+#nocsPanel .rank-tools button:hover,#nocsPanel [data-only]:hover{background:#dceee4}
+#nocsPanel .rank-weights label{display:flex;align-items:center;gap:5px;margin:0;font:inherit;cursor:pointer}
+#nocsPanel .rank-weights input[type="checkbox"]{width:14px;height:14px;min-height:0;flex:none;margin:0;accent-color:#21654e}
+#nocsPanel .rank-weights tbody :is(td,th){padding-block:2px}
+#nocsPanel .rank-weights tr:has(input:checked){background:#f1f8f4}
+#nocsPanel .rank-weights tr:has(input:checked) [data-weight]{font-weight:650}
+#nocsPanel .rank-filter #rankInfo:not([hidden]){display:block;line-height:1.3;margin:4px 0 0}
+#nocsPanel .rank-filter #rankActions :is(a,button){font-size:10.5px}
+@media(max-width:365px){#nocsPanel .rank-filter #rankActions{grid-template-columns:1fr 1fr}}

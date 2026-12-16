@@ -173,7 +173,8 @@ function criteriaKey(rules){
   fusDensityWheat:'Starke bis sehr starke Fusariengefahr auf WSG-Winterweizen (JKI 1999)'
  };
  const number=v=>v.toLocaleString('de-DE',{maximumFractionDigits:9});
- const entries=rules.map(({key,min,max,strictMin})=>{
+ const entries=rules.map(({key,min,max,strictMin,classFilter})=>{
+  if(classFilter)return {label:'Fusarien · Winterweizen im WSG (JKI 1999)',value:max===0?'höchstens mittel':'stark / sehr stark vorhanden'};
   if(key==='overallRank')return {label:D.municipal?'Gesamtplatz des Kreises':'Gesamtplatz',value:min===max?String(min):min+'–'+max};
   const spec=window.Transfer.specs[key];
   const value=strictMin?'> '+number(min)+(max!=null?' bis ≤ '+number(max):''):min!=null&&max!=null?(min===max?'= '+number(min):number(min)+' bis '+number(max)):min!=null?'≥ '+number(min):'≤ '+number(max);
@@ -184,6 +185,7 @@ function criteriaKey(rules){
  });
  const notes=[];
  if(rules.some(r=>r.key==='overallRank'))notes.push('Bundesweit · Fusarien höchstens mittel (JKI 1999)');
+ if(rules.some(r=>r.classFilter&&r.max===0))notes.push('Gesamte Winterweizenfläche im WSG bewertet');
  if(rules.some(r=>r.key==='farmAPct'))notes.push('rM/xM = relevante bzw. potenziell relevante Metaboliten');
  if(entries.some(r=>/WSG/.test(r.label)))notes.push('WSG = Wasserschutzgebiet');
  if(entries.some(r=>/NSG/.test(r.label)))notes.push('NSG = Naturschutzgebiet');

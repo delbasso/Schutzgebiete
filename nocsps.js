@@ -8,7 +8,7 @@
  let definitions=[],fields=[],extras={},started=false;
  function define(){
   const k=basis.keys;
-  extras={[k.fusDensityWheat]:0,farmAPct:25};
+  extras={farmAPct:25};
   const rows=[];
   const add=(slot,key,name,side,description,unit='%',group='area')=>rows.push([key,name,side,description,unit,slot,group]);
   add('hectares','wsgHa','Acker im WSG','min','Ackerfläche innerhalb der Wasserschutzgebiete im Kreis. Überlappungen zählen einmal.','ha');
@@ -17,7 +17,6 @@
   add('wheat',k.wheatArable,'Winterweizen','min','Anteil von Winterweizen an den kartierten Ackerkulturen in der Bezugsfläche (DLR 2025).');
   add('rye',k.ryeArable,'Winterroggen','min','Anteil von Winterroggen an den kartierten Ackerkulturen der Bezugsfläche (DLR 2025).');
   add('speltMix',k.speltMixArable,'Winterdinkel + Triticale','min','Gemeinsame DLR-Klasse 14. Dinkel allein lässt sich daraus nicht bestimmen. Reine Winterdinkelflächen für zehn bayerische Landkreise unter Landwirtschaft → Kulturen & Betriebe im Kreis.');
-  add('fus',k.fusDensityWheat,'Fusarien stark / sehr stark','max','Anteil am bewerteten Winterweizen in der Bezugsfläche. 0 % lässt auf der bewerteten Fläche nur die Klassen gering und mittel zu. Die Abdeckung steht im Regionenvergleich. JKI-Atlas 1999, Klima und damalige Anbaudichte, Winterweizen laut DLR 2025. Keine aktuelle Prognose.');
   const fixed=(key,name,side,desc,unit='%')=>add(key,key,name,side,desc,unit,'county');
   fixed('arableShare','Ackerland im Kreis','min','Gesamte Ackerfläche des Kreises geteilt durch die Kreisfläche.');
   add('share',k.share,'Anteil der Ackerfläche im WSG','min','Wie viel Prozent der gesamten Ackerfläche im Kreis liegen im WSG?','%','county');
@@ -25,7 +24,7 @@
   fixed('perHead','Einkommen pro Kopf','min','Durchschnittliches verfügbares Jahreseinkommen je Einwohner im Kreis (2024).','€/Jahr');
   fixed('density','Bevölkerungsdichte','min',D.municipal?'Einwohner je Quadratkilometer in der Gemeinde (2025).':'Einwohner je Quadratkilometer im Kreis (2023).','EW/km²');
   fixed('nitrate','Nitrat im Grundwasser','max','Anteil der kartierten Grundwasserfläche im Kreis in schlechtem Zustand wegen Nitrat. Keine Konzentration am Brunnen.');
-  fixed('farmAPct','PSM-Messstellen','gt','Anteil der auswertbaren Messstellen im Kreis mit mindestens einer Überschreitung von 0,1 µg/l durch einen Wirkstoff oder einen relevanten (rM) bzw. potenziell relevanten Metaboliten (xM). FARM 1973–2021. Genau 25 % zählen bei > 25 % nicht mit. Kleine Messnetze beachten.');
+  fixed('farmAPct','Anteil der Messstellen','gt','Anteil der auswertbaren Messstellen im Kreis mit mindestens einer Überschreitung von 0,1 µg/l durch einen Wirkstoff oder einen relevanten (rM) bzw. potenziell relevanten Metaboliten (xM). FARM 1973–2021. Genau 25 % zählen bei > 25 % nicht mit. Kleine Messnetze beachten.');
   if(D.municipal){
    for(const r of rows){
     if(MunicipalData.countyValue(r[0])){r[1]+=' · Kreiswert';continue}
@@ -61,6 +60,27 @@
   <div class="card-content">
    <div class="no-result"><strong id="noCount" role="status"></strong><button class="text-btn" type="button" id="noClear" hidden>Alle Filter löschen</button></div>
    <div id="noScope"></div>
+   <section id="fusScreen" aria-label="Fusariengefährdung">
+    <div><label for="fusChoice">Fusariengefährdung</label>
+     <button id="fusMap" type="button" class="text-btn" aria-pressed="false">4 Klassen anzeigen</button>
+    </div>
+    <small>Winterweizen im Wasserschutzgebiet · JKI 1999</small>
+    <select id="fusChoice" aria-describedby="fusHelp">
+     <option value="">Kein zusätzlicher Filter</option>
+     <option value="low">Höchstens mittel · wie in der Rangliste</option>
+     <option value="high">Stark oder sehr stark vorhanden</option>
+     <option value="manual" hidden disabled>Eigener Flächenanteil · Landwirtschaft</option>
+    </select>
+    <small id="fusHelp"></small>
+    <button id="fusRelease" type="button" class="text-btn" hidden>Gesamtplatz abwählen</button>
+    <button id="fusEdit" type="button" class="text-btn" hidden>Flächenanteil bearbeiten ↗</button>
+    <div id="fusScale" hidden></div>
+    <details class="no-explain"><summary>Was wird ausgeschlossen?</summary>
+     <p>Maßgeblich ist die Gefährdung auf den 2025 kartierten Winterweizenflächen im Wasserschutzgebiet. Die feste Rangliste umfasst nur vollständig bewertete Flächen mit geringer oder mittlerer Gefährdung.</p>
+     <p>Schon eine stark oder sehr stark gefährdete Teilfläche schließt die Region aus. Im Gegenfilter genügt eine solche Teilfläche, auch bei lückenhafter Bewertung.</p>
+     <p>Die Karte zeigt alle vier Gefährdungsklassen des JKI-Atlas von 1999 flächendeckend, soweit bewertet. Grundlage sind Klima und damalige Anbaudichte. Kein gemessener Befall und keine aktuelle Prognose.</p>
+    </details>
+   </section>
    <details class="no-logic" id="rankLogic" open>
     <summary><span>Auswertungslogik 1</span> Feste Rangliste</summary>
     <div class="rank-facts">
@@ -70,7 +90,7 @@
       <tbody>
        <tr><th scope="row">Ackerfläche im WSG (ha)</th><td>↑</td><td>20 %</td></tr>
        <tr><th scope="row">Anteil Weizen + Winterroggen am Ackerland im WSG</th><td>↑</td><td>20 %</td></tr>
-       <tr><th scope="row">Anteil der Messstellen im Kreis mit PSM &gt; 0,1 µg/l</th><td>↑</td><td>20 %</td></tr>
+       <tr><th scope="row">Anteil der Grundwassermessstellen mit PSM-Fund über 0,1 µg/l</th><td>↑</td><td>20 %</td></tr>
        <tr><th scope="row">Verfügbares Einkommen pro Kopf</th><td>↑</td><td>20 %</td></tr>
        <tr><th scope="row">Bevölkerungsdichte</th><td>↑</td><td>20 %</td></tr>
       </tbody>
@@ -99,7 +119,7 @@
    </details>
    <details class="no-logic" id="filterLogic" open>
    <summary><span>Auswertungslogik 2</span> Eigene Filter</summary>
-   <p class="filter-note">Alle gewählten Grenzen müssen erfüllt sein. Die Rangfolge bleibt gleich.</p>
+   <p class="filter-note">Alle aktiven Filter gelten gemeinsam. Die Rangliste bleibt fest.</p>
    <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche">
     ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
    </select><div class="no-actions"><button type="button" id="noAll">Alle ${definitions.length}</button><button type="button" id="noClearOwn">Abwählen</button></div></div>
@@ -123,7 +143,7 @@
     <li>Beispiel Ackeranteil ≥ Mindestwert. Bei 75 % entfällt das untere Viertel, beim Median die untere Hälfte. Bei 25 % bleibt nur das obere Viertel.</li>
     <li>Gleichstände und Rundungen können die Anteile verschieben. Alle aktiven Filter zusammen können auch 0 Treffer ergeben.</li>
     <li>Pfeiltasten ↑ und ↓ · 0,5 Prozentpunkte, 10 ha, 100 € pro Kopf oder 1 EW/km² je Schritt</li>
-    <li>Fusarien und PSM haben eigene, veränderbare Vorgaben außerhalb der Quartile.</li>
+    <li>Die Vorgabe für PSM ist frei gewählt. Die Fusarienauswahl bleibt beim Wechsel der Quartile bestehen.</li>
     <li>Vorstudie auf Kreisebene · keine Bewertung einzelner Schläge</li>
    </ul>
    <table id="noQuartiles"><caption>Grenzen für die jeweilige Auswahl · Deutschland</caption>
@@ -139,6 +159,41 @@
  keyBox.addEventListener('keydown',e=>{if(e.key==='Escape'){keyBox.open=false;keyBox.firstElementChild.focus()}});
  document.querySelector('.map-wrap').append(keyBox);
  const preset=$('noPreset'),list=$('noRules');
+ const fusKey=basis.keys.fusDensityWheat,choice=$('fusChoice'),layer=$('standortTheme');
+ const fusRule=value=>value==='low'?{key:fusKey,classFilter:true,max:0}:value==='high'?{key:fusKey,classFilter:true,min:0,strictMin:true}:{key:fusKey,remove:true};
+ choice.onchange=()=>search.setRules([fusRule(choice.value)]);
+ $('fusEdit').onclick=()=>TopicCards.reveal(fusKey);
+ $('fusRelease').onclick=()=>search.setRules([{key:'overallRank',remove:true}]);
+ const mapButton=$('fusMap');
+ const scale=$('fusScale');
+ for(const item of Fusarium.layers.fusDensity.legend){
+  const tag=document.createElement('span');
+  tag.style.setProperty('--swatch',item.color);
+  tag.textContent=item.label.replace(/^\d · /,'');
+  scale.append(tag);
+ }
+ function syncMap(){
+  const on=layer.value==='fusDensity';
+  mapButton.setAttribute('aria-pressed',String(on));
+  chip(mapButton,on?'Klassen ausblenden':'4 Klassen anzeigen');
+  scale.hidden=!on;
+ }
+ mapButton.onclick=()=>{
+  layer.value=layer.value==='fusDensity'?'none':'fusDensity';
+  layer.dispatchEvent(new Event('change',{bubbles:true}));
+ };
+ layer.addEventListener('change',syncMap);
+ function syncFus(item,ranked){
+  const rule=item?.r;
+  const mode=!rule?'':!rule.classFilter?'manual':rule.max!==''?'low':'high';
+  choice.value=mode;
+  choice.disabled=!started;
+  const conflict=ranked&&mode==='high'&&!D.municipal;
+  $('fusRelease').hidden=!conflict;
+  $('fusEdit').hidden=mode!=='manual';
+  chip($('fusHelp'),conflict?'Stark gefährdete Flächen sind in der festen Rangliste ausgeschlossen.':mode==='manual'?'Eigene Prozentgrenze unter Landwirtschaft aktiv.':mode==='low'?'Alle Winterweizenflächen im Schutzgebiet bewertet und höchstens mittel gefährdet.':mode==='high'?'Mindestens eine Teilfläche stark oder sehr stark gefährdet.':ranked?'Gesamtplatz aktiv · nur Kreise mit höchstens mittlerer Gefährdung.':'Ausschluss in der Rangliste ab Klasse „stark“.');
+  syncMap();
+ }
  const rankOn=$('rankOn'),rankFrom=$('rankFrom'),rankTo=$('rankTo');
  function applyRank(){
   const min=rankFrom.valueAsNumber,max=rankTo.valueAsNumber;
@@ -177,7 +232,7 @@
   if(group==='county'&&definitions[index-1][6]!=='county')list.insertAdjacentHTML('beforeend','<div class="no-extra-title">'+(D.municipal?'Gesamte Gemeinde und Kreiswerte':'Gesamter Kreis')+'</div>');
   const row=document.createElement('div');row.className='no-rule';
   const label='<label for="no-'+key+'">'+name+'</label>';
-  row.innerHTML=`<input type="checkbox" id="no-${key}" aria-label="${name}"><div class="no-name">${label}${slot==='speltMix'?'<span>Nur gemeinsam erfasst</span>':slot==='fus'?'<span>0 % = höchstens mittel · JKI 1999</span>':key==='farmAPct'?'<span>Wirkstoffe + rM/xM &gt; 0,1 µg/l</span>':''}<small hidden></small></div>
+  row.innerHTML=`<input type="checkbox" id="no-${key}" aria-label="${name}"><div class="no-name">${label}${slot==='speltMix'?'<span>Nur gemeinsam erfasst</span>':key==='farmAPct'?'<span>PSM &gt; 0,1 µg/l · 1973–2021</span>':''}<small hidden></small></div>
    <select class="no-dir" aria-label="Grenzrichtung für ${name}">${side==='gt'?'<option value="gt">&gt;</option>':''}<option value="min">≥</option><option value="max">≤</option></select>
    <div class="no-stepper">
     <input type="text" role="spinbutton" aria-valuemin="0" inputmode="decimal" autocomplete="off" maxlength="24">
@@ -185,6 +240,17 @@
    </div><span>${unit}</span>`;
   row.title=description;
   list.append(row);
+  if(key==='farmAPct'){
+   row.classList.add('psm-rule');
+   row.querySelector('input').setAttribute('aria-describedby','psmHelp');
+   row.insertAdjacentHTML('beforeend',`<small id="psmLocal" hidden></small><details class="no-explain" id="psmHelp">
+    <summary>Wie zählt eine Messstelle?</summary>
+    <p>Grundwasser · FARM 1973–2021 · ${D.municipal?'gesamte Gemeinde':'gesamter Kreis'}, auch außerhalb der Wasserschutzgebiete.</p>
+    <p>Eine Messstelle zählt einmal, wenn dort mindestens ein Einzelwert über 0,1 µg/l lag. Berücksichtigt sind Pflanzenschutzmittel-Wirkstoffe sowie relevante (rM) und potenziell relevante (xM) Abbauprodukte.</p>
+    <p>Bezugsgröße sind alle auswertbaren Messstellen. Bei &gt; 25 % reichen 5 von 20 nicht aus. 6 von 20 ergeben 30 % und erfüllen den Filter.</p>
+    <p>„Daten für …“ zeigt die Zahl der Regionen mit Messwerten. Der Filter ist frei wählbar. In der Rangliste zählt der Anteil ohne Mindestgrenze.</p>
+   </details>`);
+  }
   card.querySelector('dl').insertAdjacentHTML('beforeend','<dt>'+name+'</dt><dd>'+description+'</dd>');
   const check=row.querySelector('input'),dir=row.querySelector('.no-dir'),val=row.querySelector('input[type=text]'),note=row.querySelector('small');
   const f={row,check,dir,val,note,key,side,name,description,slot,group};
@@ -281,8 +347,8 @@
    if(location.hash==='#top20'){search.setRules([top20Rule],false);return}
    if(location.hash==='#gesamtplatz'){search.setRules([{key:'overallRank',min:1,max:176}],false);return}
    if(demo!==-1){
-    for(const f of fields)f.check.checked=['hectares','bread','fus','perHead','density','farmAPct'].includes(f.slot);
-    apply(false,false);return;
+    for(const f of fields)f.check.checked=['hectares','bread','perHead','density','farmAPct'].includes(f.slot);
+    search.setRules([fusRule('low'),...fields.filter(f=>f.check.checked).map(rule)],false);return;
    }
   }
   preset.disabled=!started;
@@ -319,13 +385,24 @@
    if(f.key in extras&&!hint){
     const counted=report.all.reduce((n,x)=>n+Number(Number.isFinite(T.value(x.c,f.key))),0);
     if(!counted)hint=D.municipal?'Keine Gemeindewerte in dieser Auswahl':'Keine Kreiswerte in dieser Auswahl';
-    else if(item&&counted<total)hint=counted+' von '+total+(D.municipal?' Gemeinden mit Daten':' Kreisen mit Daten');
+    else if(item&&counted<total)hint='Daten für '+counted+' von '+total+(D.municipal?' Gemeinden':' Kreisen');
    }
    f.check.disabled=!reference.size;
    f.updateStepper();
    f.note.hidden=!hint;chip(f.note,hint);
   }
   const ranked=rows.find(r=>r.key==='overallRank');
+  syncFus(byKey.get(fusKey),ranked);
+  const local=$('psmLocal');
+  if(local){
+   const selected=D.counties.find(c=>c.id===state.region);
+   local.hidden=!selected;
+   if(selected){
+    const hits=T.value(selected,'farmA'),base=T.value(selected,'farmABase');
+    const result=base>0&&Number.isFinite(hits)?hits+' von '+base+' Messstellen ('+(100*hits/base).toLocaleString('de-DE',{maximumFractionDigits:2})+' %)':'Keine auswertbaren Messstellen zugeordnet';
+    chip(local,selected.name+' · '+result);
+   }
+  }
   rankOn.checked=!!ranked;
   $('rankTop20').disabled=!started;
   $('rankTop20').textContent=rows.some(r=>r.key!=='overallRank')?'Top 20 bundesweit · Filter ersetzen':'Top 20 bundesweit';
@@ -336,7 +413,7 @@
    rankFrom.value=ranked.min;rankTo.value=ranked.max;
    $('rankHelp').textContent=(D.municipal?'Platz des zugehörigen Kreises. ':'')+(rows.length>1?'Nur Plätze, die auch alle Filter erfüllen.':'Bundesweite Plätze bleiben bei Gebietsauswahl gleich.');
   }
-  const others=rows.filter(r=>r.key!=='overallRank'&&!fields.some(f=>f.key===r.key));
+  const others=rows.filter(r=>r.key!=='overallRank'&&r.key!==fusKey&&!fields.some(f=>f.key===r.key));
   $('noExtras').hidden=!others.length;
   $('noExtras').innerHTML=others.length?'Weitere Filter: '+others.map(r=>'<button class="text-btn" type="button" data-extra="'+esc(r.key)+'">'+esc(T.specs[r.key].title)+' ↗</button>').join(''):'';
   $('noClear').hidden=!rows.length;

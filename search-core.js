@@ -20,7 +20,10 @@
    else if(strictMin&&min===100&&s.unit?.startsWith('%'))error='Über 100 % ist nicht möglich.';
    else if(min!==null&&max!==null&&min>max)error='Minimum darf nicht größer als Maximum sein.';
    else if(s.unit?.startsWith('%')&&((min??0)>100||(max??0)>100))error='Prozentgrenzen müssen zwischen 0 und 100 liegen.';
-   if(error)errors[i]=error;else rules.push({key:r.key,min,max,...(strictMin?{strictMin:true}:{})});
+   // Only the NOcsPS class selector requires full coverage for the low-risk group.
+   const classFilter=r.key==='fusDensityWheat'&&r.classFilter===true&&
+    ((max===0&&min===null)||(strictMin&&min===0&&max===null));
+   if(error)errors[i]=error;else rules.push({key:r.key,min,max,...(classFilter?{classFilter:true}:{}),...(strictMin?{strictMin:true}:{})});
    seen.add(r.key);
   });
   return {rules,errors,valid:Object.keys(errors).length===0};
@@ -30,6 +33,7 @@
   for(const r of rules){const v=get(r.key);
    if(v==null||!Number.isFinite(v)){if(r.key==='overallRank')return 'outside';unknown=true;continue}
    if((r.min!==null&&(r.strictMin?v<=r.min:v<r.min))||(r.max!==null&&v>r.max))return 'outside';
+   if(r.classFilter&&r.max===0&&get('fusDensityWheatCover')!==100)unknown=true;
   }
   return unknown?'unknown':'match';
  }

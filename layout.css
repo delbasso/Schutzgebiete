@@ -47,6 +47,24 @@
 #hoverLabel{right:10px;top:10px;max-width:min(420px,calc(100% - 78px));white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;box-shadow:0 2px 6px #1937291c}
 .table-mode .exports,.table-mode .export-menu .export-options:not(#csvOptions){display:none!important}
 #tablesView{width:100%;min-width:0;padding:7px 12px 14px;max-width:none;box-sizing:border-box}
+
+/* A bounded reading area for each table, including its filters. */
+#tablesView > section{
+ --table-gutter:clamp(0px,calc(7vw - 32px),68px);
+ --table-limit:66rem;
+ --table-width:min(var(--table-limit),calc(100% - 2 * var(--table-gutter)));
+ box-sizing:border-box;
+ width:var(--table-width);
+ margin-inline:auto;
+}
+#tablesView > #areaTables{--table-limit:58rem}
+#tablesView > #farmTable{--table-limit:64rem}
+#tablesView > #comparisonTable{
+ width:fit-content;
+ max-width:var(--table-width);
+ min-width:min(var(--table-width),46rem);
+}
+
 #tablesView .table-nav{gap:4px;margin:0 0 7px}
 #tablesView .table-nav button{font-size:12px;padding:5px 9px}
 #tablesView h2{font-size:16px;line-height:1.25;margin:0}
@@ -71,7 +89,7 @@
 #tablesView .search-toolbar label{max-width:min(320px,100%)}
 #tablesView .search-toolbar select{max-width:100%}
 #tablesView .search-table-wrap{max-height:calc(100dvh - 250px);min-height:0}
-#tablesView #foerderung,#tablesView #wasserentnahme{margin:0}
+#tablesView #foerderung,#tablesView #wasserentnahme{margin:0 auto}
 #tablesView .fund-top,#tablesView .fund-tabs,#tablesView .fund-tools,#tablesView .fees-head,#tablesView .fees-bar{padding:5px 10px 3px;gap:5px}
 #tablesView .fund-foot,#tablesView .fees-foot{padding:6px 10px}
 #tablesView #fundGuide,#tablesView .fees-note{margin:5px 10px;padding:5px 8px}

@@ -3,7 +3,76 @@
 #searchEditor{margin:0 0 5px}#searchEditor[hidden]{display:none}#searchEditor summary{font-size:10px;cursor:pointer;padding:2px 0;color:var(--muted)}
 
 /* Width follows the selected indicators. Wide comparisons scroll inside the table. */
-#tablesView #comparisonTable{width:fit-content;max-width:100%;min-width:min(100%,46rem)}
+
+/* Spreadsheet styling limited to the comparison results. */
+#tablesView > section#comparisonTable{
+ --cell-line:#d5e0dc;
+ --head-color:#196246;
+ border-radius:3px;
+ padding:12px 14px;
+}
+#comparisonTable :is(.area-context,.search-toolbar) :is(select,button:not(.text-btn)){
+ border-radius:3px;
+}
+#comparisonTable .search-table-wrap:has(.search-results){
+ width:100%;
+ border:1px solid #becfc6;
+ border-radius:1px;
+ margin-top:9px;
+}
+#comparisonTable .search-table-wrap table.search-results{
+ width:100%;
+ font-variant-numeric:tabular-nums;
+}
+#tablesView #comparisonTable .search-results thead th{overflow-wrap:normal;hyphens:none}
+#tablesView #comparisonTable .search-results td{overflow-wrap:normal}
+#tablesView #comparisonTable .search-results thead small{white-space:normal}
+#tablesView #comparisonTable .search-table-wrap .search-results :is(th,td){
+ border:0;
+ border-inline-end:1px solid var(--cell-line);
+ border-bottom:1px solid var(--cell-line);
+ padding-block:2px;
+ font-size:12px;
+}
+#tablesView #comparisonTable .search-table-wrap .search-results tr>:last-child{border-inline-end:0}
+#tablesView #comparisonTable .search-table-wrap .search-results thead th{
+ background:var(--head-color);
+ color:white;
+ border-color:#4f896c;
+ font-weight:600;
+ padding-block:6px;
+}
+#comparisonTable .search-results thead th small{color:#e2f2e8;font-size:10.5px}
+#tablesView #comparisonTable .search-results tbody tr{--row-bg:white}
+#tablesView #comparisonTable .search-results tbody tr:nth-child(even){--row-bg:#eff6f2}
+#tablesView #comparisonTable .search-results tbody tr:is(:hover,:focus-within){--row-bg:#d4ede0}
+#tablesView #comparisonTable .search-results tbody :is(th,td){
+ background:var(--row-bg);
+ color:#1e352c;
+}
+#tablesView #comparisonTable .search-results tbody th{border-right-color:#afc6bb}
+#tablesView #comparisonTable .search-results tbody button{
+ background:transparent;
+ border:0;
+ border-radius:0;
+ color:inherit;
+ font:inherit;
+ font-weight:400;
+ padding:0!important;
+}
+#tablesView #comparisonTable .search-results [data-show-region]{
+ text-align:left;
+ width:100%;
+ min-height:23px;
+}
+#tablesView #comparisonTable .search-results [data-show-region]:hover{text-decoration:underline}
+#tablesView #comparisonTable .search-results [data-save-region]{font-size:15px;color:#527060}
+#tablesView #comparisonTable .search-results [data-save-region][aria-pressed=true]{color:#98600a}
+#tablesView #comparisonTable .search-results tbody :is(td,th):focus-within{box-shadow:inset 0 0 0 2px #147a51}
+@media(max-width:720px){
+ #tablesView > section#comparisonTable{padding:9px 7px}
+ #tablesView #comparisonTable .search-results [data-save-region]{min-width:28px;min-height:28px}
+}
 #tablesView #comparisonTable .search-toolbar label{flex:0 1 13rem}
 #tablesView #comparisonTable .search-toolbar:has(#searchResultMode:not([disabled])) label:not([hidden]):first-child{flex-basis:9.5rem}
 #tablesView #comparisonTable .search-toolbar:has(label:first-child:not([hidden])) label:nth-of-type(2){flex-basis:10rem}

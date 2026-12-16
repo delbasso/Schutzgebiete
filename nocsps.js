@@ -56,10 +56,9 @@
   return true;
  }
  const card=document.createElement('details');card.className='map-topic';card.id='nocsPanel';card.open=true;
- card.innerHTML=`<summary><span>NOcsPS-Eignung</span><small></small></summary>
+ card.innerHTML=`<summary><span>NOcsPS-Eignung</span><small id="noCount" role="status"></small></summary>
   <div class="card-content">
-   <div class="no-result"><strong id="noCount" role="status"></strong><button class="text-btn" type="button" id="noClear" hidden>Alle Filter löschen</button></div>
-   <div id="noScope"></div>
+   <div class="no-result" hidden><div id="noScope"></div><button class="text-btn" type="button" id="noClear" hidden>Alle Filter löschen</button></div>
    <section id="fusScreen" aria-label="Fusariengefährdung">
     <div><label for="fusChoice">Fusariengefährdung</label>
      <button id="fusMap" type="button" class="text-btn" aria-pressed="false">4 Klassen anzeigen</button>
@@ -356,8 +355,7 @@
   const total=report.all.length,n=report.matching.length,unknown=report.unknown.length;
   const active=rows.length&&report.valid;
   const missing=unknown?' · '+unknown+' offen':'';
-  const status=!rows.length?total+(D.municipal?' Gemeinden':' Kreise'):!report.valid?'Grenzen prüfen':n+' von '+total+(D.municipal?' Gemeinden':' Kreisen');
-  chip($('noCount'),status);
+  $('noScope').parentElement.hidden=!rows.length;
   chip($('noScope'),rows.length?GeoScope.name()+' · '+rows.length+' Filter'+missing:'');
   const badge=card.querySelector('summary small');
   chip(badge,rows.length?(report.valid?n+' Treffer':'Grenzen prüfen'):'');

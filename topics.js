@@ -45,6 +45,47 @@
  const orientation=card('Orientierung',scope.querySelector('.region-pickers'),$('mapActions'),$('county').closest('fieldset'));
  orientation.id='orientationOptions';
  orientation.parentElement.open=true;
+ // Orientation describes the geographic scope, independent of the suitability filters.
+ const counters={};
+ for(const key of ['stateLines','county','townLines']){
+  const count=document.createElement('small');
+  count.className='area-count';
+  count.hidden=true;
+  $(key).closest('label').querySelector('span').append(count);
+  counters[key]=count;
+ }
+ const split=document.createElement('small');
+ split.className='county-split';
+ split.hidden=true;
+ $('county').closest('label').after(split);
+ function showCount(key,n,hint){
+  const el=counters[key];
+  el.hidden=!$(key).checked||!n;
+  const text=el.hidden?'':n.toLocaleString('de-DE');
+  if(el.textContent!==text)el.textContent=text;
+  el.title=hint;
+ }
+ function syncCounts(){
+  const area=GeoScope.name();
+  showCount('stateLines',D.states?.length,'Bundesländer in der Deutschlandkarte');
+  showCount('townLines',D.municipal?Municipal.list().length:0,'Gemeinden und Städte · '+area);
+  split.hidden=!$('county').checked;
+  if(split.hidden){showCount('county',0,'');return}
+  let districts;
+  if(D.municipal){
+   const current=D.districts.get($('districtChoice').value);
+   districts=current?[current]:[...D.districts.values()].filter(c=>$('landChoice').value==='DE'||'state:'+c.state_id===$('landChoice').value);
+  }else districts=GeoScope.counties();
+  showCount('county',districts.length,'Kreise im Kartendatensatz · '+area);
+  const cities=districts.filter(c=>c.kind==='Kreisfreie Stadt'||c.kind==='Stadtkreis');
+  const rural=districts.length-cities.length;
+  const cityName=cities.every(c=>c.kind==='Stadtkreis')?'Stadtkreis':'kreisfreie Stadt';
+  const text=[rural&&rural+(rural===1?' Landkreis':' Landkreise'),
+   cities.length&&cities.length+' '+(cities.length===1?cityName:cityName==='Stadtkreis'?'Stadtkreise':'kreisfreie Städte')].filter(Boolean).join(' und ');
+  split.hidden=!text;
+  if(split.textContent!==text)split.textContent=text;
+  split.title=area+' · Landkreise einschließlich Kreise und Kommunalverbände, kreisfreie Städte einschließlich Stadtkreise';
+ }
  const protection=card('Schutzgebiete',$('nsg').closest('fieldset'),$('extraProtectionControls'),scope.querySelector('label[for="opacity"]'),$('opacity'));
  const agriculture=card('Landwirtschaft'), water=card('Wasser'),climate=card('Klima & Boden'),other=card('Weitere Kriterien');
  const catchment=$('catchmentLayer').closest('label');
@@ -127,6 +168,7 @@
   if(target.textContent!==label)target.textContent=label;
  }
  function sync(){
+  syncCounts();
   const chosen=new Set(RegionSearch.chosen()),metric=T.selectedMetric(),image=layer.value;
   for(const [key,{paint,limit,el}] of metrics){
    pressed(paint,key===metric,key===metric?'Farbe entfernen':D.municipal?'Gemeinden färben':'Kreise färben');

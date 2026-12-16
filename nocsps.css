@@ -2,7 +2,7 @@
 #topicCards>#nocsPanel>summary{color:#144f3d;background:#eef6f1}
 #topicCards #nocsPanel>.card-content{font-size:11px;padding:5px 6px}
 #nocsPanel .no-result,#nocsPanel .no-options{display:flex;align-items:center;justify-content:space-between;gap:4px}
-#nocsPanel .no-result strong{color:#154e3c;font-size:13px;font-variant-numeric:tabular-nums}
+#nocsPanel .no-result{flex-wrap:wrap;margin-bottom:3px}
 #noScope,#noHint{color:#50695b;display:block;font-size:10.5px;line-height:1.35}
 #noHint{margin:5px 0}
 #nocsPanel .no-options{margin:4px 0;flex-wrap:wrap}

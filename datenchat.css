@@ -50,3 +50,14 @@
  #mapView .dc-clear{top:130px;left:8px;font-size:11px}
 }
 @media print{.dc-panel,.dc-toggle,.dc-overlay,.dc-clear{display:none!important}}
+
+.dc-heading{display:block;overflow-wrap:anywhere}
+.dc-panel .dc-summary{font-size:13px;line-height:1.45;color:#1b382e}
+.dc-profile{width:100%;margin:10px 0 6px;border-collapse:collapse;table-layout:fixed;font:12px/1.35 system-ui;color:#1b382e;font-variant-numeric:tabular-nums}
+.dc-profile th,.dc-profile td{padding:7px 4px;vertical-align:middle;border-bottom:1px solid #dfe8df;overflow-wrap:anywhere;text-align:right;white-space:normal}
+.dc-profile tr>:first-child{width:39%;text-align:left}
+.dc-profile tbody th{font-weight:500;hyphens:auto}
+.dc-profile thead th,.dc-profile .dc-mean>*{background:#e8f3ec;color:#174833;font-weight:650}
+.dc-profile tbody small{margin:2px 0 0;font-size:11px}
+.dc-answer details{margin:10px 0}
+.dc-panel .dc-mark:disabled{background:#e9efeb;color:#51665a;cursor:default}

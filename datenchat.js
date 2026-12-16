@@ -150,7 +150,65 @@
   }
   return {text,selected};
  }
+ // Explicitly named counties use the fixed national ranking, even across state borders.
+ const rankNorm=s=>norm(s).replace(/\ba d\b/g,'an der').replace(/\bi d\b/g,'in der');
+ let rankNames;
+ function rankQuestion(raw){
+  const text=rankNorm(raw);
+  const why=/\b(warum|wieso|weshalb|woran|wodurch|wie kommt|wie ergibt|wie schneidet|wie gut|wie schlecht|erklar\w*|begrund\w*|einordnung|geeignet|ungeeignet|abschneid\w*)\b/.test(text);
+  const compare=/\b(vergleich\w*|kreisvergleich|unterschied\w*|unterscheid\w*|gegenuber\w*|vs|versus|besser als|schlechter als|gegen)\b/.test(text);
+  const ranking=/\b(platz\w*|rang\w*|gesamtplatz|gesamtrang|ranking|eignung|nocsps|kriterien|abschneiden|schneidet)\b/.test(text);
+  const singleMetric=/\b(acker|einkommen|einwohner\w*|bevolkerungsdichte|psm|nitrat\w*|weizen|winterweizen\w*|roggen|winterroggen|anteil|hektar|ertrag\w*)\b/.test(text);
+  const follow=previous?.rankIds&&previous.stamp===mapStamp()&&/^(und |mit |dagegen |im vergleich )/.test(text);
+  if(!why&&!compare&&!ranking&&!follow&&!/\bund\b/.test(text))return;
+  if(!why&&!compare&&!follow&&/\b(top|flop|median|mittelwert|hochsten|niedrigsten)\b/.test(text))return;
+  if(singleMetric&&!ranking&&!why&&!follow&&!compare)return;
+  const atlas=window.ATLAS_DE;
+  if(!atlas)return;
+  if(!rankNames){
+   const names=new Map();
+   for(const c of atlas.counties){
+    const key=rankNorm(c.name);
+    if(!names.has(key))names.set(key,[]);
+    names.get(key).push(c);
+   }
+   rankNames=[...names].sort(([a],[b])=>b.length-a.length);
+  }
+  const matches=[];
+  let rest=' '+text+' ';
+  for(const [name,entries] of rankNames){
+   for(let at;(at=rest.indexOf(' '+name+' '))>=0;){
+   const end=at+name.length+1;
+   const prefix=rest.slice(0,at).match(/ (landkreis|stadtkreis|kreisfreie stadt|stadt|kreis)$/)?.[1];
+   const kind=prefix||rest.slice(end).match(/^ (landkreis|stadt|kreis|stadtkreis)\b/)?.[1];
+   const choices=entries.filter(c=>!kind||kind.includes('stadt')===/stadt/i.test(c.kind));
+   matches.push({at,ids:choices.map(c=>c.id)});
+   rest=rest.slice(0,at)+' '.repeat(name.length+1)+rest.slice(end);
+   }
+  }
+  matches.sort((a,b)=>a.at-b.at);
+  const current=atlas.counties.find(c=>c.id===state.region);
+  const slots=matches.map(m=>m.ids);
+  if(!ranking&&!why&&!compare&&!follow&&slots.length!==2)return;
+  if(!why&&!compare&&!follow&&slots.length===0&&!/^(gesamtplatz|ranking|platzierung|gesamtrang)$/.test(text))return;
+  if(!ranking&&!compare&&!follow&&why&&!slots.length&&!current&&!/platz|rang|kreis/.test(text))return;
+  if(!compare&&!why&&!ranking&&singleMetric)return;
+  if(!compare&&!why&&!follow&&ranking&&slots.length===1&&singleMetric)return;
+  if(!compare&&!why&&!ranking&&!follow&&rest.trim().replace(/\s+/g,' ')!=='und')return;
+  if(!matches.length&&current&&/\b(dies\w*|hier|ausgewahlt\w*|aktuell\w*|mein\w*|der kreis|dieser kreis|mein kreis|er|sie)\b/.test(text))slots.push([current.id]);
+  if(slots.length===1&&(compare||follow)&&/\b(mit|gegen|als|und|gegenuber|dazu|dagegen)\b/.test(text)){
+   const ref=previous?.stamp===mapStamp()?previous.rankIds?.[0]:null;
+   const first=ref||current?.id;
+   if(first&&!slots[0].includes(first)&&(/^(und |mit |vergleiche (ihn|sie|diesen|den ausgewahlten|diesen kreis) |im vergleich |wie (ist|schneidet) .*dagegen)/.test(text)||/\b(dies\w*|ausgewahlt\w*)\b/.test(text)))slots.unshift([first]);
+  }
+  if(!slots.length&&previous?.rankIds&&previous.stamp===mapStamp()&&/^(warum|wieso|weshalb)$/.test(text))slots.push(...previous.rankIds.map(id=>[id]));
+  if(slots.length>2)return {error:'Für den direkten Vergleich bitte genau zwei Kreise nennen.'};
+  if(!slots.length)slots.push([]);
+  if(compare&&slots.length===1)slots.push([]);
+  return {rankSlots:slots,stamp:mapStamp()};
+ }
  function parse(raw){
+  const rank=rankQuestion(raw);if(rank)return rank;
   const scope=scopeOf(norm(raw).replace(/\b(top|flop)(?=\d)/g,'$1 ')),ids=scope.ids;
   const locations=places(scope.text);
   if(locations.error)return {error:locations.error};
@@ -159,7 +217,7 @@
   if(ids.length>1)return {error:'Für den Vergleich bitte ein Bundesland oder Deutschland wählen.'};
   if(/\b(gemeinden?|kommunen?|stadte)\b/.test(text)&&!D.municipal)return {error:'Für einzelne Gemeinden unter „Orientierung“ die Auswertungsebene „Gemeinden und Städte“ wählen.'};
   if(/\b(landkreise|kreise|stadtkreise)\b/.test(text)&&D.municipal)return {error:'Für den Kreisvergleich unter „Orientierung“ auf „Land- und Stadtkreise“ wechseln.'};
-  if(/[<>≥≤=]/.test(raw)||/\b(mindestens|hochstens|mehr als|weniger als|uber \d+|unter \d+|ab \d+|zwischen|ausser|ohne|bundeslander|warum|wieso|weshalb|wie viele|summe)\b/.test(text))return {error:'Hier sind Ranglisten und Kennzahlen für jeweils ein Kriterium möglich. Weitere Bedingungen links als Kartenfilter einstellen.'};
+  if(/[<>≥≤=]/.test(raw)||/\b(mindestens|hochstens|mehr als|weniger als|uber \d+|unter \d+|ab \d+|zwischen|ausser|ohne|bundeslander|warum|wieso|weshalb|wie viele|summe)\b/.test(text))return {error:'Für eine Erklärung bitte einen Kreis nennen, etwa „Warum liegt Pinneberg auf Platz 1?“. Für eine Kennzahl ein Kriterium wählen.'};
   const words=['null','eins','zwei','drei','vier','funf','sechs','sieben','acht','neun','zehn'];
   const count=text.match(/(?:^|\b(?:top|flop|letzten|ersten|die|niedrigsten?|hochsten?|kleinsten?|grossten?) )(\d+|zwei|drei|vier|funf|sechs|sieben|acht|neun|zehn)\b/)||text.match(/\b(\d+|zwei|drei|vier|funf|sechs|sieben|acht|neun|zehn) (?:regionen|kreise|landkreise|gemeinden|besten|hochsten|grossten|niedrigsten|kleinsten)\b/);
   const n=count?(words.includes(count[1])?words.indexOf(count[1]):Number(count[1])):null;
@@ -172,7 +230,7 @@
    .replace(/\b(was bedeutet|was heisst|was ist|wie wird|berechnet|erklare|definition|median|mittelwert|durchschnitt|durchschnittlich|kannst|du|zeigen|nenne|gib|zeige|zeig|ermittle|liste|finde|welch\w*|mir|bitte|haben|hat|mit|nach|aufsteigend|absteigend|nur|davon|jetzt|dann|noch|mal|auch|wo|gibt|es|sind|ist|es|das|fur|die|der|dem|des|den|regionen?|landkreise?|stadtkreise?|kreise|gemeinden|kommunen|gebiete|beim|zum|kriterium|indikator|wert\w*|top|flop|ersten|letzten|hoch\w*|grosst\w*|meist\w*|besten|niedrig\w*|gering\w*|kleinst\w*|wenigst\w*)\b/g,' ')
    .replace(/\s+/g,' ').trim().replace(/^(?:(?:und|im|in|von|aus|an)(?: |$))+| (an|in|aus|fur|von|im)$/g,'').trim();
   if(selected.length)clean=clean.replace(/\b(und|in|im|fur|aus|von|bei|zu)$/,'').trim();
-  const prev=previous?.stamp===mapStamp()?previous:null;
+  const prev=previous?.key&&previous.stamp===mapStamp()?previous:null;
   const shorthand=/^(und |in |als )*(ha|%|prozent|prozentual|absolut)$/.test(clean);
   const follow=prev&&(!clean||shorthand)&&(ids.length||selected.length||count||calc||low||high||shorthand);
   let {key,suggest}=metric(clean);
@@ -223,7 +281,98 @@
   };
   box.append(select);
  }
+ function rankAnswer(box,q){
+  if(q.stamp!==mapStamp())return note(box,'Kartenauswahl geändert. Bitte die Frage erneut stellen.');
+  const data=KreisRang.data();
+  if(!data)return note(box,'Die Rangdaten sind unvollständig. Bitte die Karte neu laden.');
+  const {all,rows,size}=data;
+  const slots=q.rankSlots;
+  function label(c){
+   return (rankNames?.some(([,list])=>list.length>1&&list.includes(c))?
+    (/stadt/i.test(c.kind)?'Stadt ':'Landkreis '):'')+c.name;
+  }
+  if(slots.some(ids=>ids.length!==1)||slots[0][0]===slots[1]?.[0]){
+   box.append(el('strong','dc-heading',slots.length===2?'Zwei Kreise vergleichen':'Platzierung erklären'));
+   if(slots.some(ids=>ids.length>1))note(box,'Name mehrfach vergeben. Bitte Stadt oder Landkreis auswählen.');
+   const selects=slots.map((ids,i)=>{
+    const sel=el('select');sel.setAttribute('aria-label','Kreis '+(i+1));
+    sel.append(new Option('Kreis '+(i+1)+' auswählen …',''));
+    const options=ids.length>1?ids.map(id=>rows.get(id)):all;
+    for(const {c} of [...options].sort((a,b)=>a.c.name.localeCompare(b.c.name,'de')))sel.append(new Option(c.name+' · '+c.kind,c.id));
+    sel.value=ids.length===1?ids[0]:'';
+    box.append(sel);return sel;
+   });
+   const go=button(slots.length===2?'Vergleichen':'Platzierung erklären',()=>{
+    const ids=selects.map(s=>s.value);
+    submit(ids.map(id=>label(rows.get(id).c)).join(' und '),{rankSlots:ids.map(id=>[id]),stamp:q.stamp});
+   },'dc-mark');
+   function valid(){go.disabled=selects.some(s=>!s.value)||new Set(selects.map(s=>s.value)).size!==selects.length}
+   selects.forEach(s=>s.onchange=valid);valid();box.append(go);return;
+  }
+  const picked=slots.map(([id])=>{const r=rows.get(id);return {...r,label:label(r.c)}});
+  const names=picked.map(r=>r.label);
+  previous={rankIds:picked.map(r=>r.c.id),stamp:q.stamp};
+  const pair=picked.length===2;
+  box.append(el('strong','dc-heading',pair?names.join(' und '):names[0]+' · '+(picked[0].place?'Platz '+picked[0].place+' von '+size:'ohne Gesamtplatz')));
+  const desc=KreisRang.summary(picked,size,fmt);
+  if(desc)box.append(el('p','dc-summary',desc));
+  for(const r of picked)if(r.reason)note(box,r.label+' ist nicht in der Rangliste. '+r.reason);
+  const grid=el('table','dc-profile');
+  grid.setAttribute('aria-label','Bundesweite Platzierung nach fünf Kriterien');
+  const head=grid.createTHead().insertRow();
+  for(const title of pair?['Kriterium',...names]:['Kriterium','Wert','Rang']){
+   const cell=el('th','',title);cell.scope='col';head.append(cell);
+  }
+  const body=grid.createTBody();
+  function line(label,values,ranks){
+   const tr=body.insertRow(),th=el('th','',label);th.scope='row';tr.append(th);
+   values.forEach((value,i)=>{
+    const cell=tr.insertCell();cell.textContent=value;
+    if(ranks&&pair)cell.append(el('small','',ranks[i]?'Rang '+fmt(ranks[i]):'ohne Rang'));
+    if(ranks&&!pair)tr.insertCell().textContent=ranks[i]?fmt(ranks[i]):'–';
+   });
+  }
+  if(pair)line('Platz von '+size,picked.map(r=>r.place||'–'));
+  KreisRang.criteria.forEach(([title,unit],i)=>{
+   const values=picked.map(r=>{
+    const v=r.values[i];
+    if(!Number.isFinite(v))return 'k. A.';
+    const str=fmt(v)+' '+unit;
+    return i===2&&r.base?str+' ('+r.hits+'/'+r.base+')':str;
+   });
+   line(title,values,picked.map(r=>r.ranks[i]));
+  });
+  const avg=body.insertRow();avg.className='dc-mean';
+  const th=el('th','','Rangmittel');th.scope='row';avg.append(th);
+  for(const r of picked){
+   const td=avg.insertCell();td.textContent=r.place?fmt(r.mean):'–';if(!pair)td.colSpan=2;
+  }
+  box.append(grid);
+  for(const r of picked){
+   if(r.values[2]==null)note(box,r.label+' · PSM-Daten fehlen.'+(r.place?' Für den Rang zählt der Ersatzwert 0 %.':''));
+   else if(r.base===1)note(box,r.label+' · Nur eine auswertbare PSM-Messstelle.');
+   else if(r.hits===0)note(box,r.label+' · Keine der '+r.base+' erfassten Messstellen lag über der PSM-Schwelle.');
+  }
+  if(picked.some(r=>r.place))note(box,'Je 20 % Gewicht. Ein hoher Anteil auffälliger PSM-Messstellen zählt als Hinweis auf Handlungsbedarf und führt zu einem besseren Rang.');
+  const local=!D.municipal?picked.map(r=>D.counties.find(c=>c.id.slice(-5)===r.c.id.slice(-5))):[];
+  if(check.checked){
+   const info=T.exportInfo().search;
+   if(D.municipal||D.root!=='DE'||state.definition!=='lbm'||info.rules.length||$('landChoice').value!=='DE'){
+    note(box,'Feste Bundesrangliste · unabhängig von der aktuellen Kartenauswahl.');
+   }
+  }
+  const details=el('details');details.append(el('summary','','Berechnung & Datengrundlage'));
+  note(details,'Je Kriterium erhält der höchste Wert Rang 1. Gleiche Werte teilen sich den mittleren Rang. Das kleinste Rangmittel ergibt Platz 1. Die Rangliste dient der regionalen Partnersuche. Sie sagt nichts über die Eignung einzelner Felder aus.');
+  note(details,'Voraussetzung für die '+size+' Plätze ist eine vollständig erfasste, höchstens mittlere Fusariengefährdung auf Winterweizen im Wasserschutzgebiet (WSG) nach JKI 1999.');
+  note(details,'Acker im WSG · LBM 2021. Getreideanteil · Winter- und Sommerweizen sowie Winterroggen an den kartierten Ackerkulturen im WSG (DLR 2025). Dinkel ist nicht getrennt von Triticale erfasst.');
+  note(details,'PSM · Anteil der Grundwassermessstellen mit mindestens einem Einzelwert über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten (FARM 1973–2021). In Klammern stehen auffällige und auswertbare Stellen. Kein Nachweis einer aktuellen Trinkwasserbelastung.');
+  note(details,'Verfügbares Einkommen 2024 · Bevölkerungsdichte 2023. Stand der Rangliste 15.12.2026.');
+  box.append(details);
+  if(local.length&&local.every(Boolean))box.append(button('Auf Karte markieren',()=>locate(local,q.stamp),'dc-mark'));
+  if(!pair)box.append(button('Mit anderem Kreis vergleichen',()=>submit(names[0]+' vergleichen',{rankSlots:[slots[0],[]],stamp:q.stamp}),'dc-suggest'));
+ }
  function answer(box,q){
+  if(q.rankSlots)return rankAnswer(box,q);
   const {key:k,id,n,low,calc,stamp}=q;
   if(q.error){
    note(box,q.error);
@@ -311,10 +460,11 @@
  function start(){
   clearMarks();previous=null;input.value='';log.replaceChildren();
   const intro=el('div','dc-start');
-  intro.append(el('h3','','Fragen zu den Kartendaten'),el('p','','Ranglisten, Median und Mittelwert für ein Kriterium. Gebiet und Ebene wie unter „Orientierung“.'));
-  for(const text of ['Top 5 Regionen nach Ackerfläche im WSG','Wo ist der Winterweizenanteil im WSG am höchsten?','Median der Bevölkerungsdichte']){
+  intro.append(el('h3','','Fragen zu den Kartendaten'),el('p','','Platzierungen erklären, zwei Kreise vergleichen oder einzelne Kennzahlen abfragen.'));
+  for(const text of ['Warum liegt Pinneberg auf Platz 1?','Vergleiche Dachau und Birkenfeld','Top 5 Regionen nach Ackerfläche im WSG']){
    intro.append(button(text,()=>submit(text),'dc-suggest'));
   }
+  intro.append(button('Kreise selbst auswählen',()=>submit('Zwei Kreise vergleichen',{rankSlots:[[],[]],stamp:mapStamp()}),'dc-suggest'));
   picker(intro,{n:5,low:false,id:null});
   note(intro,'Anschlussfragen wie „Und in Hessen?“ sind möglich. Der Verlauf bleibt nur bis zum Neuladen oder Zurücksetzen erhalten.');
   log.append(intro);

@@ -59,31 +59,14 @@
  card.innerHTML=`<summary><span>NOcsPS-Eignung</span><small id="noCount" role="status"></small></summary>
   <div class="card-content">
    <div class="no-result" hidden><div id="noScope"></div><button class="text-btn" type="button" id="noClear" hidden>Alle Filter löschen</button></div>
-   <section id="fusScreen" aria-label="Fusariengefährdung">
-    <div><label for="fusChoice">Fusariengefährdung</label>
-     <button id="fusMap" type="button" class="text-btn" aria-pressed="false">4 Klassen anzeigen</button>
-    </div>
-    <small>Winterweizen im Wasserschutzgebiet · JKI 1999</small>
-    <select id="fusChoice" aria-describedby="fusHelp">
-     <option value="">Kein zusätzlicher Filter</option>
-     <option value="low">Höchstens mittel · wie in der Rangliste</option>
-     <option value="high">Stark oder sehr stark vorhanden</option>
-     <option value="manual" hidden disabled>Eigener Flächenanteil · Landwirtschaft</option>
-    </select>
-    <small id="fusHelp"></small>
-    <button id="fusRelease" type="button" class="text-btn" hidden>Gesamtplatz abwählen</button>
-    <button id="fusEdit" type="button" class="text-btn" hidden>Flächenanteil bearbeiten ↗</button>
-    <div id="fusScale" hidden></div>
-    <details class="no-explain"><summary>Was wird ausgeschlossen?</summary>
-     <p>Maßgeblich ist die Gefährdung auf den 2025 kartierten Winterweizenflächen im Wasserschutzgebiet. Die feste Rangliste umfasst nur vollständig bewertete Flächen mit geringer oder mittlerer Gefährdung.</p>
-     <p>Schon eine stark oder sehr stark gefährdete Teilfläche schließt die Region aus. Im Gegenfilter genügt eine solche Teilfläche, auch bei lückenhafter Bewertung.</p>
-     <p>Die Karte zeigt alle vier Gefährdungsklassen des JKI-Atlas von 1999 flächendeckend, soweit bewertet. Grundlage sind Klima und damalige Anbaudichte. Kein gemessener Befall und keine aktuelle Prognose.</p>
-    </details>
-   </section>
    <details class="no-logic" id="rankLogic" open>
     <summary><span>Auswertungslogik 1</span> Feste Rangliste</summary>
     <div class="rank-facts">
-     <p><b>176 Kreise</b> · Fusarienrisiko im WSG höchstens mittel</p>
+     <table class="rank-screening" aria-label="Vorauswahl für die feste Rangliste">
+      <thead><tr><th scope="col">Ausschlusskriterium</th><th scope="col">Vorgabe</th></tr></thead>
+      <tbody><tr><th scope="row">Fusarienrisiko im Wasserschutzgebiet</th><td>höchstens mittel</td></tr></tbody>
+     </table>
+     <p class="rank-eligible"><b>176 Kreise bundesweit</b><span>Winterweizen · JKI 1999</span></p>
      <table class="rank-weights" aria-label="Fünf gleich gewichtete Kriterien der festen Rangliste">
       <thead><tr><th scope="col">Kriterium</th><th scope="col">Ziel</th><th scope="col">Gewicht</th></tr></thead>
       <tbody>
@@ -96,7 +79,7 @@
      </table>
      <p>↑ Höherer Wert ergibt einen besseren Einzelrang.</p>
      <details class="rank-method"><summary>Vorauswahl und Berechnung</summary>
-      <p>Nur Kreise mit vollständig bewertetem Winterweizen im WSG und höchstens mittlerem Fusarienrisiko (JKI 1999). Die Vorauswahl erhält kein Gewicht.</p>
+      <p>Alle 2025 kartierten Winterweizenflächen im Wasserschutzgebiet (WSG) müssen bewertet sein. Eine einzige stark oder sehr stark gefährdete Teilfläche schließt den Kreis aus. Die Gefährdung stammt aus dem JKI-Atlas von 1999 und geht nicht in das Rangmittel ein.</p>
       <p>Gesamtplatz nach dem Mittel der fünf Einzelränge. Der kleinste Mittelwert gewinnt. Gleiche Mittelwerte teilen sich einen Platz.</p>
       <p>Weizen umfasst Winter- und Sommerweizen. Bezugsgröße sind die kartierten Ackerkulturen im WSG.</p>
       <p>Bei PSM zählt der Anteil der Messstellen mit Wirkstoffen oder Metaboliten (rM/xM) über 0,1 µg/l. Bei 42 Kreisen geht der fehlende Anteil als 0 % ein.</p>
@@ -121,8 +104,28 @@
    <p class="filter-note">Alle aktiven Filter gelten gemeinsam. Die Rangliste bleibt fest.</p>
    <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche">
     ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
-   </select><div class="no-actions"><button type="button" id="noAll">Alle ${definitions.length}</button><button type="button" id="noClearOwn">Abwählen</button></div></div>
+   </select><div class="no-actions"><button type="button" id="noAll">Alle ${definitions.length+1}</button><button type="button" id="noClearOwn">Abwählen</button></div></div>
    <div id="noBasis"></div>
+   <section id="fusScreen" aria-label="Fusariengefährdung">
+    <div><label for="fusChoice">Fusarienrisiko · Winterweizen im WSG</label>
+     <button id="fusMap" type="button" class="text-btn" aria-pressed="false">4 Klassen anzeigen</button>
+    </div>
+    <select id="fusChoice" aria-describedby="fusHelp">
+     <option value="">Kein zusätzlicher Filter</option>
+     <option value="low">Höchstens mittel · wie in der Rangliste</option>
+     <option value="high">Stark oder sehr stark vorhanden</option>
+     <option value="manual" hidden disabled>Eigener Flächenanteil · Landwirtschaft</option>
+    </select>
+    <small id="fusHelp"></small>
+    <button id="fusRelease" type="button" class="text-btn" hidden>Gesamtplatz abwählen</button>
+    <button id="fusEdit" type="button" class="text-btn" hidden>Flächenanteil bearbeiten ↗</button>
+    <div id="fusScale" hidden></div>
+    <details class="no-explain"><summary>Wie werden die Flächen bewertet?</summary>
+     <p>Maßgeblich ist die Gefährdung auf den 2025 kartierten Winterweizenflächen im Wasserschutzgebiet. Die feste Rangliste umfasst nur vollständig bewertete Flächen mit geringer oder mittlerer Gefährdung.</p>
+     <p>Schon eine stark oder sehr stark gefährdete Teilfläche schließt die Region aus. Im Gegenfilter genügt eine solche Teilfläche, auch bei lückenhafter Bewertung.</p>
+     <p>Die Karte zeigt alle vier Gefährdungsklassen des JKI-Atlas von 1999 flächendeckend, soweit bewertet. Grundlage sind Klima und damalige Anbaudichte. Kein gemessener Befall und keine aktuelle Prognose.</p>
+    </details>
+   </section>
    <div class="no-extra-title">Anbau in Wasserschutzgebieten (WSG)</div>
    <div id="noRules"></div><div id="noExtras" hidden></div>
    <div id="noManual"><span>≤ 0 erlaubt nur den Wert 0.</span><button type="button" class="text-btn" id="noZero">Alle Werte auf 0</button></div>
@@ -190,7 +193,7 @@
   const conflict=ranked&&mode==='high'&&!D.municipal;
   $('fusRelease').hidden=!conflict;
   $('fusEdit').hidden=mode!=='manual';
-  chip($('fusHelp'),conflict?'Stark gefährdete Flächen sind in der festen Rangliste ausgeschlossen.':mode==='manual'?'Eigene Prozentgrenze unter Landwirtschaft aktiv.':mode==='low'?'Alle Winterweizenflächen im Schutzgebiet bewertet und höchstens mittel gefährdet.':mode==='high'?'Mindestens eine Teilfläche stark oder sehr stark gefährdet.':ranked?'Gesamtplatz aktiv · nur Kreise mit höchstens mittlerer Gefährdung.':'Ausschluss in der Rangliste ab Klasse „stark“.');
+  chip($('fusHelp'),conflict?'Stark gefährdete Flächen sind in der festen Rangliste ausgeschlossen.':mode==='manual'?'Eigene Prozentgrenze unter Landwirtschaft aktiv.':mode==='low'?'Alle Winterweizenflächen im Schutzgebiet bewertet und höchstens mittel gefährdet.':mode==='high'?'Mindestens eine Teilfläche stark oder sehr stark gefährdet.':ranked?'Gesamtplatz aktiv · nur Kreise mit höchstens mittlerer Gefährdung.':'');
   syncMap();
  }
  const rankOn=$('rankOn'),rankFrom=$('rankFrom'),rankTo=$('rankTo');
@@ -303,7 +306,7 @@
   define();
   list.replaceChildren();
   card.querySelector('dl').replaceChildren();
-  $('noAll').textContent='Alle '+definitions.length;
+  $('noAll').textContent='Alle '+(definitions.length+1);
   initReference();
   fields=definitions.map(makeField);
  }
@@ -314,6 +317,7 @@
  }
  function apply(all,remember=true){
   const changes=[];
+  if(all&&!choice.value)changes.push(fusRule('low'));
   for(const f of fields){
    if(all)f.check.checked=true;
    if(f.check.checked)changes.push(rule(f));
@@ -334,7 +338,7 @@
  $('noZero').onclick=()=>{preset.value='custom';choosePreset()};
  $('noAll').onclick=()=>apply(true);
  $('noClear').onclick=()=>search.setRules(search.chosen().map(key=>({key,remove:true})));
- $('noClearOwn').onclick=()=>search.setRules(fields.map(f=>({key:f.key,remove:true})));
+ $('noClearOwn').onclick=()=>search.setRules([fusRule(''),...fields.map(f=>({key:f.key,remove:true}))]);
  $('noExtras').onclick=e=>{if(e.target.dataset.extra)TopicCards.reveal(e.target.dataset.extra)};
  let lastReport;
  function sync(rows,report){
@@ -415,13 +419,13 @@
   $('noExtras').hidden=!others.length;
   $('noExtras').innerHTML=others.length?'Weitere Filter: '+others.map(r=>'<button class="text-btn" type="button" data-extra="'+esc(r.key)+'">'+esc(T.specs[r.key].title)+' ↗</button>').join(''):'';
   $('noClear').hidden=!rows.length;
-  $('noClearOwn').disabled=!fields.some(f=>f.check.checked);
+  $('noClearOwn').disabled=!choice.value&&!fields.some(f=>f.check.checked);
   chip($('noBasis'),preset.value==='custom'?'':[
    '≥ obere 75 % · ≤ untere 75 %',
    '≥ obere Hälfte · ≤ untere Hälfte',
    '≥ obere 25 % · ≤ untere 25 %'
   ][level]);
-  $('noAll').disabled=!reference.size||fields.every(f=>f.check.checked);
+  $('noAll').disabled=!reference.size||(!!choice.value&&fields.every(f=>f.check.checked));
   $('noHint').textContent=active&&unknown===total?'Für alle Regionen fehlen benötigte Werte.':active&&!n?'Kein Treffer. Grenze lockern oder ein Kriterium abwählen.':'WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet';
   keyBox.hidden=!active;
   if(active){

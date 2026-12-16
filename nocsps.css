@@ -25,12 +25,12 @@
 #nocsPanel .no-logic p,#nocsPanel .rank-method summary{font:400 10.5px/1.35 system-ui;color:#405f56;padding:0;margin:4px 1px}
 #nocsPanel .rank-method summary{cursor:pointer;color:#145237;font-weight:600}
 #nocsPanel .rank-method{margin:0;padding:0;border:0}
-#nocsPanel .rank-weights{width:100%;min-width:0;margin:0;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#nocsPanel .rank-weights :is(th,td){position:static;background:none;border:0;border-bottom:1px solid #e1ebe4;font:400 11px/1.25 system-ui;padding:3px 2px;color:#214436;text-align:right;white-space:normal;vertical-align:middle}
-#nocsPanel .rank-weights th:first-child{text-align:left}
+#nocsPanel :is(.rank-weights,.rank-screening){width:100%;min-width:0;margin:0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#nocsPanel :is(.rank-weights,.rank-screening) :is(th,td){position:static;background:none;border:0;border-bottom:1px solid #e1ebe4;font:400 11px/1.25 system-ui;padding:3px 2px;color:#214436;text-align:right;white-space:normal;vertical-align:middle}
+#nocsPanel :is(.rank-weights,.rank-screening) th:first-child{text-align:left}
 #nocsPanel .rank-weights :is(th,td):nth-child(2){text-align:center;width:25px}
 #nocsPanel .rank-weights :is(th,td):last-child{width:50px;white-space:nowrap}
-#nocsPanel .rank-weights thead th{font-weight:650;font-size:10.5px}
+#nocsPanel :is(.rank-weights,.rank-screening) thead th{font-weight:650;font-size:10.5px}
 #nocsPanel .rank-weights td:nth-child(2){font-weight:650;color:#146343;font-size:14px;line-height:1}
 #nocsPanel #noClear{font-size:10.5px;padding:2px}
 #nocsPanel .no-combined{display:flex;align-items:center;font-size:11px;gap:4px;padding-top:6px}
@@ -148,10 +148,16 @@
 .ranking-download:hover,.ranking-download:focus-visible{color:#093d2d;text-decoration:underline;background:#dcefe5}
 @media(max-width:420px){.table-nav .ranking-download{white-space:normal;margin:0;text-align:center}}
 
-#fusScreen{margin:5px 0 7px;border:1px solid #c9ded1;background:#f6faf7;border-radius:6px;padding:5px 7px;font:11px/1.35 system-ui}
+#nocsPanel .rank-screening{margin-top:4px}
+#nocsPanel .rank-screening :is(th,td):last-child{white-space:nowrap;width:1%;padding-left:6px}
+#nocsPanel .rank-eligible{display:flex;align-items:baseline;justify-content:space-between;gap:2px 6px;flex-wrap:wrap;margin:0 0 4px;padding:4px 2px;background:#f3f7f4;color:#214436}
+#nocsPanel .rank-eligible b{font-weight:600}
+#nocsPanel .rank-eligible span{font-size:10px;color:#496459}
+#fusScreen{margin:4px 0;border-block:1px solid #e1ebe4;padding:3px 1px;font:11px/1.35 system-ui}
+#fusHelp:empty{display:none}
 #fusScreen>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px}
-#fusScreen label{font-size:12px;color:#174e3d;font-weight:650}
-#fusScreen .text-btn{font-size:11px;min-height:0;padding:2px 0}
+#fusScreen label{font-size:11.5px;color:#194d3d;font-weight:650}
+#fusScreen .text-btn{font-size:10.5px;min-height:0;padding:2px 0}
 #fusScreen small{display:block;color:#426557;font-size:10.5px}
 #fusChoice{width:100%;margin:4px 0;padding:3px 4px;min-height:27px;font-size:11.5px}
 #fusScreen:has(#fusChoice option:not([value=""]):checked){border-color:#65a488}

@@ -20,13 +20,15 @@
  function shortcut(parent,title,action){
   const button=document.createElement('button');
   button.type='button';button.className='text-btn shortcut';button.textContent=title+' ↗';
-  button.onclick=action;parent.append(button);
+  button.onclick=action;parent.append(button);return button;
  }
  function tableLink(parent,label,panel,tab){
-  shortcut(parent,label,()=>{
+  const link=shortcut(parent,label,()=>{
    document.querySelector('.table-nav [aria-controls="'+panel+'"]').click();
    if(tab)document.querySelector('[data-fund="'+tab+'"]').click();
   });
+  link.classList.add('table-jump');
+  link.innerHTML='<span>'+esc(label)+'</span><b>Tabelle ↗</b>';
  }
  function focusSection(el){
   for(let n=el;n&&n!==deck;n=n.parentElement)if(n.matches('details'))n.open=true;
@@ -153,7 +155,7 @@
  shortcut(water,'Niederschlag',()=>focusSection(rain));
  const related=subsection(water,'Landwirtschaft im Wasserschutzgebiet');
  for(const [target,label] of [[area,'Ackeranteile'],[crops,'Kulturen'],[soil,'Boden & Erosion']])shortcut(related,label,()=>focusSection(target));
- tableLink(water,'PSM-Messstellen als Tabelle','farmTable');
+ tableLink(water,'PSM-Messstellen','farmTable');
  tableLink(water,'Förderung durch Wasserversorger','foerderung','water');
  tableLink(water,'Wasserentnahmeentgelte','wasserentnahme');
  group(other,'Bevölkerung & Einkommen','Bevölkerung & Einkommen');

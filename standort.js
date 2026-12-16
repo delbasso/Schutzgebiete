@@ -31,7 +31,7 @@ function draw(){
   details.querySelector('div').innerHTML=`${s.fusKey?'':'<small>'+esc(s.stamp)+'</small>'}${s.legend.map(b=>`<span><i style="--swatch:${b.color}"></i>${esc(b.label)}</span>`).join('')}${s.farmKey?'':selected==='soilMix'?'<small>Weiß bedeutet keine Übereinstimmung oder fehlende Daten.</small>':'<small>Ungefärbt: keine Daten / nicht abgedeckt</small>'}`;
   details.title=s.note;
   if(s.fusKey)details.querySelector('div').insertAdjacentHTML('beforeend','<small>Historische Gefährdung bei Winterweizen. Keine aktuelle Prognose.</small><small>'+esc(s.credit)+'</small>');
-  if(s.farmKey)details.querySelector('div').insertAdjacentHTML('beforeend','<small>'+esc(s.note)+'</small><small>'+esc(s.credit)+'</small><small class="farm-map-actions"><button type="button" class="text-btn" data-farm-table>PSM-Tabelle ↗</button><button type="button" class="text-btn" data-hide-partners></button></small>');
+  if(s.farmKey)details.querySelector('div').insertAdjacentHTML('beforeend','<small>'+esc(s.note)+'</small><small>'+esc(s.credit)+'</small><small class="farm-map-actions"><button type="button" class="text-btn" data-farm-table title="PSM-Messstellen als Tabelle öffnen">Tabelle ↗</button><button type="button" class="text-btn" data-hide-partners></button></small>');
   if(s.farmKey)syncFarmButtons();
  }
  $('catchmentCoverage').hidden=!catchment;$('catchmentCoverage').textContent=D.root==='BW'?'Nur Bayern verfügbar – in der BW-Detailansicht keine Darstellung.':'Nur Bayern · laufende Erfassung; fehlende Schraffur ist kein Negativnachweis.';

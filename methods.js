@@ -172,7 +172,7 @@
   county('NOcsPS · Quartile und Median','Deutschland','Bei ≥ bleiben die oberen 75 %, 50 % oder 25 % der Kreise mit Wert, bei ≤ die unteren. Die mittlere Grenze ist der Median.','Ungefähre Anteile je Grundkriterium. Gemeinsame Treffer müssen sämtliche gewählten Grenzen erfüllen.',[],'Die eigenen Filter nutzen bundesweite Gemeinde- bzw. Kreiswerte vor der Auswahl von Bundesland oder Filtern. Flächenreferenz LBM 2021 mit extensiver Nutzung. Die Grenzen bleiben bei anderer Flächendefinition gleich. Je Kriterium zählt jede Region mit gültigem Wert einmal. Übernommene Kreiswerte zählen je Kreis einmal. Die Mindestwerte für 75 %, 50 % und 25 % sind Q25, Median und Q75. Bei Höchstwerten ist die Reihenfolge umgekehrt. Die Quantile entsprechen p = 0,25, 0,50 und 0,75. Lineare Interpolation an der Position 1 + (n − 1) × p. Gefiltert wird mit dem angezeigten Wert, gerundet auf eine Nachkommastelle bzw. ganze Euro pro Kopf. Gleichstände zählen mit. Auf Kreisebene liegt Q25 bei Nitrat bei 0 %. Die Suchrichtung ist eine fachliche Annahme. Quartile sind keine validierten Eignungsgrenzen.');
   county('NOcsPS · Zusatzkriterien','Manuell änderbar','Vorgaben für Ährenfusariose und PSM sind unabhängig von den Quartilen.','0 % starke oder sehr starke Fusariengefahr auf bewertetem Winterweizen im gewählten Gebiet. Mehr als 25 % der auswertbaren Messstellen mit Überschreitung.',[link('JKI',Fusarium.source),link('FARM',Farm.sources[0][1])],'JKI 1999, Klima und damalige Anbaudichte auf Winterweizen im gewählten Gebiet laut DLR 2025. Nur die Klassen gering und mittel auf der bewerteten Fläche. Keine aktuelle Prognose. FARM 1973–2021 zählt Messstellen mit mindestens einem Einzelwert über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten. Genau 25 % reichen bei > 25 % nicht aus. Kleine Messnetze und fehlende Kreiszuordnungen beachten. Ein hoher Anteil ist ein Anlass zur Prüfung des Handlungsbedarfs. Er belegt keine heute vermeidbaren Aufbereitungskosten.');
   county('Kriterien kombinieren','Je Auswahl','Alle gewählten Grenzen gelten gleichzeitig. ≥ und ≤ schließen den Grenzwert ein, > schließt ihn aus.','Keine Gewichtung. Filter gelten für diese Sitzung. Die Merkliste bleibt im Browser gespeichert.',[],more('Eigene Kriterien und Regionenvergleich'));
-  county('Gesamtplatz','15.12.2026','176 Kreise mit vollständig bewertetem Winterweizen im WSG und höchstens mittlerer JKI-Gefährdung. Fünf Einzelränge zählen je 20 %.','Kleinster mittlerer Rang zuerst. Bei 42 Kreisen zählt der fehlende PSM-Anteil als 0. Die Länderauswahl ändert den Platz nicht.',[regional('DLR',0),regional('JKI',14),regional('FARM',16),regional('VGRdL',11),stat('Dichte','density')],'Aus 401 Gebieten scheiden 173 wegen starker oder sehr starker historischer Gefährdung aus, 52 bleiben ungeklärt. Innerhalb der 176 Kreise jeweils höchster Wert auf Rang 1. Ackerfläche im WSG in ha (LBM 2021 mit extensiver Nutzung), Anteil Winter- und Sommerweizen plus Winterroggen an den kartierten Ackerkulturen im WSG, Anteil Messstellen mit Wirkstoffen oder rM/xM über 0,1 µg/l, verfügbares Einkommen je Kopf 2024 und Bevölkerungsdichte 2023. Gleiche Werte erhalten mittlere Einzelränge, gleiche Rangmittel denselben Gesamtplatz. Abweichende Filter und Datengrundlagen ändern die Referenz nicht.');
+  county('Gesamtplatz','15.12.2026','176 Kreise mit vollständig bewertetem Winterweizen im WSG und höchstens mittlerer JKI-Gefährdung. Fünf Einzelränge zählen je 20 %.','Kleinster mittlerer Rang zuerst. Bei 42 Kreisen zählt der fehlende PSM-Anteil als 0. Die Länderauswahl ändert den Platz nicht.',[regional('DLR',0),regional('JKI',14),regional('FARM',16),regional('VGRdL',11),stat('Dichte','density')],'Für die Vorauswahl müssen alle 2025 kartierten Winterweizenflächen im Wasserschutzgebiet bewertet sein. Schon eine stark oder sehr stark gefährdete Teilfläche laut JKI-Atlas von 1999 schließt den Kreis aus. Das Fusarienrisiko geht nicht in das Rangmittel ein. Aus 401 Gebieten scheiden 173 wegen starker oder sehr starker historischer Gefährdung aus, 52 bleiben ungeklärt. Innerhalb der 176 Kreise jeweils höchster Wert auf Rang 1. Ackerfläche im WSG in ha (LBM 2021 mit extensiver Nutzung), Anteil Winter- und Sommerweizen plus Winterroggen an den kartierten Ackerkulturen im WSG, Anteil Messstellen mit Wirkstoffen oder rM/xM über 0,1 µg/l, verfügbares Einkommen je Kopf 2024 und Bevölkerungsdichte 2023. Gleiche Werte erhalten mittlere Einzelränge, gleiche Rangmittel denselben Gesamtplatz. Abweichende Filter und Datengrundlagen ändern die Referenz nicht.');
   county('Quartile der Themenfilter','Je Gebiet','25 %, 50 % und 75 % der sortierten gültigen Kreiswerte vor der Filterung.','Bei weniger als vier Werten nur freie Grenzen. Gleichstände können in zwei Quartile fallen.');
   county('Fehlende Werte','Je Quelle','Schraffur bei fehlenden oder unvergleichbaren Werten. „Offene Daten“ bei ungeklärtem Treffer.','Grenzänderungen betreffen u. a. Hanau, Main-Kinzig und Wartburgkreis.',[],more('Grenzen des Kreisvergleichs'));
   county('Weizen und Winterroggen','DLR 2025','Winterweizen (11), Sommerweizen (21) und Winterroggen (13) zusammen oder einzeln. Sommerhafer (23) separat.','Anbaufläche ohne Aussage über Backqualität oder Verwendung. Erträge und Fusarien beziehen sich auf Winterweizen.',regional('DLR · Kulturarten',0),'Anteil an den kartierten Ackerkulturen der gewählten Bezugsfläche. Auch als Anteil an der gesamten Wasserschutzfläche verfügbar. Ohne kartierte Ackerkulturen bleibt der Wert offen.');
@@ -292,7 +292,7 @@
  const rawLinks=items=>items.length?'<div class="ref-original"><strong>Originalzugänge</strong> '+items.map(anchor).join(' · ')+'</div>':'';
  function sourceCell(s){
   const origin=s.origin?'<span class="ref-origin">'+esc(s.origin)+'</span>':'';
-  const actions=s.tabs.map(([name,key])=>'<button type="button" class="ref-jump" data-source-tab="'+key+'">'+esc(name)+' ↗</button>').join('');
+  const actions=s.tabs.map(([name,key])=>'<button type="button" class="ref-jump" data-source-tab="'+key+'" title="'+esc(name)+'">Tabelle'+(s.tabs.length>1?' · '+esc(name):'')+' ↗</button>').join('');
   return origin+s.links.map(anchor).join(' ')+actions||'–';
  }
  const trigger=(index,text,extra)=>extra?'<button type="button" class="ref-open" aria-expanded="false" aria-controls="ref-detail-'+index+'">'+esc(text)+'</button>':esc(text);
@@ -359,7 +359,18 @@
   $('refBasis').textContent=D.rootName+' · '+definition().title;
   build();render();last=definition();scope=D;
  }
- init();window.MethodTables={refresh};
+ function openRanking(){
+  $('sourcesBtn').click();refresh();
+  const target=rows.find(row=>row.title==='Gesamtplatz');
+  if(!target)return;
+  active=target.group;query.value='';render();
+  const button=table.querySelector('[aria-controls="ref-detail-'+visible.indexOf(target)+'"]');
+  if(!button)return;
+  button.click();button.focus({preventScroll:true});
+  const box=$('refScroll');
+  box.scrollTop+=button.closest('tr').getBoundingClientRect().top-box.getBoundingClientRect().top-table.tHead.offsetHeight;
+ }
+ init();window.MethodTables={refresh,openRanking};
  if(location.hash==='#quellen')$('sourcesBtn').click();
  if(!$('sourcesDialog').hidden)refresh();
 })();

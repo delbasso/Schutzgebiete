@@ -123,7 +123,7 @@ function refresh(){
 
  const county=D.counties.find(c=>c.id===state.region);$('regionSave')?.remove();
  if(county){const b=document.createElement('button');b.id='regionSave';b.className='text-btn';b.textContent=saved.has(T.cid(county.id))?'★ Gemerkt':'☆ Region merken';b.setAttribute('aria-pressed',String(saved.has(T.cid(county.id))));b.onclick=()=>toggle(county.id);$('transferSummary').querySelector('.section-title').append(b)}
- if($('transferCompare')){$('transferCompare').textContent=D.municipal?'Gemeinden vergleichen ↗':'Kreise vergleichen ↗';$('transferCompare').onclick=()=>open('results')}
+ if($('transferCompare')){$('transferCompare').textContent='Tabelle ↗';$('transferCompare').title=D.municipal?'Gemeindevergleich':'Kreisvergleich';$('transferCompare').onclick=()=>open('results')}
  mapOutlines();window.LayerOpacity?.sync();window.NocsPanel?.sync(rows,report);window.AtlasViews?.refresh();
  $('exportQuality').onchange?.();
 }

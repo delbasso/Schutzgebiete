@@ -330,7 +330,7 @@ function summary(){
  let neighbours='';if(v?.neighbours?.length){neighbours=`<details><summary>Angrenzende Kreise · Bevölkerungsdichte 2023</summary><div class="transfer-neighbours">${v.neighbours.map(id=>{const c=window.ATLAS_DE?.counties.find(c=>c.id===id);const n=T.records[id]?.density;return `<button data-neighbour="${esc(id)}">${esc(c?.name||id)} · ${n==null?'keine Daten':format(n)+' EW/km²'}</button>`}).join('')}</div></details>`}
  const sid=county?.state_id||(county?cid(county.id).slice(7,9):null)||(state.region.startsWith('state:')?state.region.slice(6):null);
  const f=T.funding[sid];const fund=f?`<details><summary>Förderansatz · ${esc(f.name)}</summary><p><b>${esc(f.program)}</b></p><p>${esc(f.note)}</p><a href="${esc(f.url)}" target="_blank" rel="noopener">Amtliche Quelle ↗</a></details>`:'';
- panel.innerHTML=`<div class="section-title">Regionsprofil · ${esc(regionName())}<button id="profileCSV" class="text-btn">Profil CSV ↓</button><button id="transferCompare" class="text-btn">Kreise vergleichen ↗</button></div>${table}`;
+ panel.innerHTML=`<div class="section-title">Regionsprofil · ${esc(regionName())}<button id="profileCSV" class="text-btn">Profil CSV ↓</button><button id="transferCompare" class="text-btn" title="Kreisvergleich">Tabelle ↗</button></div>${table}`;
  const more=$('regionMore');more.hidden=!v&&!neighbours&&!fund;
  more.innerHTML=`<summary>Weitere Angaben zur Region</summary>${v?`<p class="hint">2023 gab es ${v.middle??0} Gemeinden mit Mittel- und ${v.upper??0} mit Oberzentrumsfunktion. Verbundzentren werden hier als Teilgemeinden gezählt.</p>`:''}${neighbours}${fund}`;
  $('transferCompare').onclick=compare;

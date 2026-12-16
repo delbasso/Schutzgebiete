@@ -22,9 +22,11 @@
 #nocsPanel .no-logic>summary:before{content:'+';font-size:14px;line-height:1}
 #nocsPanel .no-logic[open]>summary:before{content:'−'}
 #nocsPanel .no-logic>summary>span{font-size:10.5px;color:#425f52;font-weight:500;border-right:1px solid #a6bfb1;padding-right:6px}
-#nocsPanel .no-logic p,#nocsPanel .rank-method summary{font:400 10.5px/1.35 system-ui;color:#405f56;padding:0;margin:4px 1px}
-#nocsPanel .rank-method summary{cursor:pointer;color:#145237;font-weight:600}
-#nocsPanel .rank-method{margin:0;padding:0;border:0}
+#nocsPanel .no-logic p{font:400 10.5px/1.35 system-ui;color:#405f56;padding:0;margin:4px 1px}
+#nocsPanel .rank-section{position:relative}
+#nocsPanel #rankLogic>summary{padding-right:29px}
+#nocsPanel #rankMethod{position:absolute;top:0;right:0;z-index:1;display:grid;place-items:center;background:transparent;color:#18543e;border:none;border-radius:4px;width:28px;height:27px;min-height:0;padding:0;cursor:pointer}
+#nocsPanel #rankMethod:is(:hover,:focus-visible){background:#c9e3d6}
 #nocsPanel :is(.rank-weights,.rank-screening){width:100%;min-width:0;margin:0;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #nocsPanel :is(.rank-weights,.rank-screening) :is(th,td){position:static;background:none;border:0;border-bottom:1px solid #e1ebe4;font:400 11px/1.25 system-ui;padding:3px 2px;color:#214436;text-align:right;white-space:normal;vertical-align:middle}
 #nocsPanel :is(.rank-weights,.rank-screening) th:first-child{text-align:left}
@@ -136,23 +138,23 @@
 #nocsPanel .rank-filter input[type=number]{width:55px;min-width:0;height:26px;min-height:0;padding:2px 3px;margin:0;font:inherit;font-size:12px;text-align:right}
 #nocsPanel .rank-filter input[aria-invalid=true]{border-color:#ad4515}
 #nocsPanel .rank-filter small{font-size:10.5px;color:#405f56}
-#nocsPanel .rank-filter button{padding:4px 0;font-size:11px}
-#nocsPanel #rankActions{flex-wrap:wrap}
-#nocsPanel #rankTop20{font-weight:650;font-size:12px}
-#nocsPanel #rankTop20.is-current{text-decoration:underline;text-underline-offset:3px}
+#nocsPanel .rank-filter #rankActions{display:grid;grid-template-columns:1.28fr 1fr .8fr;gap:4px;margin-top:5px}
+#nocsPanel #rankActions :is(button,a){display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 1px;min-width:0;min-height:27px;border:1px solid #aac5b9;border-radius:5px;background:white;color:#17543e;font:600 11px/1.3 system-ui;white-space:nowrap;cursor:pointer;text-decoration:none}
+#nocsPanel #rankActions #rankTable{background:#215840;color:white;border-color:#215840}
+#nocsPanel #rankActions :is(button,a):is(:hover,:focus-visible):not(:disabled){text-decoration:underline;text-underline-offset:2px}
+#nocsPanel #rankActions button:disabled{opacity:.6;cursor:default}
+#topicCards .shortcut.table-jump{display:flex;width:100%;gap:8px;align-items:baseline;justify-content:space-between}
+#topicCards .table-jump b{white-space:nowrap;font-weight:600}
 
 .ranking-download{display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;font:600 12px/1.35 system-ui;color:#15563e;white-space:nowrap;cursor:pointer;text-underline-offset:3px}
 .table-nav .ranking-download{margin-inline-start:auto;border:1px solid #a6c4b5;border-radius:6px;padding:5px 9px;background:#edf6f1;text-decoration:none}
 #nocsPanel .rank-filter>div:first-child{flex-wrap:wrap}
-#nocsPanel .ranking-download{padding:4px 1px;font-size:11.5px}
 .ranking-download:hover,.ranking-download:focus-visible{color:#093d2d;text-decoration:underline;background:#dcefe5}
 @media(max-width:420px){.table-nav .ranking-download{white-space:normal;margin:0;text-align:center}}
 
 #nocsPanel .rank-screening{margin-top:4px}
 #nocsPanel .rank-screening :is(th,td):last-child{white-space:nowrap;width:1%;padding-left:6px}
-#nocsPanel .rank-eligible{display:flex;align-items:baseline;justify-content:space-between;gap:2px 6px;flex-wrap:wrap;margin:0 0 4px;padding:4px 2px;background:#f3f7f4;color:#214436}
-#nocsPanel .rank-eligible b{font-weight:600}
-#nocsPanel .rank-eligible span{font-size:10px;color:#496459}
+#nocsPanel .rank-weights{margin-top:5px}
 #fusScreen{margin:4px 0;border-block:1px solid #e1ebe4;padding:3px 1px;font:11px/1.35 system-ui}
 #fusHelp:empty{display:none}
 #fusScreen>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px}

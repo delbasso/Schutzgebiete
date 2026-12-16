@@ -219,8 +219,8 @@ function legendItems(map,tr){
  const markers=[...map.querySelectorAll('.transfer-point')].map(g=>({
   symbol:g.querySelector('text').textContent,color:g.firstElementChild.getAttribute('fill')
  }));
- for(const g of tr.groups.filter(g=>['B','Ö'].includes(g.symbol))){
-  const color=g.symbol==='Ö'?g.color:'#89562f';
+ for(const g of tr.groups.filter(g=>g.baker)){
+  const color=g.color;
   if(markers.some(m=>m.symbol==='F'&&m.color===color))add('Filialorte · '+g.name,color,'point','F');
  }
  for(const g of tr.groups)if(markers.some(m=>m.symbol===g.symbol))add(g.name,g.color,'point',g.symbol);

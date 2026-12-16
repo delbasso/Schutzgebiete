@@ -84,7 +84,7 @@
     field('Wasserversorger · Voraussetzungen',r=>r.detail);
     field('Wasserversorger · Belege',r=>r.links.map(([l,url])=>l+' '+url).join(' / '));
    }
-   if(partners.types.some(t=>t.key==='bakery'||t.key==='organic')){
+   if(partners.types.some(t=>t.baker)){
     add('Unternehmen / Gruppe',(_,a)=>a.d?.name);
     add('Nachhaltigkeit · Thema oder Recherchestatus',(_,a)=>a.topic);
     add('Nachhaltigkeit · Eigenangabe',(_,a)=>a.d?.detail);
@@ -150,13 +150,13 @@
      add(label+' · kartierte Standorte',r=>ofType(r).length);
      add(label+' · Namen',r=>ofType(r).map(p=>p.name).join(' | '));
     }
-    if(partners.branches)for(const {key,label} of partners.types){
-     if(key!=='bakery'&&key!=='organic')continue;
+    if(partners.branches)for(const {key,label,baker} of partners.types){
+     if(!baker)continue;
      add(label+' · Filialorte je Betrieb summiert',r=>r.points.filter(p=>p.branch&&p.type===key).length);
      add(label+' · kartierte Verkaufsstellen '+(D.municipal?'in der Gemeinde':'im Kreis'),r=>r.points.reduce((n,p)=>n+(p.branch&&p.type===key?p.count:0),0));
     }
    }
-   if(partners.types.some(t=>t.key==='bakery'||t.key==='organic'))add('Quelle der Filialdaten',()=>window.BAKERY_NETWORKS.attribution);
+   if(partners.types.some(t=>t.baker))add('Quelle der Filialdaten',()=>window.BAKERY_NETWORKS.attribution);
   }
   add('Gebietsgrundlage',()=>D.boundary+' · '+D.protection);
   const credits=Regional.credits([...seen]);if(credits.length)add('Quellen der neuen Kreisindikatoren',()=>credits.join(' · '));

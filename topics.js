@@ -51,7 +51,7 @@
  water.append(catchment,$('catchmentCoverage'));
  mirror(water,scope.querySelector('[data-partner-group="water"]'));
  const partners=subsection(other,'Partner & Nachhaltigkeit',$('partnerControls'));
- const bakers=partners.querySelectorAll('[data-partner-group="bakery"],[data-partner-group="organic"]');
+ const bakers=partners.querySelectorAll('[data-baker]');
  $('landBasis').classList.remove('map-topic');
  $('landBasis').querySelector('summary').firstChild.textContent='Datengrundlage · ';
  agriculture.append($('arable').closest('fieldset'),$('landBasis'));

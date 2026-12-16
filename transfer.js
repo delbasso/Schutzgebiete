@@ -1,7 +1,13 @@
 'use strict';
 (() => {
 const T=window.TRANSFER_DATA;
-const groups={bakery:['Bäckereien','#a85a20','B'],organic:['Bio-Bäckereien','#457934','Ö'],mill:['Mühlen','#7253a0','M'],trade:['Agrarhandel','#bb3d57','H'],water:['Wasserversorger','#176ca1','W'],nature:['Naturschutz & Vermittlung','#39713b','N']};
+const bakeryGroups={
+ mixed:['Bäckereien · Bio & konventionell','#a85a20','B'],
+ bakery:['Bäckereien · Status offen','#586b78','?'],
+ bioGrain:['Nur Bio bei Brot oder Getreide','#82701f','G'],
+ organic:['Reine Bio-Bäckereien','#457934','Ö']
+};
+const groups={...bakeryGroups,mill:['Mühlen','#7253a0','M'],trade:['Agrarhandel','#bb3d57','H'],water:['Wasserversorger','#176ca1','W'],nature:['Naturschutz & Vermittlung','#39713b','N']};
 const specs={
  none:{title:'Keine zusätzliche Flächenfärbung'},
  agShare:{title:'Landwirtschaft / Kreisfläche',unit:'%',bins:[15,30,45,60],year:2021},
@@ -43,7 +49,7 @@ function value(c,key,scope=D.root,def=definition()){
 }
 function color(v){return v==null?'url(#transfer-missing)':palette[specs[metric].bins.filter(b=>v>=b).length]}
 const box=document.createElement('section');box.id='transferControls';
-box.innerHTML=`<label class="field" for="transferMetric">Suchkriterium · Kreisvergleich</label><select id="transferMetric"><option value="none">Keine zusätzliche Kreisfarbe</option>${Regional.options(specs,k=>`<option value="${k}">${esc(specs[k].title)}</option>`)}</select><p id="transferMetricNote" hidden></p><section id="partnerControls"><div class="section-title">Potenzielle Partner <button id="partnerList" class="text-btn">Liste ↗</button></div><div class="partner-grid">${Object.entries(groups).map(([k,[name,col,symbol]])=>`<label class="layer"><span><i class="partner-key" style="--swatch:${col}">${symbol}</i>${name}</span><input type="checkbox" data-partner-group="${k}"></label>`).join('')}</div><label class="sr-only" for="partnerSearch">Partner oder Ort suchen</label><input id="partnerSearch" type="search" placeholder="Partner oder Ort suchen"></section>`;
+box.innerHTML=`<label class="field" for="transferMetric">Suchkriterium · Kreisvergleich</label><select id="transferMetric"><option value="none">Keine zusätzliche Kreisfarbe</option>${Regional.options(specs,k=>`<option value="${k}">${esc(specs[k].title)}</option>`)}</select><p id="transferMetricNote" hidden></p><section id="partnerControls"><div class="section-title">Potenzielle Partner <button id="partnerList" class="text-btn">Liste ↗</button></div><div class="partner-grid">${Object.entries(groups).map(([k,[name,col,symbol]])=>`<label class="layer"><span><i class="partner-key" style="--swatch:${col}">${symbol}</i>${name}</span><input type="checkbox" data-partner-group="${k}"${bakeryGroups[k]?' data-baker':''}></label>`).join('')}</div><label class="sr-only" for="partnerSearch">Partner oder Ort suchen</label><input id="partnerSearch" type="search" placeholder="Partner oder Ort suchen"></section>`;
 document.querySelector('.controls .section-title').before(box);
 const panel=document.createElement('section');panel.id='transferSummary';panel.className='transfer-summary';document.querySelector('.metricPanel').before(panel);
 const legend=document.createElement('div');legend.id='transferLegend';legend.className='transfer-legend';$('transferMetric').after(legend);
@@ -54,52 +60,57 @@ const bakeryData=window.BAKERY_NETWORKS;
 const partners=[...T.partners,{id:'pbad',type:'water',name:'Badenova Netze',city:'Freiburg im Breisgau',county:'county:08311',isBW:true,x:4157.11,y:2766.11,role:'Wasserschutz und Agrarförderung',precision:'Gemeindepunkt (BKG VG250), kein Brunnenstandort',checked:'2026-12-14',url:'https://www.badenova.de/privatkunden/wasser/wasserschutz-landwirtschaft#foerderungen',contact:'agrarfoerderung@badenovanetze.de'}],byPartnerId=new Map(partners.map(p=>[p.id,p]));
 function osmLink(ref){return 'https://www.openstreetmap.org/'+({n:'node',w:'way',r:'relation'})[ref[0]]+'/'+ref.slice(1)}
 // Explicitly checked at brand level, never inferred from the sustainability topic alone.
-const organicEvidence=new Map([
- ["b12",{"name":"Backbord","detail":"Bio-Bäckerei mit Bio-Backwaren aus ökologischen Rohstoffen.","url":"https://www.backbord.de/onlineshop/"}],
- ["b21",{"name":"Bäckerei Barth","detail":"BioBarth beschreibt die Zusammenarbeit mit Bio-Getreideerzeugern.","url":"https://www.bio-barth.de/baeckerei/"}],
- ["b26",{"name":"BeckaBeck","detail":"Ausschließlich Bio-Getreide von der Schwäbischen Alb.","url":"https://beckabeck.de/"}],
- ["b39",{"name":"BioBackHaus","detail":"Bio-Bäckerei mit Bioland-Getreide vorwiegend aus der Uckermark.","url":"https://das-biobackhaus.de/"}],
- ["b72",{"name":"Cumpanum","detail":"Der Betrieb nennt ausschließlich Zutaten aus Bio-Anbau.","url":"https://www.cumpanum.de/"}],
- ["b121",{"name":"Gehr","detail":"Ausschließlich regionales Bio-Getreide.","url":"https://www.baeckerei-gehr.de/ueber-uns"}],
- ["b175",{"name":"Hofpfisterei","detail":"Ökologischer Getreideanbau für das Pfister-Bauernbrotsortiment.","url":"https://www.hofpfisterei.de/hpf_ueber_uns_profil.php"}],
- ["b191",{"name":"Kaisers Gute Backstube","detail":"Seit 2020 das gesamte Brotsortiment in Bio-Qualität.","url":"https://www.kaisers-backstube.de/wir-sind-kaiser/ueber-uns.html"}],
- ["b471",{"name":"Zeit für Brot","detail":"Der Betrieb bezeichnet sich als vollständig biologisch wirtschaftende Bäckerei.","url":"https://zeitfuerbrot.com/"}],
- ["b478",{"name":"Bio-Bäckerei Fahland","detail":"Der Betrieb tritt als Bio-Bäckerei auf.","url":"https://www.baeckerei-fahland.de/filialen/"}],
- ["p9",{"name":"Märkisches Landbrot","detail":"Demeter-zertifizierte Bäckerei seit 1992.","url":"https://www.landbrot.de/natur"}],
- ["p10",{"name":"Steinofenbäcker","detail":"Getreide in Bio-Verbandsqualität für die Marke im Bio-Fachhandel.","url":"https://www.steinofenbaecker.de/media/zutatenliste-09-12-2025.pdf#page=1"}],
- ["osmn11440039026",{"name":"Baier","detail":"Getreide vollständig vom Demeter-Hof.","url":"https://www.baecker-baier.de/baecker-baier/regionales-handwerk/"}],
- ["osmn10111578840",{"name":"Beumer & Lutum","detail":"Selbstbezeichnung als Bio-Bäckerei.","url":"https://www.beumer-lutum.de/"}],
- ["osmn13201659601",{"name":"Neulinger Brot & Feinbäckerei","detail":"Bio-Backhandwerk. Einzelne Filialen werden inzwischen von Fritz weitergeführt.","url":"https://baeckerei-neulinger.de/"}],
- ["osmn419352669",{"name":"Bio-Bäckerei Berger","detail":"Bioland-Brot mit Zutaten aus Bioland-Anbau.","url":"https://www.bio-baecker-berger.de/"}],
- ["osmn11203115596",{"name":"Biokaiser","detail":"Bio-Bäckerei mit ökologisch erzeugten Rohstoffen.","url":"https://www.biokaiser.de/uploads/2021/10/Gemeinwohlbericht_biokaiser-2.pdf#page=52"}],
- ["osmn3191649061",{"name":"Brotgarten","detail":"Kieler Bio-Bäckerei mit Bioland-Mitgliedschaft.","url":"https://brot-garten.de/standorte/"}],
- ["osmn1347109333",{"name":"Bio-Bäckerei Gürtner","detail":"Der Betrieb tritt als Bio-Bäckerei auf.","url":"https://www.xn--bckerei-grtner-5hb60b.de/"}],
- ["osmn1241095434",{"name":"Die Brotschmiede","detail":"Bio-Getreide für Brot und Brötchen.","url":"https://diebrotschmiede.de/"}],
- ["osmn2940190720",{"name":"Effenberger Vollkornbäckerei","detail":"Getreide von regionalen Bio-Höfen für die Vollkornbäckerei.","url":"https://effenberger-vollkornbaeckerei.de/angebot/herstellung.php"}],
- ["osmn11613559204",{"name":"Fritz Mühlenbäckerei","detail":"Bio-Backwaren aus kontrolliert biologischem Anbau mit einzelnen Ausnahmen bei Zutaten.","url":"https://www.fritz-muehlenbaeckerei.de/service/oeko-kontrollstelle"}],
- ["osmn11579184217",{"name":"Lokalbäckerei Brotzeit","detail":"Bio-Bäckerei mit Rohstoffen in Bio-Verbandsqualität.","url":"https://lokalbaeckerei-brotzeit.de/fragen-und-antworten/"}],
- ["osmn1928798218",{"name":"Mahlzahn Bio-Vollkorn-Bäckerei","detail":"Der Betrieb tritt als Bio-Vollkornbäckerei auf.","url":"https://www.mahlzahn.de/unsere-filialen/"}],
- ["osmn1334028347",{"name":"Martins Backstube","detail":"TAGWERK-Bäckerei mit regionalem Bio-Getreide aus dem Landkreis Erding.","url":"https://www.martins-backstube.de/baeckerei"}],
- ["osmn12376527877",{"name":"Vollkornbäckerei Niemand","detail":"Der Betrieb nennt ausschließlich biologisch zertifizierte Zutaten.","url":"https://web.arbeitsagentur.de/vermittlung/ag-darstellung-ui/anzeigen/yRaIHa1rnoqK8EXomV-zpoEoN2tlz-vstkvNq3OMy9k%3D"}],
- ["osmn2020468580",{"name":"Siebenkorn","detail":"Demeter-Bäckerei seit 2007.","url":"https://www.siebenkorn.de/ueber-uns/genuss"}],
- ["osmn2489095505",{"name":"Springer Biobackwerk","detail":"Der Betrieb tritt als Bio-Bäckerei auf.","url":"https://www.springer.bio/"}],
+const bakeryEvidence=new Map([
+ ["b12",{"name":"Backbord","type":"organic","detail":"Der Betrieb gibt für seine Backwaren 100 % Bio an.","url":"https://www.backbord.de/"}],
+ ["b21",{"name":"Bäckerei Barth","type":"bioGrain","detail":"Bio-Qualität für Brot und Brötchen.","url":"https://cdf.bewusst-besser.de/detail/biobaeckerei-barth/winningen"}],
+ ["b26",{"name":"BeckaBeck","type":"bioGrain","detail":"Ausschließlich Bio-Getreide von der Schwäbischen Alb.","url":"https://beckabeck.de/"}],
+ ["b39",{"name":"BioBackHaus","type":"organic","detail":"Das BioBackHaus gibt 100 % Bio an.","url":"https://das-biobackhaus.de/"}],
+ ["b72",{"name":"Cumpanum","type":"organic","detail":"Der Betrieb nennt ausschließlich Zutaten aus Bio-Anbau.","url":"https://www.cumpanum.de/"}],
+ ["b121",{"name":"Gehr","type":"bioGrain","detail":"Ausschließlich regionales Bio-Getreide.","url":"https://www.baeckerei-gehr.de/ueber-uns"}],
+ ["b175",{"name":"Hofpfisterei","type":"organic","detail":"Die Hofpfisterei beschreibt die Umstellung auf rein ökologische Produktion.","url":"https://www.hofpfisterei.de/hpf_oekologie_weg.php"}],
+ ["b191",{"name":"Kaisers Gute Backstube","type":"bioGrain","detail":"Seit 2020 das gesamte Brotsortiment in Bio-Qualität.","url":"https://www.kaisers-backstube.de/wir-sind-kaiser/ueber-uns.html"}],
+ ["b471",{"name":"Zeit für Brot","type":"organic","detail":"Der Betrieb bezeichnet sich als vollständig biologisch wirtschaftende Bäckerei.","url":"https://zeitfuerbrot.com/"}],
+ ["b478",{"name":"Bio-Bäckerei Fahland","type":"organic","detail":"Frank Fahland berichtet im Interview von der vollständigen Umstellung des Sortiments auf Bio im Jahr 2008.","url":"https://www.mbs.de/content/dam/myif/mbs-potsdam/work/dokumente/pdf/mbs/sanssouci/MBS-sanssouci-November-2024.pdf#page=12"}],
+ ["p9",{"name":"Märkisches Landbrot","type":"bioGrain","detail":"Demeter-Bäckerei mit Getreide aus ökologischem Anbau.","url":"https://www.landbrot.de/natur"}],
+ ["p10",{"name":"Steinofenbäcker","type":"organic","detail":"Der Betrieb beschreibt die Umstellung auf 100 % Bio.","url":"https://www.steinofenbaecker.de/index.php?article_id=2"}],
+ ["osmn11440039026",{"name":"Baier","type":"bioGrain","detail":"Getreide vollständig vom Demeter-Hof.","url":"https://www.baecker-baier.de/baecker-baier/regionales-handwerk/"}],
+ ["osmn10111578840",{"name":"Beumer & Lutum","type":"organic","detail":"Laut Betrieb kommen ausschließlich Bio-Rohstoffe zum Einsatz.","url":"https://www.beumer-lutum.de/handwerk"}],
+ ["osmn13201659601",{"name":"Neulinger Brot & Feinbäckerei","type":"bioGrain","detail":"Ausschließlich Bio-Mehl. Andere Zutaten können konventionell sein.","url":"https://baeckerei-neulinger.de/sortiment/"}],
+ ["osmn419352669",{"name":"Bio-Bäckerei Berger","type":"organic","detail":"Der Betrieb nennt 100 % Bio-Zutaten.","url":"https://www.bio-baecker-berger.de/"}],
+ ["osmn11203115596",{"name":"Biokaiser","type":"organic","detail":"Alle Produkte werden in Bio-Qualität angeboten.","url":"https://www.biokaiser.de/produkte/"}],
+ ["osmn3191649061",{"name":"Brotgarten","type":"organic","detail":"Das gesamte Sortiment ist biozertifiziert.","url":"https://brot-garten.de/handwerk/"}],
+ ["osmn1347109333",{"name":"Bio-Bäckerei Gürtner","type":"bioGrain","detail":"Getreide ausschließlich aus Bioland-Anbau.","url":"https://www.xn--bckerei-grtner-5hb60b.de/%C3%BCber-uns"}],
+ ["osmn1241095434",{"name":"Die Brotschmiede","type":"bioGrain","detail":"Bio-Getreide für Brot und Brötchen.","url":"https://diebrotschmiede.de/"}],
+ ["osmn2940190720",{"name":"Effenberger Vollkornbäckerei","type":"organic","detail":"Die Bäckerei beschreibt ihre Backwaren als ökologisch erzeugt.","url":"https://effenberger-vollkornbaeckerei.de/angebot/herstellung.php"}],
+ ["osmn11613559204",{"name":"Fritz Mühlenbäckerei","type":"bioGrain","detail":"Bio-Backwaren aus kontrolliert biologischem Anbau mit einzelnen Ausnahmen bei Zutaten.","url":"https://www.fritz-muehlenbaeckerei.de/service/oeko-kontrollstelle"}],
+ ["osmn11579184217",{"name":"Lokalbäckerei Brotzeit","type":"organic","detail":"Die Bäckerei gibt 100 % Bio an.","url":"https://lokalbaeckerei-brotzeit.de/"}],
+ ["osmn1928798218",{"name":"Mahlzahn Bio-Vollkorn-Bäckerei","type":"organic","detail":"Alle Produkte aus kontrolliert biologischem Anbau.","url":"https://www.mahlzahn.de/"}],
+ ["osmn1334028347",{"name":"Martins Backstube","type":"mixed","detail":"Die Backstube in Dorfen bietet zertifizierte Bio-Backwaren und konventionelle Backwaren an.","url":"https://www.martins-backstube.de/"}],
+ ["osmn12376527877",{"name":"Vollkornbäckerei Niemand","type":"organic","detail":"Der Betrieb nennt ausschließlich biologisch zertifizierte Zutaten.","url":"https://web.arbeitsagentur.de/vermittlung/ag-darstellung-ui/anzeigen/yRaIHa1rnoqK8EXomV-zpoEoN2tlz-vstkvNq3OMy9k%3D"}],
+ ["osmn2020468580",{"name":"Siebenkorn","type":"organic","detail":"Das Sortiment besteht aus Demeter- und Bio-Backwaren.","url":"https://www.siebenkorn.de/ueber-uns/genuss"}],
+ ["osmn2489095505",{"name":"Springer Biobackwerk","type":"organic","detail":"Der Betrieb nennt 100 % Bio.","url":"https://www.springer.bio/"}],
+ ["p50",{"name":"Mestemacher","type":"mixed","detail":"Die eigene Mühle verarbeitet Bio-Roggen und konventionellen Roggen für die Bäckerei.","url":"https://www.mestemacher.de/kooperationen2/"}],
+ ["b356",{"name":"Schäfer’s (EDEKA)","type":"mixed","detail":"Im Werk Osterweddingen werden Bio-Backwaren und konventionelle Berliner getrennt produziert. Die Bio-Artikel enthalten Bioland-Rohstoffe.","url":"https://verbund.edeka/minden-hannover/presse/blick-hinter-die-kulissen/schaefers-werk-so-werden-unsere-bioland-backwaren-produziert/index-2/"}],
+ ["b339",{"name":"Riegler","type":"bakery","detail":"Der Betrieb nennt Mehle und Bio-Mehle aus der Region. Konventionelle Verarbeitung noch zu klären.","url":"https://baeckerei-riegler.de/"}],
+ ["b385",{"name":"Schüren","type":"mixed","detail":"Das NRW-Praxisbeispiel nennt Bio-Vollwertbackwaren und ein gemischtes Klassiksortiment. Stand 2021, aktuelle Produktion zu klären.","url":"https://www.mlv.nrw.de/wp-content/uploads/2022/11/NRW_OCP_Broschuere_2021.pdf#page=8","source":"Praxisbeispiel 2021"}],
+ ["b451",{"name":"Wasgau Bäckerei","type":"mixed","detail":"Eine Bio-Linie und eine konventionelle Linie sind für 2018 dokumentiert. Aktuelles Sortiment zu klären.","url":"https://rundschau.de/news/wasgau-strukturiert-eigenmarken-neu/","source":"Branchenbericht 2018"}],
 ]);
-const isBaker=p=>p.type==='bakery'||p.type==='organic';
-const bakersActive=()=>active.has('bakery')||active.has('organic');
-const branchColor=p=>p.type==='organic'?groups.organic[1]:'#89562f';
+const isBaker=p=>Object.hasOwn(bakeryGroups,p.type);
+const bakersActive=()=>Object.keys(bakeryGroups).some(k=>active.has(k));
+const branchColor=p=>groups[p.type][1];
 function classifyBakery(p){
- const bio=organicEvidence.get(p.network?.id||p.id);
+ const bio=bakeryEvidence.get(p.network?.id||p.id);
  if(!bio||bio.name!==p.name)return;
- p.type='organic';
+ p.type=bio.type;
  const d=window.BAKERY_RESEARCH?.profiles[window.BAKERY_RESEARCH.companies[p.network?.id||p.id]];
- p.organicProfile={...d,name:d?.name||p.name,tag:'B',more:d?.tag==='B'?d.more:(['X','O'].includes(d?.tag)?undefined:d?.tag),
+ p.bakeryProfile={...d,source:bio.source,name:d?.name||p.name,tag:'B',more:d?.tag==='B'?d.more:(['X','O'].includes(d?.tag)?undefined:d?.tag),
   detail:bio.detail+(d?.detail&&!['B','O','X'].includes(d.tag)?' '+d.detail:''),url:bio.url,
-  otherUrl:d?.url!==bio.url?d?.url:null,date:'2026-12-15'};
+  otherUrl:d?.url!==bio.url?d?.url:null,date:'2026-12-16'};
 }
 for(const p of partners)if(p.type==='bakery')classifyBakery(p);
 const towns=[];
 for(const b of bakeryData.catalog){
- const p=b.existing?partners.find(p=>p.type==='bakery'&&p.name===b.name):{
+ const p=b.existing?partners.find(p=>isBaker(p)&&p.name===b.name):{
   id:b.id,type:'bakery',name:b.name,city:b.city,x:b.x,y:b.y,county:b.county,
   role:b.hq?'Unternehmensort':'Beispiel einer kartierten Verkaufsstelle',
   precision:b.hq?'Gemeindepunkt (BKG), keine Aussage zum Produktionsort':'Verkaufsstelle laut OpenStreetMap, Zentrale offen',
@@ -109,7 +120,7 @@ for(const b of bakeryData.catalog){
  if(!b.existing){partners.push(p);byPartnerId.set(p.id,p)}
  p.network=b;
  classifyBakery(p);
- if(!p.organicProfile&&!window.BAKERY_RESEARCH?.companies[b.id]){
+ if(!p.bakeryProfile&&!window.BAKERY_RESEARCH?.companies[b.id]){
   p.pendingProfile={name:p.name,tag:'O',pending:true,city:p.city,url:p.url};
  }
  b.count=b.towns.reduce((n,t)=>n+t[2],0);
@@ -122,7 +133,14 @@ const support=window.SupportTable||{init(){},switchTo(){},searchText(){return ''
 const fundJump=document.createElement('a');
 fundJump.href='#foerderung';fundJump.textContent='Nachhaltigkeit und Förderung ↓';
 fundJump.className='fund-jump';$('partnerSearch').after(fundJump);
-fundJump.onclick=()=>support.switchTo(bakersActive()&&!active.has('water')?(active.has('bakery')?'bakery':'organic'):'water');
+fundJump.onclick=()=>{
+ const selected=Object.keys(bakeryGroups).filter(k=>active.has(k));
+ support.switchTo(selected.length&&!active.has('water')?'bakery':'water',selected.length===1?selected[0]:'');
+};
+const scopeNote=document.createElement('div');
+scopeNote.className='hint';
+scopeNote.textContent='Status offen = konventionelle Verarbeitung ungeklärt.';
+$('partnerControls').querySelector('[data-partner-group="organic"]').closest('label').after(scopeNote);
 let showTowns=false;
 const townControl=document.createElement('label');
 townControl.className='layer';townControl.innerHTML='<span><i class="partner-key" style="--swatch:#89562f">F</i>Filialorte zusätzlich anzeigen</span><input id="bakeryTowns" type="checkbox">';
@@ -143,7 +161,7 @@ function companyKey(p){
 function profile(p){
  if(!isBaker(p))return null;
  const parent=p.branch?byPartnerId.get(p.parent):p;
- return parent.organicProfile||research?.profiles[research.companies[companyKey(parent)]]||parent.pendingProfile;
+ return parent.bakeryProfile||research?.profiles[research.companies[companyKey(parent)]]||parent.pendingProfile;
 }
 function topicText(d){
  return [d.tag,d.more].filter(Boolean).map(tag=>topics[tag]).join(' · ');
@@ -162,7 +180,7 @@ function researchCard(p){
  return '<section style="margin:10px 0;padding:9px 12px;border-left:3px solid #a85a20;background:#faf6ef"><b>Nachhaltigkeit · '+esc(topicText(d))+'</b>'+
  '<p>'+esc(d.name)+' – '+esc(message)+'</p>'+
  (links.length?'<p>'+links.join(' · ')+'</p>':'')+
- '<div class="hint">'+(d.detail?'Eigenangabe · ':'')+(d.date||research.date)+(d.proof?' · Geltungsbereich je Marke prüfen.':'')+'</div></section>';
+ '<div class="hint">'+(d.detail?esc(d.source||'Eigenangabe')+' · ':'')+(d.date||research.date)+(d.proof?' · Geltungsbereich je Marke prüfen.':'')+'</div></section>';
 }
 function partnerMatches(p){
  if(!active.has(p.type))return false;
@@ -185,7 +203,7 @@ function networkInfo(b){
 }
 function cards(list){
  if(list.length<30)return list.map(partnerCard).join('');
- return list.map(p=>'<button style="display:block;text-align:left;width:100%;margin-bottom:3px" data-card="'+p.id+'">'+esc(p.name)+' · '+esc(p.city)+' <small style="font-weight:400">'+(p.branch?'Filialort':p.network?p.network.count+' kartierte Verkaufsstellen · '+esc(topicText(profile(p))):esc(profile(p)?topicText(profile(p)):groups[p.type][0]))+'</small></button>').join('');
+ return list.map(p=>'<button style="display:block;text-align:left;width:100%;margin-bottom:3px" data-card="'+p.id+'">'+esc(p.name)+' · '+esc(p.city)+' <small style="font-weight:400">'+(isBaker(p)?esc(groups[p.type][0])+' · ':'')+(p.branch?'Filialort':p.network?p.network.count+' kartierte Verkaufsstellen · '+esc(topicText(profile(p))):esc(profile(p)?topicText(profile(p)):groups[p.type][0]))+'</small></button>').join('');
 }
 dialog.addEventListener('click',e=>{
  const item=e.target.closest('[data-card]');if(!item)return;
@@ -193,7 +211,7 @@ dialog.addEventListener('click',e=>{
 });
 function branchCard(p){
  const parent=byPartnerId.get(p.parent);
- return '<article class="source"><span class="transfer-tag" style="background:'+branchColor(p)+'">'+(p.type==='organic'?'Bio-Filialort':'Filialort')+'</span><h3>'+esc(p.name)+' · '+esc(p.city)+'</h3><p>'+p.count+' kartierte '+(p.count===1?'Verkaufsstelle':'Verkaufsstellen')+' in dieser Gemeinde. Der Punkt zeigt eine davon.</p><p><a href="'+osmLink(p.ref)+'" target="_blank" rel="noopener">Verkaufsstelle auf OpenStreetMap ↗</a> · <a href="'+esc(parent.url)+'" target="_blank" rel="noopener">Betrieb / Quelle ↗</a></p><button data-locate-partner="'+p.id+'">Filialort zeigen</button> <button data-bakery-parent="'+p.parent+'">Betrieb ansehen</button></article>';
+ return '<article class="source"><span class="transfer-tag" style="background:'+branchColor(p)+'">'+'Filialort · '+esc(groups[p.type][0])+'</span><h3>'+esc(p.name)+' · '+esc(p.city)+'</h3><p>'+p.count+' kartierte '+(p.count===1?'Verkaufsstelle':'Verkaufsstellen')+' in dieser Gemeinde. Der Punkt zeigt eine davon.</p><p><a href="'+osmLink(p.ref)+'" target="_blank" rel="noopener">Verkaufsstelle auf OpenStreetMap ↗</a> · <a href="'+esc(parent.url)+'" target="_blank" rel="noopener">Betrieb / Quelle ↗</a></p><button data-locate-partner="'+p.id+'">Filialort zeigen</button> <button data-bakery-parent="'+p.parent+'">Betrieb ansehen</button></article>';
 }
 dialog.addEventListener('click',e=>{
  const button=e.target.closest('[data-bakery-parent]');if(!button)return;
@@ -257,10 +275,10 @@ function summary(){
  more.querySelectorAll('[data-neighbour]').forEach(b=>b.onclick=()=>{const c=D.counties.find(c=>cid(c.id)===b.dataset.neighbour);if(c)chooseRegion(c.id)});
 }
 function compare(){const key=metric==='none'?'overlapHa':metric;const arr=D.counties.map(c=>({c,v:value(c,key)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);show('Kreisvergleich · '+specs[key].title,`<p>${metricYear(key)} · ${esc(specs[key].unit)}. Sortierung nach einem Kriterium; keine Gesamtbewertung der Eignung.</p><table><thead><tr><th>Kreis</th><th>Wert</th></tr></thead><tbody>${arr.map(x=>`<tr><td><button data-region-link="${esc(x.c.id)}">${esc(x.c.name)}</button></td><td>${format(x.v,1)}</td></tr>`).join('')}</tbody></table>`);dialog.querySelectorAll('[data-region-link]').forEach(b=>b.onclick=()=>{dialog.close();chooseRegion(b.dataset.regionLink)})}
-function methodsHTML(){return `${Regional.methods}<h3>Nachhaltigkeit der Bäckereien</h3><p>Stand 14.12.2026. Die Recherche erfasst Veröffentlichungen von Unternehmen und Gruppen, keine einzelnen Verkaufsstellen. Wo die Konzernzuordnung offen ist, steht der veröffentlichende Betrieb im Profil. Bei erkennbar gemeinsamen Gruppen führen mehrere Marken zum selben Profil. Aussagen können einzelne Produkte, Zeiträume oder Marken betreffen.</p><p>Der Filter gilt nur für Bäckereien und ihre Filialorte. Er durchsucht die ausgewählten Beispiele, keine vollständigen Maßnahmenkataloge. Auch Angaben zu Lieferanten und Herkunft sind erfasst. Sie belegen für sich keine Umweltwirkung. „Kein eindeutiger Hinweis“ bezieht sich nur auf die geprüften Seiten. „Recherche offen“ umfasst noch ungeprüfte und bisher nicht sicher zuordenbare Unternehmensseiten. Die Angaben sind keine unabhängige Prüfung oder Eignungsbewertung.</p><h3>Regionssuche: Datenstand und offene Kriterien</h3><p>Ergänzung vom 9. Dezember 2026. Schutzgebiets- und Flächendaten der bestehenden Karte wurden nicht neu berechnet.</p><h3>Was ist bereits abgebildet?</h3><ul><li>Landwirtschafts- und Ackerflächen sowie Schutzgebietsüberschneidung: vorhandene GIS-Auswertung; Datengrundlage links wählbar.</li><li>Die älteren Getreide-, Mais- und Betriebskennzahlen beziehen sich auf den Kreis im Jahr 2020. Getreide enthält Körnermais/CCM; „Getreide + Silomais“ zählt Körnermais deshalb nur einmal. „Mais“ enthält Körnermais/CCM und Silomais/Grünmais.</li><li>Bevölkerungsdichte: 2023. Ältere Einkommensreihe 2022, verfügbarer Betrag pro Kopf, kein Median und keine gemessene Zahlungsbereitschaft.</li><li>Mittel-/Oberzentren: BBSR 2023, INKAR 2025. Gezählt werden Gemeinden einschließlich Teilzentren. Gemeindeanzahl ist nicht die Zahl eigenständiger Verbundzentren.</li><li>${partners.length} recherchierte Partnerstandorte/Anlaufstellen (Bäckereien ergänzt am 14.12.2026, übrige Einträge ${T.partnersUpdated||T.retrieved}): Auswahl, kein vollständiges Branchenverzeichnis. Produktionsstandorte, Mühlen, Erfassungsstellen und Verwaltungs-/Verbandskontakte sind in ihrer Funktion beschrieben. Orts-/Gemeindepunkte sind nicht adressgenau. Insbesondere Verwaltungssitze der Wasserversorger zeigen weder Wassergewinnung noch Versorgungs- oder Einzugsgebiete. Eine leere Region bedeutet keine nachgewiesene Abwesenheit von Partnern. Keine Kontaktaufnahme erfolgt.</li><li><b>Bäckereien und Filialorte</b> · Ergänzt wurden ${bakeryData.catalog.filter(b=>!b.existing).length} Einträge. Aufnahme weiterer Bäckereien ab vier kartierten Verkaufsstellen je Betrieb oder Marke. Bei unklarer Zuordnung bleiben Standorte außen vor. Die Anzahl kann vom tatsächlichen Filialbestand abweichen. Grundlage sind benannte Bäckereien in Deutschland aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende, ODbL 1.0</a> vom 14.12.2026. Namen, Marken, Websites und räumliche Nähe wurden zusammengeführt, nahe Dubletten entfernt. Ergänzend wurden Unternehmensangaben und das <a href="https://www.wer-zu-wem.de/ranking/groessten-baeckerien.html" target="_blank" rel="noopener">Branchenranking</a> zur Orientierung herangezogen. Es können Betriebe fehlen, gleichnamige Läden zusammengefasst oder Marken eines Unternehmens getrennt erfasst sein. Verkaufsstellen sind keine Produktionsnachweise. Ö markiert Bio-Bäckereien, darunter Betriebe mit vollständig ökologischem Getreidebezug oder Bio-Brotsortiment. Einzelne Bio-Produkte reichen für die Zuordnung nicht aus. B steht für einen Unternehmenskontakt oder eine gekennzeichnete Beispielverkaufsstelle. F zeigt je Marke und Gemeinde eine beispielhafte Verkaufsstelle. Die Zahl am Sammelpunkt zählt Karteneinträge. Gemeindezuordnung und Gemeindeorte © BKG (2026), dl-de/by-2-0. <a href="bakeries.js" download>Bearbeitete Standortdaten (ODbL 1.0) ↓</a></li></ul><h3>Extensiver Ackerbau</h3><p>Geringerer Einsatz von Betriebsmitteln, insbesondere Düngung und Pflanzenschutz. Es gibt unterschiedliche Maßnahmen und Intensitätsstufen. Getreide-/Maisanteile, Betriebsgröße und die LBM-Klasse N214 beweisen keine extensive Bewirtschaftung eines Ackers. Deshalb gibt es hier keine als gesichert ausgegebene Extensitätskarte.</p><p>Für die nächste Ausbaustufe: Bewirtschaftungs-/Maßnahmendaten zu Dünge- und Pflanzenschutzaufwand, AUKM und Wasserschutzkooperationen auf geeigneter räumlicher Ebene beschaffen. Die Kulturkarte für 2025 liefert einen ersten Vergleich der Wasserschutzgebiete. Schlagbezogene Anbauangaben sind weiterhin zu prüfen.</p><h3>Grenzen des Kreisvergleichs</h3><p>Hanau und Main-Kinzig-Kreis: ältere Kreisstatistiken passen nicht zur Trennung im Grenzstand 2026 und bleiben leer. Wartburgkreis: Agrarwerte 2020 werden wegen der Eingliederung Eisenachs nicht übernommen. Geheim gehaltene oder nicht verfügbare Werte bleiben leer; „–“ als nichts vorhanden wird bei den Agrarflächen als null gelesen. Keine Schätzung.</p><h3>Förderung und Zuständigkeit</h3><p>Erste amtliche Förderansätze für Baden-Württemberg, Niedersachsen, Nordrhein-Westfalen und Bayern sind hinterlegt. Für andere Länder steht die Prüfung noch aus. Förderfähigkeit, Kombinationen, jährliche Antragsbedingungen und örtliche Zuständigkeiten müssen vor einer Antragstellung geklärt werden. Schutzgebietsüberlappung allein beweist weder zusätzliche Auflagen noch einen Förderanspruch.</p>${Object.values(T.sources).map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}${s.year?' · '+s.year:''} ↗</a></p>`).join('')}<p>Statistik: Statistische Ämter des Bundes und der Länder, dl-de/by-2-0. Zentrale Orte: BBSR, INKAR 2025. Ortspunkte: GeoNames (CC BY 4.0); Gemeindepunkte: BKG VG250 (dl-de/by-2-0). Quellen der Organisationen stehen an jedem Eintrag.</p>`}
+function methodsHTML(){return `${Regional.methods}<h3>Nachhaltigkeit der Bäckereien</h3><p>Stand 14.12.2026. Die Recherche erfasst Veröffentlichungen von Unternehmen und Gruppen, keine einzelnen Verkaufsstellen. Wo die Konzernzuordnung offen ist, steht der veröffentlichende Betrieb im Profil. Bei erkennbar gemeinsamen Gruppen führen mehrere Marken zum selben Profil. Aussagen können einzelne Produkte, Zeiträume oder Marken betreffen.</p><p>Der Filter gilt nur für Bäckereien und ihre Filialorte. Er durchsucht die ausgewählten Beispiele, keine vollständigen Maßnahmenkataloge. Auch Angaben zu Lieferanten und Herkunft sind erfasst. Sie belegen für sich keine Umweltwirkung. „Kein eindeutiger Hinweis“ bezieht sich nur auf die geprüften Seiten. „Recherche offen“ umfasst noch ungeprüfte und bisher nicht sicher zuordenbare Unternehmensseiten. Die Angaben sind keine unabhängige Prüfung oder Eignungsbewertung.</p><h3>Regionssuche: Datenstand und offene Kriterien</h3><p>Ergänzung vom 9. Dezember 2026. Schutzgebiets- und Flächendaten der bestehenden Karte wurden nicht neu berechnet.</p><h3>Was ist bereits abgebildet?</h3><ul><li>Landwirtschafts- und Ackerflächen sowie Schutzgebietsüberschneidung: vorhandene GIS-Auswertung; Datengrundlage links wählbar.</li><li>Die älteren Getreide-, Mais- und Betriebskennzahlen beziehen sich auf den Kreis im Jahr 2020. Getreide enthält Körnermais/CCM; „Getreide + Silomais“ zählt Körnermais deshalb nur einmal. „Mais“ enthält Körnermais/CCM und Silomais/Grünmais.</li><li>Bevölkerungsdichte: 2023. Ältere Einkommensreihe 2022, verfügbarer Betrag pro Kopf, kein Median und keine gemessene Zahlungsbereitschaft.</li><li>Mittel-/Oberzentren: BBSR 2023, INKAR 2025. Gezählt werden Gemeinden einschließlich Teilzentren. Gemeindeanzahl ist nicht die Zahl eigenständiger Verbundzentren.</li><li>${partners.length} recherchierte Partnerstandorte/Anlaufstellen (Bäckereien ergänzt am 14.12.2026, übrige Einträge ${T.partnersUpdated||T.retrieved}): Auswahl, kein vollständiges Branchenverzeichnis. Produktionsstandorte, Mühlen, Erfassungsstellen und Verwaltungs-/Verbandskontakte sind in ihrer Funktion beschrieben. Orts-/Gemeindepunkte sind nicht adressgenau. Insbesondere Verwaltungssitze der Wasserversorger zeigen weder Wassergewinnung noch Versorgungs- oder Einzugsgebiete. Eine leere Region bedeutet keine nachgewiesene Abwesenheit von Partnern. Keine Kontaktaufnahme erfolgt.</li><li><b>Bäckereien und Filialorte</b> · Ergänzt wurden ${bakeryData.catalog.filter(b=>!b.existing).length} Einträge. Aufnahme weiterer Bäckereien ab vier kartierten Verkaufsstellen je Betrieb oder Marke. Bei unklarer Zuordnung bleiben Standorte außen vor. Die Anzahl kann vom tatsächlichen Filialbestand abweichen. Grundlage sind benannte Bäckereien in Deutschland aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende, ODbL 1.0</a> vom 14.12.2026. Namen, Marken, Websites und räumliche Nähe wurden zusammengeführt, nahe Dubletten entfernt. Ergänzend wurden Unternehmensangaben und das <a href="https://www.wer-zu-wem.de/ranking/groessten-baeckerien.html" target="_blank" rel="noopener">Branchenranking</a> zur Orientierung herangezogen. Es können Betriebe fehlen, gleichnamige Läden zusammengefasst oder Marken eines Unternehmens getrennt erfasst sein. Verkaufsstellen sind keine Produktionsnachweise. B steht für belegte Mischbetriebe, ? für offenen Status, G für ausschließlich ökologische Angaben zum Brotsortiment oder Getreide und Ö für reine Bio-Bäckereien laut Selbstauskunft. Ein Bio-Artikel allein lässt den Status offen. Angaben gelten für die genannte Marke oder Produktion. Ältere Belege sind mit Jahr gekennzeichnet. Eine Abnahme von NOcsPS-Getreide ist separat zu klären. F zeigt je Marke und Gemeinde eine beispielhafte Verkaufsstelle. Die Zahl am Sammelpunkt zählt Karteneinträge. Gemeindezuordnung und Gemeindeorte © BKG (2026), dl-de/by-2-0. <a href="bakeries.js" download>Bearbeitete Standortdaten (ODbL 1.0) ↓</a></li></ul><h3>Extensiver Ackerbau</h3><p>Geringerer Einsatz von Betriebsmitteln, insbesondere Düngung und Pflanzenschutz. Es gibt unterschiedliche Maßnahmen und Intensitätsstufen. Getreide-/Maisanteile, Betriebsgröße und die LBM-Klasse N214 beweisen keine extensive Bewirtschaftung eines Ackers. Deshalb gibt es hier keine als gesichert ausgegebene Extensitätskarte.</p><p>Für die nächste Ausbaustufe: Bewirtschaftungs-/Maßnahmendaten zu Dünge- und Pflanzenschutzaufwand, AUKM und Wasserschutzkooperationen auf geeigneter räumlicher Ebene beschaffen. Die Kulturkarte für 2025 liefert einen ersten Vergleich der Wasserschutzgebiete. Schlagbezogene Anbauangaben sind weiterhin zu prüfen.</p><h3>Grenzen des Kreisvergleichs</h3><p>Hanau und Main-Kinzig-Kreis: ältere Kreisstatistiken passen nicht zur Trennung im Grenzstand 2026 und bleiben leer. Wartburgkreis: Agrarwerte 2020 werden wegen der Eingliederung Eisenachs nicht übernommen. Geheim gehaltene oder nicht verfügbare Werte bleiben leer; „–“ als nichts vorhanden wird bei den Agrarflächen als null gelesen. Keine Schätzung.</p><h3>Förderung und Zuständigkeit</h3><p>Erste amtliche Förderansätze für Baden-Württemberg, Niedersachsen, Nordrhein-Westfalen und Bayern sind hinterlegt. Für andere Länder steht die Prüfung noch aus. Förderfähigkeit, Kombinationen, jährliche Antragsbedingungen und örtliche Zuständigkeiten müssen vor einer Antragstellung geklärt werden. Schutzgebietsüberlappung allein beweist weder zusätzliche Auflagen noch einen Förderanspruch.</p>${Object.values(T.sources).map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}${s.year?' · '+s.year:''} ↗</a></p>`).join('')}<p>Statistik: Statistische Ämter des Bundes und der Länder, dl-de/by-2-0. Zentrale Orte: BBSR, INKAR 2025. Ortspunkte: GeoNames (CC BY 4.0); Gemeindepunkte: BKG VG250 (dl-de/by-2-0). Quellen der Organisationen stehen an jedem Eintrag.</p>`}
 function refresh(){drawTheme();drawPoints();summary()}
 function csvSelection(){
- const types=[...active].map(key=>({key,label:groups[key][0]}));
+ const types=[...active].map(key=>({key,label:groups[key][0],baker:!!bakeryGroups[key]}));
  const branches=bakersActive()&&showTowns;
  return {types,branches,points:selectedPoints(),xy,filter,
   topic:bakersActive()&&topicSelect.value?topicSelect.selectedOptions[0].textContent:'',
@@ -270,11 +288,11 @@ function csvSelection(){
     proof:d?.proofById?.[companyKey(parent)]||d?.proof,date:d&&!d.pending?(d.date||research.date):''};
   }};
 }
-window.Transfer={csvSelection,specs,value,metricYear,cid,selectedMetric:()=>metric,methodsHTML,refresh,drawTheme,drawPoints,activeTheme:()=>metric!=='none',prepareExport:paintPoints,exportInfo:()=>({title:metric==='none'?'Keine zusätzliche Kreisfärbung':specs[metric].title+' · '+metricYear(metric)+' · '+specs[metric].unit,bins:metric==='none'?[]:palette.map((color,i)=>({color,label:i===0?'unter '+format(specs[metric].bins[0]):i===4?'ab '+format(specs[metric].bins[3]):format(specs[metric].bins[i-1])+' bis unter '+format(specs[metric].bins[i])})),groups:[...active].map(k=>({name:groups[k][0],color:groups[k][1],symbol:groups[k][2]})),filter,sources:T.sources,partners:partners.filter(partnerMatches).filter(inScope),bakeryTowns:showTowns&&bakersActive()})};
+window.Transfer={csvSelection,specs,value,metricYear,cid,selectedMetric:()=>metric,methodsHTML,refresh,drawTheme,drawPoints,activeTheme:()=>metric!=='none',prepareExport:paintPoints,exportInfo:()=>({title:metric==='none'?'Keine zusätzliche Kreisfärbung':specs[metric].title+' · '+metricYear(metric)+' · '+specs[metric].unit,bins:metric==='none'?[]:palette.map((color,i)=>({color,label:i===0?'unter '+format(specs[metric].bins[0]):i===4?'ab '+format(specs[metric].bins[3]):format(specs[metric].bins[i-1])+' bis unter '+format(specs[metric].bins[i])})),groups:[...active].map(k=>({name:groups[k][0],color:groups[k][1],symbol:groups[k][2],baker:!!bakeryGroups[k]})),filter,sources:T.sources,partners:partners.filter(partnerMatches).filter(inScope),bakeryTowns:showTowns&&bakersActive()})};
 controls.querySelectorAll('[data-partner-group]').forEach(b=>b.onchange=()=>{b.checked?active.add(b.dataset.partnerGroup):active.delete(b.dataset.partnerGroup);drawPoints()});
  $('transferMetric').onchange=e=>{window.Standort?.clear();metric=e.target.value;render()};$('partnerSearch').oninput=e=>{filter=e.target.value.trim().toLocaleLowerCase('de');drawPoints()};
  $('partnerList').onclick=()=>{const list=selectedPoints();show(`${list.length} Partnerstandorte / Anlaufstellen`,list.length?'<button id="pointCSV">Partner mit Indikatoren als CSV ↓</button>'+cards(list):'<p>Keine Einträge für diese Auswahl.</p>');if(list.length)$('pointCSV').onclick=()=>window.IndicatorCSV.save('partners','all')};
  new ResizeObserver(drawPoints).observe($('map'));
  render();
- support.init(partners,profile,topicText,companyKey);
+ support.init(partners,profile,topicText,companyKey,bakeryGroups);
 })();

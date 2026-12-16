@@ -13,52 +13,56 @@ window.SupportTable=(()=>{
  const searchText=p=>forPoint(p).map(r=>[r.name,r.topic,r.amount,r.region,r.detail].join(' ')).join(' ');
  const linksHTML=r=>r.links.map(([label,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>').join(' ');
  const card=p=>forPoint(p).map(r=>'<section class="fund-card"><strong>'+esc(r.topic+' · '+r.amount)+'</strong><div>'+esc(r.route+' · '+r.year)+'</div><p>'+esc(r.region)+' · '+esc(r.detail)+'</p>'+linksHTML(r)+'</section>').join('');
- const records={water:model.water,programs:model.programs,bakery:[],organic:[]};
+ const records={water:model.water,programs:model.programs,bakery:[]};
  const hints={
   water:'Die Tabelle trennt Eigenmittel, Kooperationen und öffentliche Gelder. Ältere Beträge dienen dem Vergleich. „Offen“ bedeutet, dass eine eigene Zahlung nicht belegt ist.',
   programs:'Ackerbau · Prämien nicht addieren. Für Öko-Regelungen und mehrjährige Agrarumweltmaßnahmen gelten unterschiedliche Vorgaben. Kultur, Gebiet, Antragsfrist und mögliche Doppelförderung vorab prüfen.',
-  organic:'Bio-Bäckereien sowie Betriebe mit ausschließlich Bio-Getreide oder komplettem Bio-Brotsortiment. Einordnung und Quelle unter Details.',
-  bakery:'Eine Zeile je Unternehmen oder Gruppe. Eigenangaben können einzelne Marken oder Produkte betreffen. Sie belegen keine Abnahmezusage für Getreide.'
+  bakery:'Status offen = konventionelle Verarbeitung ungeklärt. Einzelne Bio-Artikel sind kein Beleg für ein reines Bio-Sortiment. Nachweise unter Details.'
  };
  const search=$('supportQuery'),topic=$('supportTopic'),evidence=$('supportEvidence');
+ const status=$('supportBakeryStatus');
  const tabs=[...document.querySelectorAll('[data-fund]')];
  const scroll=document.querySelector('#foerderung .fund-scroll');
  const details=tableDetails($('fundBody'),$('fundEntry'));
  let current='water';
- const isBaker=()=>current==='bakery'||current==='organic';
+ const isBaker=()=>current==='bakery';
  const headings=()=>isBaker()?['Unternehmen oder Gruppe','Schwerpunkt','Veröffentlichter Hinweis','Quellen']: [current==='water'?'Versorger oder Kooperation':'Fördermaßnahme','Leistung und Stand','Voraussetzungen und Grenzen','Quellen'];
  const lower=s=>s.toLocaleLowerCase('de');
  const searchAreas={BW:'Baden-Württemberg',BY:'Bayern',NW:'Nordrhein-Westfalen',NRW:'Nordrhein-Westfalen',HB:'Bremen',HH:'Hamburg',HE:'Hessen',NI:'Niedersachsen',BB:'Brandenburg',SN:'Sachsen',ST:'Sachsen-Anhalt',BE:'Berlin'};
  function selected(){
   const terms=lower(search.value).trim().split(/\s+/).filter(Boolean);
   return records[current].filter(r=>{
+   if(isBaker()&&status.value&&r.type!==status.value)return false;
    if(topic.value&&!r.tags.includes(topic.value))return false;
    if(evidence.checked&&!(isBaker()?r.hint:r.amount.includes('€')))return false;
    if(!terms.length)return true;
    const area=r.region.replace(/\b[A-Z]{2,3}\b/g,m=>searchAreas[m]||m);
-   const full=lower([r.name,r.region,r.topic,r.route,r.amount,r.year,r.brief,r.detail,area,r.topic==='PSM'?'Pflanzenschutzmittel':''].join(' '));
+   const full=lower([r.name,r.region,r.status,r.topic,r.route,r.amount,r.year,r.brief,r.detail,area,r.topic==='PSM'?'Pflanzenschutzmittel':''].join(' '));
    return terms.every(t=>full.includes(t));
   });
  }
  function render(){
   const list=selected(),head=headings();
   $('supportCount').textContent=list.length===1?'1 Eintrag':list.length+' Einträge';
-  $('fundColumns').innerHTML='<tr><th scope="col">'+head[0]+'</th>'+(isBaker()?'<th colspan="2" scope="colgroup">Schwerpunkt</th>':'<th scope="col">'+head[1]+'</th><th scope="col">Kernbedingung</th>')+'<th scope="col">Details</th></tr>';
+  $('fundColumns').innerHTML='<tr><th scope="col">'+head[0]+'</th>'+(isBaker()?'<th scope="col">Sortiment</th><th scope="col">Schwerpunkt</th>':'<th scope="col">'+head[1]+'</th><th scope="col">Kernbedingung</th>')+'<th scope="col">Details</th></tr>';
   details.reset(list.map(r=>({name:r.name,links:r.links,fields:[
+   ...(isBaker()?[['Sortiment',r.status]]:[]),
    [isBaker()?'Weitere Marken':'Gebiet',r.region],
    [head[1],[r.amount,r.route,r.year].filter(Boolean).join(' · ')],[head[2],r.detail]
   ]})));
   $('fundBody').innerHTML=list.map((r,i)=>{
    const title='<strong>'+esc(r.name)+'</strong>'+(!isBaker()&&r.region?'<span>'+esc(r.region)+'</span>':'');
    const amount='<b>'+esc(r.amount)+'</b>'+(!isBaker()&&r.year?'<span>'+esc(r.year)+'</span>':'');
-   const cells=isBaker()?'<td colspan="2" data-label="Schwerpunkt">'+amount+'</td>':
+   const cells=isBaker()?'<td data-label="Sortiment">'+esc(r.status)+'</td><td data-label="Schwerpunkt">'+amount+'</td>':
     '<td data-label="'+head[1]+'">'+amount+'</td><td data-label="Kernbedingung">'+esc(r.brief||r.detail)+'</td>';
    return '<tr><th scope="row">'+title+'</th>'+cells+'<td>'+details.trigger(r.name,i)+'</td></tr>';
   }).join('')||'<tr><td colspan="4">Keine Treffer. Suche oder Themenfilter ändern.</td></tr>';
   scroll.scrollTop=0;
  }
- function switchTo(key){
+ function switchTo(key,selection=''){
   current=key;
+  status.hidden=!isBaker();
+  status.value=isBaker()?selection:'';
   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.fund===key));
   $('fundGuide').textContent=hints[key];
   search.value='';evidence.checked=false;
@@ -73,21 +77,23 @@ window.SupportTable=(()=>{
  function csv(){
   const list=selected();
   if(!list.length){toast('Bitte zuerst die Filter anpassen.');return}
-  const matrix=[[headings()[0],isBaker()?'Weitere Marken':'Gebiet','Thema','Leistung oder Hinweis','Art','Stand','Einordnung','Quelle 1','Quelle 2','Quelle 3','Quelle 4']];
+  const matrix=[[headings()[0],isBaker()?'Weitere Marken':'Gebiet',...(isBaker()?['Sortiment']:[]),'Thema','Leistung oder Hinweis','Art','Stand','Einordnung','Quelle 1','Quelle 2','Quelle 3','Quelle 4']];
   for(const r of list){
-   const line=[r.name,r.region,r.topic,r.amount,r.route,r.year,r.detail,...r.links.map(([l,u])=>l+' '+u)];
+   const line=[r.name,r.region,...(isBaker()?[r.status]:[]),r.topic,r.amount,r.route,r.year,r.detail,...r.links.map(([l,u])=>l+' '+u)];
    while(line.length<matrix[0].length)line.push('');
    matrix.push(line);
   }
   const quote=s=>'"'+(/^\s*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
   const content=matrix.map(row=>row.map(quote).join(';')).join('\r\n');
-  download(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}),({water:'Wasserversorger',programs:'Agrarfoerderung',bakery:'Baeckereien',organic:'Bio_Baeckereien'})[current]+'_Nachhaltigkeit_20261215.csv');
+  download(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}),({water:'Wasserversorger',programs:'Agrarfoerderung',bakery:'Baeckereien'})[current]+(isBaker()?'_Nachhaltigkeit_20261216.csv':'_Nachhaltigkeit_20261215.csv'));
  }
- function init(partners,profile,topicText,companyKey){
+ function init(partners,profile,topicText,companyKey,groups){
+  const labels=Object.fromEntries(Object.entries(groups).map(([k,[label]])=>[k,label.replace('Bäckereien · ','')]));
+  for(const [k,label] of Object.entries(labels))status.add(new Option(label,k));
   for(const r of [...records.water,...records.programs])r.tags=[r.topic];
   const firms=new Map();
   for(const p of partners){
-   if(p.type!=='bakery'&&p.type!=='organic')continue;
+   if(!Object.hasOwn(groups,p.type))continue;
    const d=profile(p);
    if(!d)continue;
    if(!firms.has(d))firms.set(d,{type:p.type,names:new Set(),urls:new Map()});
@@ -99,14 +105,14 @@ window.SupportTable=(()=>{
    const proof=d.proofById?.[companyKey(p)]||d.proof;
    if(proof)urls.set(proof,'Gruppenzuordnung');
   }
-  for(const type of ['bakery','organic'])records[type]=Array.from(firms).filter(([,v])=>v.type===type).map(([d,{names,urls}])=>{
+  records.bakery=Array.from(firms).map(([d,{type,names,urls}])=>{
    const label=topicText(d);
-   return {name:d.pending?d.name+' · '+d.city:d.name,region:[...names].join(', '),tags:label.split(' · '),topic:label,amount:label,route:d.detail?'Eigenangabe':'',year:d.pending?'':(d.date||window.BAKERY_RESEARCH.date),
+   return {type,status:labels[type]+(d.source?' · '+d.source.slice(-4):''),name:d.pending?d.name+' · '+d.city:d.name,region:[...names].join(', '),tags:label.split(' · '),topic:label,amount:label,route:d.detail?(d.source||'Eigenangabe'):'',year:d.pending?'':(d.date||window.BAKERY_RESEARCH.date),
     detail:d.pending?'Nachhaltigkeitsangaben noch nicht geprüft.':d.detail||(d.tag==='O'?'Keine eindeutig zuordenbare Unternehmensseite auswertbar.':'Auf den geprüften Seiten wurde kein eindeutiger Hinweis gefunden.'),hint:!!d.detail,
     links:Array.from(urls,([url,l])=>[l,url])};
   }).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   for(const b of tabs)b.onclick=()=>switchTo(b.dataset.fund);
-  topic.onchange=evidence.onchange=search.oninput=render;
+  status.onchange=topic.onchange=evidence.onchange=search.oninput=render;
   $('supportCSV').onclick=csv;
   switchTo('water');
  }

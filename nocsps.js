@@ -2,27 +2,25 @@
 (()=>{
  const T=Transfer,C=RegionSearchCore,search=RegionSearch;
  const reference=new Map();
- const bases=Regional.bases;
+ const basis=Regional.bases.find(b=>b.id==='WSG');
  const demo=['#nocsps-weit','#nocsps-median','#nocsps-hoch'].indexOf(location.hash);
  const presetNames=['Je Filter ca. 75 %','Je Filter ca. 50 % · Median','Je Filter ca. 25 %'];
- let basis=bases[0],definitions=[],fields=[],extras={},started=false;
+ let definitions=[],fields=[],extras={},started=false;
  function define(){
   const k=basis.keys;
-  const local=basis.id!=='COUNTY';
-  const united=basis.id==='EITHER';
   extras={[k.fusDensityWheat]:0,farmAPct:25};
   const rows=[];
   const add=(slot,key,name,side,description,unit='%',group='area')=>rows.push([key,name,side,description,unit,slot,group]);
-  if(local)add('hectares',basis.id==='EITHER'?'eitherHa':basis.id==='NSG'?'nsgHa':'wsgHa','Acker im '+basis.short,'min','Absolute Ackerfläche in der ausgewählten Schutzkulisse. Überlappungen zählen einmal.','ha');
-  add('land',k.land,local?(united?'Ackeranteil an der Schutzfläche':'Ackeranteil an der '+basis.short+'-Fläche'):'Ackeranteil im Kreis','min','Ackerfläche geteilt durch die gesamte gewählte Bezugsfläche im Kreis. Grundlage gemäß Auswahl unter Landwirtschaft.');
+  add('hectares','wsgHa','Acker im WSG','min','Ackerfläche innerhalb der Wasserschutzgebiete im Kreis. Überlappungen zählen einmal.','ha');
+  add('land',k.land,'Ackeranteil an der WSG-Fläche','min','Wie viel Prozent der Wasserschutzfläche im Kreis sind Ackerland?');
   add('bread',k.breadArable,'Weizen + Winterroggen','min','Winterweizen, Sommerweizen und Winterroggen zusammen am kartierten Acker. Die Mischklasse für Dinkel und Triticale bleibt außen vor.');
   add('wheat',k.wheatArable,'Winterweizen','min','Anteil von Winterweizen an den kartierten Ackerkulturen in der Bezugsfläche (DLR 2025).');
   add('rye',k.ryeArable,'Winterroggen','min','Anteil von Winterroggen an den kartierten Ackerkulturen der Bezugsfläche (DLR 2025).');
   add('speltMix',k.speltMixArable,'Winterdinkel + Triticale','min','Gemeinsame DLR-Klasse 14. Dinkel allein lässt sich daraus nicht bestimmen. Reine Winterdinkelflächen für zehn bayerische Landkreise unter Landwirtschaft → Kulturen & Betriebe im Kreis.');
   add('fus',k.fusDensityWheat,'Fusarien stark / sehr stark','max','Anteil am bewerteten Winterweizen in der Bezugsfläche. 0 % lässt auf der bewerteten Fläche nur die Klassen gering und mittel zu. Die Abdeckung steht im Regionenvergleich. JKI-Atlas 1999, Klima und damalige Anbaudichte, Winterweizen laut DLR 2025. Keine aktuelle Prognose.');
   const fixed=(key,name,side,desc,unit='%')=>add(key,key,name,side,desc,unit,'county');
-  if(local)fixed('arableShare','Ackerland im Kreis','min','Gesamte Ackerfläche des Kreises geteilt durch die Kreisfläche.');
-  if(local&&!united)add('share',k.share,'Anteil der Ackerfläche im '+basis.short,'min','Wie viel Prozent der gesamten Ackerfläche im Kreis liegen im '+basis.short+'?','%','county');
+  fixed('arableShare','Ackerland im Kreis','min','Gesamte Ackerfläche des Kreises geteilt durch die Kreisfläche.');
+  add('share',k.share,'Anteil der Ackerfläche im WSG','min','Wie viel Prozent der gesamten Ackerfläche im Kreis liegen im WSG?','%','county');
   fixed('eitherShare','Anteil der Ackerfläche in NSG oder WSG','min','Wie viel Prozent der gesamten Ackerfläche im Kreis liegen in einem Natur- oder Wasserschutzgebiet? Überlappungen zählen einmal.');
   fixed('perHead','Einkommen pro Kopf','min','Durchschnittliches verfügbares Jahreseinkommen je Einwohner im Kreis (2024).','€/Jahr');
   fixed('density','Bevölkerungsdichte','min',D.municipal?'Einwohner je Quadratkilometer in der Gemeinde (2025).':'Einwohner je Quadratkilometer im Kreis (2023).','EW/km²');
@@ -43,7 +41,7 @@
   const def=atlas.definitions.lbm;
   const table=card.querySelector('#noQuartiles tbody');
   table.replaceChildren();
-  card.querySelector('#noQuartiles caption').textContent='Deutschland · '+(basis.id==='COUNTY'&&D.municipal?'Gesamte Gemeinde':basis.name)+(D.municipal?' · Gemeinden':' und Kreiswerte');
+  card.querySelector('#noQuartiles caption').textContent='Deutschland · '+(D.municipal?'Gemeinden und Kreiswerte':'Kreise')+' · Anbau im WSG';
   for(const [key,name,side,,unit] of definitions){
    if(key in extras)continue;
    if(!reference.has(key)){
@@ -61,8 +59,30 @@
  const card=document.createElement('details');card.className='map-topic';card.id='nocsPanel';card.open=true;
  card.innerHTML=`<summary><span>NOcsPS-Eignung</span><small></small></summary>
   <div class="card-content">
-   <div class="no-result"><strong id="noCount" role="status"></strong></div>
+   <div class="no-result"><strong id="noCount" role="status"></strong><button class="text-btn" type="button" id="noClear" hidden>Alle Filter löschen</button></div>
    <div id="noScope"></div>
+   <details class="no-logic" id="rankLogic" open>
+    <summary><span>Auswertungslogik 1</span> Feste Rangliste</summary>
+    <div class="rank-facts">
+     <p><b>176 Kreise</b> · Fusarienrisiko im WSG höchstens mittel</p>
+     <table class="rank-weights" aria-label="Fünf gleich gewichtete Kriterien der festen Rangliste">
+      <thead><tr><th scope="col">Kriterium</th><th scope="col">Ziel</th><th scope="col">Gewicht</th></tr></thead>
+      <tbody>
+       <tr><th scope="row">Ackerfläche im WSG (ha)</th><td>↑</td><td>20 %</td></tr>
+       <tr><th scope="row">Anteil Weizen + Winterroggen am Ackerland im WSG</th><td>↑</td><td>20 %</td></tr>
+       <tr><th scope="row">Anteil der Messstellen im Kreis mit PSM &gt; 0,1 µg/l</th><td>↑</td><td>20 %</td></tr>
+       <tr><th scope="row">Verfügbares Einkommen pro Kopf</th><td>↑</td><td>20 %</td></tr>
+       <tr><th scope="row">Bevölkerungsdichte</th><td>↑</td><td>20 %</td></tr>
+      </tbody>
+     </table>
+     <p>↑ Höherer Wert ergibt einen besseren Einzelrang.</p>
+     <details class="rank-method"><summary>Vorauswahl und Berechnung</summary>
+      <p>Nur Kreise mit vollständig bewertetem Winterweizen im WSG und höchstens mittlerem Fusarienrisiko (JKI 1999). Die Vorauswahl erhält kein Gewicht.</p>
+      <p>Gesamtplatz nach dem Mittel der fünf Einzelränge. Der kleinste Mittelwert gewinnt. Gleiche Mittelwerte teilen sich einen Platz.</p>
+      <p>Weizen umfasst Winter- und Sommerweizen. Bezugsgröße sind die kartierten Ackerkulturen im WSG.</p>
+      <p>Bei PSM zählt der Anteil der Messstellen mit Wirkstoffen oder Metaboliten (rM/xM) über 0,1 µg/l. Bei 42 Kreisen geht der fehlende Anteil als 0 % ein.</p>
+     </details>
+    </div>
    <div class="rank-filter">
     <div><label><input id="rankOn" type="checkbox"> Gesamtplatz</label>
      <input id="rankFrom" type="number" min="1" max="176" step="1" value="1" aria-label="Gesamtplatz von">
@@ -76,23 +96,23 @@
     <small id="rankHelp" hidden></small>
     <div id="filter-overallRank" hidden></div>
    </div>
+   </details>
+   <details class="no-logic" id="filterLogic" open>
+   <summary><span>Auswertungslogik 2</span> Eigene Filter</summary>
+   <p class="filter-note">Alle gewählten Grenzen müssen erfüllt sein. Die Rangfolge bleibt gleich.</p>
    <div class="no-options"><select id="noPreset" aria-label="Grenzwerte für die Suche">
     ${presetNames.map((name,i)=>'<option value="'+i+'"'+(i===0?' selected':'')+'>'+name+'</option>').join('')}<option value="custom">Eigene Grenzwerte</option>
-   </select><div class="no-actions"><button type="button" id="noAll">Alle ${definitions.length}</button><button type="button" id="noClear">Abwählen</button></div></div>
+   </select><div class="no-actions"><button type="button" id="noAll">Alle ${definitions.length}</button><button type="button" id="noClearOwn">Abwählen</button></div></div>
    <div id="noBasis"></div>
-   <div class="no-area"><label for="noArea">Bezugsfläche für den Anbau</label>
-    <select id="noArea">${bases.map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')}</select>
-   </div>
+   <div class="no-extra-title">Anbau in Wasserschutzgebieten (WSG)</div>
    <div id="noRules"></div><div id="noExtras" hidden></div>
    <div id="noManual"><span>≤ 0 erlaubt nur den Wert 0.</span><button type="button" class="text-btn" id="noZero">Alle Werte auf 0</button></div>
    <small id="noHint">WSG = Wasserschutzgebiet · NSG = Naturschutzgebiet</small>
    <details class="no-info"><summary>Grenzen und Bezugsflächen</summary>
    <ul class="no-summary">
-    <li>Gesamtplatz · feste Rangfolge von 176 Kreisen. Fünf gleich gewichtete Ränge für Acker im WSG (ha), Weizen und Winterroggen am WSG-Acker, PSM-Messstellenanteil, Einkommen pro Kopf und Bevölkerungsdichte. Fehlende PSM-Anteile zählen als 0. Nur vollständig bewerteter Winterweizen im WSG mit JKI-Klasse 1 oder 2. Die übrigen Filter schränken die Liste weiter ein.</li>
-    <li>Bezugsfläche je Kreis. Wasser- oder Naturschutzgebiete umfasst beide Gebietstypen, Überschneidungen nur einmal.</li>
+    <li>Anbau und Fusarien beziehen sich auf Wasserschutzgebiete. Weitere Gebiete unter „Landwirtschaft → Anbau nach Bezugsfläche“.</li>
     <li>Beispiel für das WSG · 200 ha Acker in 500 ha Wasserschutzgebiet ergeben 40 % Ackeranteil an der WSG-Fläche. Bei insgesamt 1.000 ha Ackerland im Kreis liegen 20 % der Ackerfläche im WSG.</li>
     <li>Kulturen beziehen sich auf kartierte Ackerkulturen, Fusarien auf bewerteten Winterweizen. Ohne Bezugsfläche kein Wert.</li>
-    <li>Die Gebietswahl ändert die Quartile der Anbaukriterien. Eigene Grenzwerte bleiben erhalten.</li>
     <li>Weizen + Winterroggen umfasst Winterweizen, Sommerweizen und Winterroggen. Bei zusätzlicher Einzelwahl gelten beide Mindestanteile.</li>
     <li>Winterdinkel und Triticale sind in der DLR-Karte nur gemeinsam erfasst. Keine Aussage über die Backqualität.</li>
     <li>Treffer nur bei Erfüllung aller angehakten Kriterien</li>
@@ -108,11 +128,11 @@
    </ul>
    <table id="noQuartiles"><caption>Grenzen für die jeweilige Auswahl · Deutschland</caption>
     <thead><tr><th scope="col">Kriterium</th><th scope="col">75 %</th><th scope="col">50 %</th><th scope="col">25 %</th></tr></thead><tbody></tbody></table>
-   <dl></dl></details></div>`;
+   <dl></dl></details></details></div>`;
  const rankDownload=document.querySelector('.table-nav .ranking-download').cloneNode(true);
  rankDownload.textContent='Excel ↓';
  rankDownload.setAttribute('aria-label','Rangliste als Excel herunterladen · alle 176 Kreise');
- card.querySelector('.rank-filter > div').append(rankDownload);
+ card.querySelector('#rankActions').append(rankDownload);
  $('county').closest('.map-topic').after(card);
  const keyBox=document.createElement('details');keyBox.className='no-map-key';keyBox.hidden=true;
  keyBox.innerHTML='<summary></summary><div class="key-body"></div>';
@@ -138,7 +158,6 @@
   if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
   if(D.root!=='DE')return;
   chooseRegion('DE');
-  if(basis.id!=='WSG')selectArea('WSG');
   $('showSaved').checked=false;
   search.setRules([...search.chosen().map(key=>({key,remove:true})),top20Rule]);
  }
@@ -223,45 +242,6 @@
   initReference();
   fields=definitions.map(makeField);
  }
- function selectArea(id){
-  basis=bases.find(b=>b.id===id)||bases[0];
-  $('noArea').value=basis.id;
-  mount();
- }
- function changeArea(){
-  const old=fields,oldBasis=basis,all=fields.every(f=>f.check.checked);
-  selectArea($('noArea').value);
-  const changes=[],occupied=new Set(source.map(r=>r.key));
-  for(const f of old){
-   const next=fields.find(n=>n.slot===f.slot)||fields.find(n=>n.key===f.key)||
-    (f.slot==='share'&&basis.id==='EITHER'?fields.find(n=>n.key==='eitherShare'):null);
-   const item=source.find(r=>r.key===f.key);
-   if(item&&next?.key!==f.key)changes.push({key:f.key,remove:true});
-   if(!next||occupied.has(next.key)&&next.key!==f.key||next.key===f.key&&!item&&changes.some(c=>c.key===f.key&&!c.remove))continue;
-   const manual=level===null||f.dir.value!==f.side||C.number(f.val.value)!==C.number(suggest(f.key,f.side));
-   if(manual||f.key===next.key){
-    next.val.value=f.val.value;next.dir.value=f.dir.value;next.updateStepper();
-   }
-   if(item&&next.key!==f.key){
-    next.check.checked=true;
-    changes.push(item.min!==''&&item.max!==''?{...item,key:next.key}:rule(next));
-   }
-  }
-  for(const f of fields){
-   if(!all)continue;
-   if((!occupied.has(f.key)||changes.some(c=>c.key===f.key&&c.remove))&&!changes.some(c=>c.key===f.key&&!c.remove)){f.check.checked=true;changes.push(rule(f))}
-  }
-  // An active, explicitly selected county colour follows the same crop indicator.
-  const key=T.selectedMetric(),slot=Object.keys(oldBasis.keys).find(k=>oldBasis.keys[k]===key);
-  const dest=basis.keys[slot]||(slot==='share'?'none':null);
-  const tone=$('transferMetric');
-  if(slot&&dest&&key!==dest){tone.value=dest;tone.dispatchEvent(new Event('change',{bubbles:true}))}
-  if(changes.length||source.length)search.setRules(changes);
-  else search.update();
-  window.TopicCards?.sync();
- }
- $('noArea').onchange=changeArea;
-
  function rule(f){
   if(!f.check.checked)return {key:f.key,remove:true};
   if(f.dir.value==='gt')return {key:f.key,min:f.val.value,strictMin:true};
@@ -288,7 +268,8 @@
  preset.onchange=choosePreset;
  $('noZero').onclick=()=>{preset.value='custom';choosePreset()};
  $('noAll').onclick=()=>apply(true);
- $('noClear').onclick=()=>search.setRules([...fields.map(f=>({key:f.key,remove:true})),{key:'overallRank',remove:true}]);
+ $('noClear').onclick=()=>search.setRules(search.chosen().map(key=>({key,remove:true})));
+ $('noClearOwn').onclick=()=>search.setRules(fields.map(f=>({key:f.key,remove:true})));
  $('noExtras').onclick=e=>{if(e.target.dataset.extra)TopicCards.reveal(e.target.dataset.extra)};
  let lastReport;
  function sync(rows,report){
@@ -304,7 +285,7 @@
     apply(false,false);return;
    }
   }
-  $('noArea').disabled=preset.disabled=!started;
+  preset.disabled=!started;
   const byKey=new Map(rows.map((r,i)=>[r.key,{r,error:report.errors[i]}]));
   const total=report.all.length,n=report.matching.length,unknown=report.unknown.length;
   const active=rows.length&&report.valid;
@@ -347,17 +328,19 @@
   const ranked=rows.find(r=>r.key==='overallRank');
   rankOn.checked=!!ranked;
   $('rankTop20').disabled=!started;
+  $('rankTop20').textContent=rows.some(r=>r.key!=='overallRank')?'Top 20 bundesweit · Filter ersetzen':'Top 20 bundesweit';
   $('rankFull').hidden=$('rankTable').hidden=$('rankHelp').hidden=!ranked;
   const top20=ranked&&+ranked.min===1&&+ranked.max===20&&rows.length===1&&!D.municipal&&D.root==='DE'&&total===D.counties.length&&n===20;
   $('rankTop20').classList.toggle('is-current',!!top20);
   if(ranked){
    rankFrom.value=ranked.min;rankTo.value=ranked.max;
-   $('rankHelp').textContent=top20?'Gesamtplatz 1–20 · fünf gleich gewichtete Kriterien · Fusarien höchstens mittel.':(D.municipal?'Platz des zugehörigen Kreises. ':'Bundesweit · Fusarien höchstens mittel. ')+(rows.length>1?'Weitere Filter aktiv.':'Gleichstände teilen sich einen Platz.');
+   $('rankHelp').textContent=(D.municipal?'Platz des zugehörigen Kreises. ':'')+(rows.length>1?'Nur Plätze, die auch alle Filter erfüllen.':'Bundesweite Plätze bleiben bei Gebietsauswahl gleich.');
   }
   const others=rows.filter(r=>r.key!=='overallRank'&&!fields.some(f=>f.key===r.key));
   $('noExtras').hidden=!others.length;
   $('noExtras').innerHTML=others.length?'Weitere Filter: '+others.map(r=>'<button class="text-btn" type="button" data-extra="'+esc(r.key)+'">'+esc(T.specs[r.key].title)+' ↗</button>').join(''):'';
-  $('noClear').disabled=!ranked&&!fields.some(f=>f.check.checked);
+  $('noClear').hidden=!rows.length;
+  $('noClearOwn').disabled=!fields.some(f=>f.check.checked);
   chip($('noBasis'),preset.value==='custom'?'':[
    '≥ obere 75 % · ≤ untere 75 %',
    '≥ obere Hälfte · ≤ untere Hälfte',
@@ -376,7 +359,6 @@
  }
  function changeLevel(){
   const old=fields,manual=new Set(old.filter(f=>level===null||f.dir.value!==f.side||C.number(f.val.value)!==C.number(suggest(f.key,f.side))).map(f=>f.key));
-  $('noArea').querySelector('[value="COUNTY"]').textContent=D.municipal?'Gesamte Gemeinde':'Gesamter Kreis';
   const info=card.querySelector('.no-summary');
   if(!info.dataset.original)info.dataset.original=info.innerHTML;
   info.innerHTML=D.municipal?info.dataset.original.replaceAll('je Kreis.','je Gemeinde.').replaceAll('im Kreis','in der Gemeinde').replaceAll('der Kreise','der Gemeinden').replaceAll('Kreiswerte','Gemeindewerte').replaceAll('nur Kreise','nur Gemeinden').replaceAll('auf Kreisebene','auf Gemeindeebene')+'<li>Einkommen behält die bundesweiten Quartile der Kreise.</li>':info.dataset.original;
@@ -393,13 +375,10 @@
  }
  window.NocsPanel={sync,changeLevel,
   profileKeys:()=>[fields.find(f=>f.slot==='hectares')?.key,basis.land,basis.share,basis.keys.breadArable,basis.keys.wheatArable,basis.keys.ryeArable,basis.keys.speltMixArable].filter(Boolean),
-  restoreArea:id=>{
-   const b=bases.find(x=>x.id===id)||bases[0];
-   selectArea(b.id);
-  },
   reset:()=>{
   rankFrom.value=1;rankTo.value=176;level=0;preset.value='0';
-  selectArea('WSG');
+  $('rankLogic').open=$('filterLogic').open=true;
+  mount();
  }};
  search.update();
 })();

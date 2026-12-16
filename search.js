@@ -1,10 +1,10 @@
 'use strict';
 (() => {
 const T=window.Transfer,C=window.RegionSearchCore,specs=T.specs,keys=Object.keys(specs).filter(k=>k!=='none');
-let page=0,storageKey='schutzgebiete-region-search-v1';let rows=[],saved=new Set(),storageOK=true,report=null,dialogMode='results',resultMode='match',sortKey='name',descending=false,previous=[],previousArea='WSG';
+let page=0,storageKey='schutzgebiete-region-search-v1';let rows=[],saved=new Set(),storageOK=true,report=null,dialogMode='results',resultMode='match',sortKey='name',descending=false,previous=[];
 function readSelection(){
- previous=[];saved=new Set();previousArea='WSG';
- try{const old=JSON.parse(localStorage.getItem(storageKey)||'{}');previousArea=old.basis||'WSG';previous=Array.isArray(old.rows)?old.rows.slice(0,keys.length).map(r=>({strictMin:r.strictMin===true&&!r.q,q:['low','midlow','midhigh','high'].includes(r.q)?r.q:'',key:keys.includes(r.key)?r.key:'',min:String(r.min??'').slice(0,30),max:String(r.max??'').slice(0,30)})).filter(r=>r.key):[];saved=new Set(Array.isArray(old.saved)?old.saved.filter(x=>/^(?:county:\d{5}|gemeinde:\d{8})$/.test(x)):[])}catch{storageOK=false}
+ previous=[];saved=new Set();
+ try{const old=JSON.parse(localStorage.getItem(storageKey)||'{}');previous=Array.isArray(old.rows)?old.rows.slice(0,keys.length).map(r=>({strictMin:r.strictMin===true&&!r.q,q:['low','midlow','midhigh','high'].includes(r.q)?r.q:'',key:keys.includes(r.key)?r.key:'',min:String(r.min??'').slice(0,30),max:String(r.max??'').slice(0,30)})).filter(r=>r.key):[];saved=new Set(Array.isArray(old.saved)?old.saved.filter(x=>/^(?:county:\d{5}|gemeinde:\d{8})$/.test(x)):[])}catch{storageOK=false}
 }
 readSelection();
 const ui=document.querySelector('.controls');
@@ -13,7 +13,6 @@ restore.className='text-btn';restore.type='button';restore.hidden=!previous.leng
 restore.textContent='Letzte Filter laden ('+previous.length+')';
 $('showSavedRow').after(restore);
 restore.onclick=()=>{
- window.NocsPanel?.restoreArea(previousArea,previous);
  rows=previous.map(r=>({...r}));rows.forEach(preset);drawRows();refresh();
  window.TopicCards?.reveal(rows[0]?.key);
 };
@@ -22,8 +21,8 @@ document.querySelector('label[for="transferMetric"]').hidden=true;$('transferMet
 document.querySelector('label[for="standortTheme"]').textContent='Standortkarte · visuell prüfen';
 
 function persist(filters=false){
- if(filters){previous=rows.map(r=>({...r}));previousArea=$('noArea')?.value||'WSG'}
- try{localStorage.setItem(storageKey,JSON.stringify({rows:previous,basis:previousArea,saved:[...saved]}))}catch{storageOK=false}
+ if(filters){previous=rows.map(r=>({...r}))}
+ try{localStorage.setItem(storageKey,JSON.stringify({rows:previous,saved:[...saved]}))}catch{storageOK=false}
 }
 const fmt=(n,d=2)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:d}).format(n);
 function name(c){return c.name+' · '+c.kind+(c.ags?' · '+c.parent.name+' · '+c.ags:'')}

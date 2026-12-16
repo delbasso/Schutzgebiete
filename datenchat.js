@@ -39,8 +39,8 @@
   if(k==='overlapHa'||k==='overlapShare')return 'Acker in WSG und NSG · Schnittmenge';
   for(const [code,abbr] of Object.entries(basisNames)){
    if(k===code+'Ha')return 'Ackerfläche im '+abbr;
-   if(k===code+'Share')return 'Anteil des '+(D.municipal?'Gemeindeackers':'Kreisackers')+' im '+abbr;
-   if(k===code+'Land')return 'Ackeranteil an der Fläche von '+abbr;
+   if(k===code+'Share')return 'Anteil der Ackerfläche '+(D.municipal?'der Gemeinde':'des Kreises')+' im '+abbr;
+   if(k===code+'Land')return code==='either'?'Ackeranteil an der Schutzfläche (WSG oder NSG)':'Ackeranteil an der '+abbr+'-Fläche';
   }
   return specs[k].title;
  }
@@ -106,7 +106,7 @@
    return {key:(text.includes('oder')?'either':'overlap')+(/anteil|%|prozent|kreisacker/.test(text)?'Share':'Ha')};
   }
   const area=text.match(/\b(wsg|nsg)\b/)?.[1];
-  if(area&&/acker/.test(text)&&!text.replace(/\b(wsg|nsg|im|in|am|vom|an|mit|der|das|des|dem|die|den|von|als|bezogen|auf|gesamten?|%|prozent|ha|acker|ackeranteil|gemeindeacker|kreisacker|anteil|flache|absolut|absoluter|relativ|prozentual\w*)\b|%/g,'').trim()){
+  if(area&&/acker/.test(text)&&!text.replace(/\b(wsg|nsg|im|in|am|vom|an|mit|der|das|des|dem|die|den|von|als|kreises|gemeinde|bezogen|auf|gesamten?|%|prozent|ha|acker|ackeranteil|gemeindeacker|kreisacker|anteil|flache|absolut|absoluter|relativ|prozentual\w*)\b|%/g,'').trim()){
    if(/ackeranteil|(?:wsg|nsg) flache/.test(text)&&!/\bha\b/.test(text))return {key:area+'Land'};
    return {key:area+(/anteil|%|prozent|kreisacker|gemeindeacker|relativ/.test(text)?'Share':'Ha')};
   }
@@ -238,7 +238,7 @@
   if(D.municipal&&MunicipalData.countyValue(k))return note(box,'„'+title(k)+'“ liegt nur auf Kreisebene vor. Unter „Orientierung“ auf „Land- und Stadtkreise“ wechseln.');
   if(D.root==='BW'&&id&&id!=='state:08')return note(box,'Die aktuelle Landesdatenquelle umfasst nur Baden-Württemberg. Für andere Länder zuerst die Bundesdaten auswählen.');
   const basis=area?basisNames[area]:null;
-  const land=area?(k.endsWith('Share')?'Acker im '+basis+' ÷ gesamtes Ackerland der Region':k.endsWith('Land')?'Acker im '+basis+' ÷ gesamte Schutzgebietsfläche ('+basis+')':'Acker innerhalb der Schutzgebiete ('+basis+') in Hektar'):null;
+  const land=area?(k.endsWith('Share')?'Ackerfläche im '+basis+' ÷ gesamte Ackerfläche '+(D.municipal?'der Gemeinde':'des Kreises'):k.endsWith('Land')?'Acker im '+basis+' ÷ gesamte Schutzgebietsfläche ('+basis+')':'Acker innerhalb der Schutzgebiete ('+basis+') in Hektar'):null;
   const info=land||spec.hint||spec.unit;
   const display=title(k).replace(/ · ha$/,'');
   const label=display+' · '+T.metricYear(k);
@@ -269,7 +269,7 @@
   }
   if(area){
    const choices=el('div','dc-choices');
-   for(const [suffix,caption] of [['Ha','Hektar'],['Share','% des Ackers'],['Land','% der Schutzfläche']]){
+   for(const [suffix,caption] of [['Ha','Hektar'],['Share','% der Ackerfläche'],['Land','% der Schutzfläche']]){
     const target=area+suffix;
     const b=button(caption,()=>submit(caption,{...q,key:target}));b.setAttribute('aria-pressed',String(target===k));b.disabled=target===k;choices.append(b);
    }

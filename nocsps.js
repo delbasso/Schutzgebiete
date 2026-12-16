@@ -14,7 +14,7 @@
   const rows=[];
   const add=(slot,key,name,side,description,unit='%',group='area')=>rows.push([key,name,side,description,unit,slot,group]);
   if(local)add('hectares',basis.id==='EITHER'?'eitherHa':basis.id==='NSG'?'nsgHa':'wsgHa','Acker im '+basis.short,'min','Absolute Ackerfläche in der ausgewählten Schutzkulisse. Überlappungen zählen einmal.','ha');
-  add('land',k.land,'Ackerflächenanteil','min','Ackerfläche geteilt durch die gesamte gewählte Bezugsfläche im Kreis. Grundlage gemäß Auswahl unter Landwirtschaft.');
+  add('land',k.land,local?(united?'Ackeranteil an der Schutzfläche':'Ackeranteil an der '+basis.short+'-Fläche'):'Ackeranteil im Kreis','min','Ackerfläche geteilt durch die gesamte gewählte Bezugsfläche im Kreis. Grundlage gemäß Auswahl unter Landwirtschaft.');
   add('bread',k.breadArable,'Weizen + Winterroggen','min','Winterweizen, Sommerweizen und Winterroggen zusammen am kartierten Acker. Die Mischklasse für Dinkel und Triticale bleibt außen vor.');
   add('wheat',k.wheatArable,'Winterweizen','min','Anteil von Winterweizen an den kartierten Ackerkulturen in der Bezugsfläche (DLR 2025).');
   add('rye',k.ryeArable,'Winterroggen','min','Anteil von Winterroggen an den kartierten Ackerkulturen der Bezugsfläche (DLR 2025).');
@@ -22,8 +22,8 @@
   add('fus',k.fusDensityWheat,'Fusarien stark / sehr stark','max','Anteil am bewerteten Winterweizen in der Bezugsfläche. 0 % lässt auf der bewerteten Fläche nur die Klassen gering und mittel zu. Die Abdeckung steht im Regionenvergleich. JKI-Atlas 1999, Klima und damalige Anbaudichte, Winterweizen laut DLR 2025. Keine aktuelle Prognose.');
   const fixed=(key,name,side,desc,unit='%')=>add(key,key,name,side,desc,unit,'county');
   if(local)fixed('arableShare','Ackerland im Kreis','min','Gesamte Ackerfläche des Kreises geteilt durch die Kreisfläche.');
-  if(local&&!united)add('share',k.share,'Kreisacker im '+basis.short,'min','Anteil des gesamten Ackerlands im Kreis innerhalb der gewählten Schutzgebiete.','%','county');
-  fixed('eitherShare','Kreisacker in NSG oder WSG','min','Ackerfläche in mindestens einem der beiden Schutzgebiete geteilt durch das gesamte Ackerland im Kreis. Gemeinsame Flächen zählen einmal.');
+  if(local&&!united)add('share',k.share,'Anteil der Ackerfläche im '+basis.short,'min','Wie viel Prozent der gesamten Ackerfläche im Kreis liegen im '+basis.short+'?','%','county');
+  fixed('eitherShare','Anteil der Ackerfläche in NSG oder WSG','min','Wie viel Prozent der gesamten Ackerfläche im Kreis liegen in einem Natur- oder Wasserschutzgebiet? Überlappungen zählen einmal.');
   fixed('perHead','Einkommen pro Kopf','min','Durchschnittliches verfügbares Jahreseinkommen je Einwohner im Kreis (2024).','€/Jahr');
   fixed('density','Bevölkerungsdichte','min',D.municipal?'Einwohner je Quadratkilometer in der Gemeinde (2025).':'Einwohner je Quadratkilometer im Kreis (2023).','EW/km²');
   fixed('nitrate','Nitrat im Grundwasser','max','Anteil der kartierten Grundwasserfläche im Kreis in schlechtem Zustand wegen Nitrat. Keine Konzentration am Brunnen.');
@@ -31,7 +31,7 @@
   if(D.municipal){
    for(const r of rows){
     if(MunicipalData.countyValue(r[0])){r[1]+=' · Kreiswert';continue}
-    const adapt=t=>t.replaceAll('Kreisacker','Gemeindeacker').replaceAll('im Kreis','in der Gemeinde').replaceAll('des Kreises','der Gemeinde').replaceAll('die Kreisfläche','die Gemeindefläche');
+    const adapt=t=>t.replaceAll('im Kreis','in der Gemeinde').replaceAll('des Kreises','der Gemeinde').replaceAll('die Kreisfläche','die Gemeindefläche');
     r[1]=adapt(r[1]);r[3]=adapt(r[3]);
    }
   }
@@ -90,7 +90,7 @@
    <ul class="no-summary">
     <li>Gesamtplatz · feste Rangfolge von 176 Kreisen. Fünf gleich gewichtete Ränge für Acker im WSG (ha), Weizen und Winterroggen am WSG-Acker, PSM-Messstellenanteil, Einkommen pro Kopf und Bevölkerungsdichte. Fehlende PSM-Anteile zählen als 0. Nur vollständig bewerteter Winterweizen im WSG mit JKI-Klasse 1 oder 2. Die übrigen Filter schränken die Liste weiter ein.</li>
     <li>Bezugsfläche je Kreis. Wasser- oder Naturschutzgebiete umfasst beide Gebietstypen, Überschneidungen nur einmal.</li>
-    <li>„Ackerflächenanteil“ bezieht sich auf die gewählte Gebietsfläche. „Kreisacker“ bezieht sich auf das gesamte Ackerland im Kreis.</li>
+    <li>Beispiel für das WSG · 200 ha Acker in 500 ha Wasserschutzgebiet ergeben 40 % Ackeranteil an der WSG-Fläche. Bei insgesamt 1.000 ha Ackerland im Kreis liegen 20 % der Ackerfläche im WSG.</li>
     <li>Kulturen beziehen sich auf kartierte Ackerkulturen, Fusarien auf bewerteten Winterweizen. Ohne Bezugsfläche kein Wert.</li>
     <li>Die Gebietswahl ändert die Quartile der Anbaukriterien. Eigene Grenzwerte bleiben erhalten.</li>
     <li>Weizen + Winterroggen umfasst Winterweizen, Sommerweizen und Winterroggen. Bei zusätzlicher Einzelwahl gelten beide Mindestanteile.</li>
@@ -379,7 +379,7 @@
   $('noArea').querySelector('[value="COUNTY"]').textContent=D.municipal?'Gesamte Gemeinde':'Gesamter Kreis';
   const info=card.querySelector('.no-summary');
   if(!info.dataset.original)info.dataset.original=info.innerHTML;
-  info.innerHTML=D.municipal?info.dataset.original.replaceAll('je Kreis.','je Gemeinde.').replaceAll('Kreisacker','Gemeindeacker').replaceAll('im Kreis.','in der Gemeinde.').replaceAll('der Kreise','der Gemeinden').replaceAll('Kreiswerte','Gemeindewerte').replaceAll('nur Kreise','nur Gemeinden').replaceAll('auf Kreisebene','auf Gemeindeebene')+'<li>Einkommen behält die bundesweiten Quartile der Kreise.</li>':info.dataset.original;
+  info.innerHTML=D.municipal?info.dataset.original.replaceAll('je Kreis.','je Gemeinde.').replaceAll('im Kreis','in der Gemeinde').replaceAll('der Kreise','der Gemeinden').replaceAll('Kreiswerte','Gemeindewerte').replaceAll('nur Kreise','nur Gemeinden').replaceAll('auf Kreisebene','auf Gemeindeebene')+'<li>Einkommen behält die bundesweiten Quartile der Kreise.</li>':info.dataset.original;
   reference.clear();mount();
   const updates=[];
   for(const f of fields){

@@ -27,7 +27,7 @@ function persist(filters=false){
 const fmt=(n,d=2)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:d}).format(n);
 function name(c){return c.name+' · '+c.kind+(c.ags?' · '+c.parent.name+' · '+c.ags:'')}
 function val(c,k){const v=T.value(c,k);return v==null||!Number.isFinite(v)?null:v}
-function valueHTML(c,k){const v=val(c,k);return v===null?'<span class="search-missing" title="Keine Daten">–</span>':`<span title="Wert: ${esc(fmt(v,9))}">${fmt(v,['income','farms','middle','upper'].includes(k)?0:2)}</span>`}
+function valueHTML(c,k){const v=val(c,k);return v===null?'<span class="search-missing" title="Keine Daten">–</span>':`<span title="Wert: ${esc(fmt(v,9))}">${fmt(v,['perHead','farms','middle','upper'].includes(k)?0:2)}</span>`}
 function bounds(r){if(r.strictMin)return 'mehr als '+fmt(r.min,9)+(r.max===null?'':' bis einschließlich '+fmt(r.max,9))+' '+specs[r.key].unit;return (r.min!==null&&r.max!==null?fmt(r.min,9)+' bis '+fmt(r.max,9):r.min!==null?'mindestens '+fmt(r.min,9):'höchstens '+fmt(r.max,9))+' '+specs[r.key].unit}
 function ruleText(r){
  if(r.classFilter)return 'Fusariengefährdung · Winterweizen im WSG (JKI 1999) · '+(r.max===0?'höchstens mittel, vollständig bewertet':'stark oder sehr stark auf mindestens einer Teilfläche');

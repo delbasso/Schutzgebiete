@@ -1,0 +1,405 @@
+﻿Jahr;Regionalschlüssel;Gebiet;Bevölkerungsdichte (EW je km²)
+2023;01001;Flensburg, kreisfreie Stadt;1699,8
+2023;01002;Kiel, kreisfreie Stadt;2121,8
+2023;01003;Lübeck, kreisfreie Stadt, Hansestadt;1013,4
+2023;01004;Neumünster, kreisfreie Stadt;1108,9
+2023;01051;Dithmarschen, Kreis;93,5
+2023;01053;Herzogtum Lauenburg, Kreis;162,7
+2023;01054;Nordfriesland, Kreis;81,6
+2023;01055;Ostholstein, Kreis;144,7
+2023;01056;Pinneberg, Kreis;487,4
+2023;01057;Plön, Kreis;120,6
+2023;01058;Rendsburg-Eckernförde, Kreis;126,9
+2023;01059;Schleswig-Flensburg, Kreis;98,9
+2023;01060;Segeberg, Kreis;209,9
+2023;01061;Steinburg, Kreis;125,5
+2023;01062;Stormarn, Kreis;321,3
+2023;02;Hamburg;2452,2
+2023;03101;Braunschweig, kreisfreie Stadt;1315,7
+2023;03102;Salzgitter, kreisfreie Stadt;468,0
+2023;03103;Wolfsburg, kreisfreie Stadt;632,1
+2023;03151;Gifhorn, Landkreis;112,2
+2023;03153;Goslar, Landkreis;132,1
+2023;03154;Helmstedt, Landkreis;134,1
+2023;03155;Northeim, Landkreis;99,6
+2023;03157;Peine, Landkreis;255,3
+2023;03158;Wolfenbüttel, Landkreis;163,7
+2023;03159;Göttingen, Landkreis;187,2
+2023;03241;Region Hannover, Landkreis;495,8
+2023;03251;Diepholz, Landkreis;110,9
+2023;03252;Hameln-Pyrmont, Landkreis;188,8
+2023;03254;Hildesheim, Landkreis;222,1
+2023;03255;Holzminden, Landkreis;95,2
+2023;03256;Nienburg (Weser), Landkreis;86,9
+2023;03257;Schaumburg, Landkreis;232,4
+2023;03351;Celle, Landkreis;111,5
+2023;03352;Cuxhaven, Landkreis;96,8
+2023;03353;Harburg, Landkreis;212,1
+2023;03354;Lüchow-Dannenberg, Landkreis;38,1
+2023;03355;Lüneburg, Landkreis;135,1
+2023;03356;Osterholz, Landkreis;174,3
+2023;03357;Rotenburg (Wümme), Landkreis;79,8
+2023;03358;Heidekreis;75,3
+2023;03359;Stade, Landkreis;163,8
+2023;03360;Uelzen, Landkreis;62,8
+2023;03361;Verden, Landkreis;175,2
+2023;03401;Delmenhorst, kreisfreie Stadt;1309,0
+2023;03402;Emden, kreisfreie Stadt;442,4
+2023;03403;Oldenburg (Oldenburg), kreisfreie Stadt;1709,6
+2023;03404;Osnabrück, kreisfreie Stadt;1383,0
+2023;03405;Wilhelmshaven, kreisfreie Stadt;709,6
+2023;03451;Ammerland, Landkreis;174,2
+2023;03452;Aurich, Landkreis;146,8
+2023;03453;Cloppenburg, Landkreis;124,3
+2023;03454;Emsland, Landkreis;115,9
+2023;03455;Friesland, Landkreis;164,8
+2023;03456;Grafschaft Bentheim, Landkreis;146,9
+2023;03457;Leer, Landkreis;155,8
+2023;03458;Oldenburg, Landkreis;123,9
+2023;03459;Osnabrück, Landkreis;167,9
+2023;03460;Vechta, Landkreis;179,8
+2023;03461;Wesermarsch, Landkreis;108,3
+2023;03462;Wittmund, Landkreis;85,3
+2023;04011;Bremen, kreisfreie Stadt;1836,4
+2023;04012;Bremerhaven, kreisfreie Stadt;1166,8
+2023;05111;Düsseldorf, kreisfreie Stadt;2834,8
+2023;05112;Duisburg, kreisfreie Stadt;2161,1
+2023;05113;Essen, kreisfreie Stadt;2729,3
+2023;05114;Krefeld, kreisfreie Stadt;1672,3
+2023;05116;Mönchengladbach, kreisfreie Stadt;1570,2
+2023;05117;Mülheim an der Ruhr, kreisfreie Stadt;1894,0
+2023;05119;Oberhausen, kreisfreie Stadt;2769,6
+2023;05120;Remscheid, kreisfreie Stadt;1530,6
+2023;05122;Solingen, kreisfreie Stadt;1854,8
+2023;05124;Wuppertal, kreisfreie Stadt;2129,5
+2023;05154;Kleve, Kreis;259,5
+2023;05158;Mettmann, Kreis;1202,7
+2023;05162;Rhein-Kreis Neuss;793,5
+2023;05166;Viersen, Kreis;528,2
+2023;05170;Wesel, Kreis;438,8
+2023;05314;Bonn, kreisfreie Stadt;2280,4
+2023;05315;Köln, kreisfreie Stadt;2529,3
+2023;05316;Leverkusen, kreisfreie Stadt;2128,2
+2023;05334;Städteregion Aachen, Kreis;824,0
+2023;05358;Düren, Kreis;295,8
+2023;05362;Rhein-Erft-Kreis;676,0
+2023;05366;Euskirchen, Kreis;161,6
+2023;05370;Heinsberg, Kreis;417,5
+2023;05374;Oberbergischer Kreis;298,2
+2023;05378;Rheinisch-Bergischer Kreis;648,5
+2023;05382;Rhein-Sieg-Kreis;524,9
+2023;05512;Bottrop, kreisfreie Stadt;1181,9
+2023;05513;Gelsenkirchen, kreisfreie Stadt;2547,0
+2023;05515;Münster, kreisfreie Stadt;1012,5
+2023;05554;Borken, Kreis;267,3
+2023;05558;Coesfeld, Kreis;203,4
+2023;05562;Recklinghausen, Kreis;818,1
+2023;05566;Steinfurt, Kreis;250,6
+2023;05570;Warendorf, Kreis;213,9
+2023;05711;Bielefeld, kreisfreie Stadt;1280,8
+2023;05754;Gütersloh, Kreis;375,2
+2023;05758;Herford, Kreis;565,3
+2023;05762;Höxter, Kreis;115,7
+2023;05766;Lippe, Kreis;278,9
+2023;05770;Minden-Lübbecke, Kreis;278,5
+2023;05774;Paderborn, Kreis;253,1
+2023;05911;Bochum, kreisfreie Stadt;2451,1
+2023;05913;Dortmund, kreisfreie Stadt;2142,2
+2023;05914;Hagen, kreisfreie Stadt;1188,2
+2023;05915;Hamm, kreisfreie Stadt;791,4
+2023;05916;Herne, kreisfreie Stadt;3036,8
+2023;05954;Ennepe-Ruhr-Kreis;769,1
+2023;05958;Hochsauerlandkreis;133,3
+2023;05962;Märkischer Kreis;385,4
+2023;05966;Olpe, Kreis;186,0
+2023;05970;Siegen-Wittgenstein, Kreis;242,2
+2023;05974;Soest, Kreis;226,1
+2023;05978;Unna, Kreis;729,5
+2023;06411;Darmstadt, kreisfreie Stadt, Wissenschaftsstadt;1350,3
+2023;06412;Frankfurt am Main, kreisfreie Stadt;3018,8
+2023;06413;Offenbach am Main, kreisfreie Stadt;2937,7
+2023;06414;Wiesbaden, kreisfreie Stadt, Landeshauptstadt;1408,9
+2023;06431;Bergstraße, Landkreis;381,5
+2023;06432;Darmstadt-Dieburg, Landkreis;458,9
+2023;06433;Groß-Gerau, Landkreis;591,4
+2023;06434;Hochtaunuskreis;499,4
+2023;06436;Main-Taunus-Kreis;1072,2
+2023;06437;Odenwaldkreis;151,0
+2023;06438;Offenbach, Landkreis;1000,9
+2023;06439;Rheingau-Taunus-Kreis;229,3
+2023;06440;Wetteraukreis;282,3
+2023;06531;Gießen, Landkreis;313,8
+2023;06532;Lahn-Dill-Kreis;238,6
+2023;06533;Limburg-Weilburg, Landkreis;236,0
+2023;06534;Marburg-Biedenkopf, Landkreis;192,6
+2023;06535;Vogelsbergkreis;69,6
+2023;06611;Kassel, kreisfreie Stadt, documenta-Stadt;1845,4
+2023;06631;Fulda, Landkreis;161,3
+2023;06632;Hersfeld-Rotenburg, Landkreis;107,5
+2023;06633;Kassel, Landkreis;178,4
+2023;06634;Schwalm-Eder-Kreis;117,2
+2023;06635;Waldeck-Frankenberg, Landkreis;83,9
+2023;06636;Werra-Meißner-Kreis;95,7
+2023;07111;Koblenz, kreisfreie Stadt;1076,9
+2023;07131;Ahrweiler, Landkreis;163,3
+2023;07132;Altenkirchen (Westerwald), Landkreis;205,7
+2023;07133;Bad Kreuznach, Landkreis;190,5
+2023;07134;Birkenfeld, Landkreis;106,4
+2023;07135;Cochem-Zell, Landkreis;88,9
+2023;07137;Mayen-Koblenz, Landkreis;265,2
+2023;07138;Neuwied, Landkreis;300,9
+2023;07140;Rhein-Hunsrück-Kreis;107,3
+2023;07141;Rhein-Lahn-Kreis;160,2
+2023;07143;Westerwaldkreis;209,9
+2023;07211;Trier, kreisfreie Stadt;888,3
+2023;07231;Bernkastel-Wittlich, Landkreis;97,0
+2023;07232;Eifelkreis Bitburg-Prüm;61,9
+2023;07233;Vulkaneifel, Landkreis;65,3
+2023;07235;Trier-Saarburg, Landkreis;135,2
+2023;07311;Frankenthal (Pfalz), kreisfreie Stadt;1096,3
+2023;07312;Kaiserslautern, kreisfreie Stadt;719,9
+2023;07313;Landau in der Pfalz, kreisfreie Stadt;581,2
+2023;07314;Ludwigshafen am Rhein, kreisfreie Stadt;2270,6
+2023;07315;Mainz, kreisfreie Stadt;2290,7
+2023;07316;Neustadt an der Weinstraße, kreisfreie Stadt;450,2
+2023;07317;Pirmasens, kreisfreie Stadt;645,1
+2023;07318;Speyer, kreisfreie Stadt;1167,7
+2023;07319;Worms, kreisfreie Stadt;794,7
+2023;07320;Zweibrücken, kreisfreie Stadt;472,2
+2023;07331;Alzey-Worms, Landkreis;222,4
+2023;07332;Bad Dürkheim, Landkreis;225,7
+2023;07333;Donnersbergkreis;115,8
+2023;07334;Germersheim, Landkreis;284,2
+2023;07335;Kaiserslautern, Landkreis;165,8
+2023;07336;Kusel, Landkreis;121,8
+2023;07337;Südliche Weinstraße, Landkreis;176,8
+2023;07338;Rhein-Pfalz-Kreis;509,9
+2023;07339;Mainz-Bingen, Landkreis;340,7
+2023;07340;Südwestpfalz, Landkreis;94,6
+2023;08111;Stuttgart, Stadtkreis;2957,2
+2023;08115;Böblingen, Landkreis;638,2
+2023;08116;Esslingen, Landkreis;835,9
+2023;08117;Göppingen, Landkreis;403,6
+2023;08118;Ludwigsburg, Landkreis;778,7
+2023;08119;Rems-Murr-Kreis, Landkreis;512,9
+2023;08121;Heilbronn, Stadtkreis;1318,0
+2023;08125;Heilbronn, Landkreis;321,5
+2023;08126;Hohenlohekreis, Landkreis;148,5
+2023;08127;Schwäbisch Hall, Landkreis;135,2
+2023;08128;Main-Tauber-Kreis, Landkreis;102,3
+2023;08135;Heidenheim, Landkreis;215,6
+2023;08136;Ostalbkreis, Landkreis;209,9
+2023;08211;Baden-Baden, Stadtkreis;403,2
+2023;08212;Karlsruhe, Stadtkreis;1777,2
+2023;08215;Karlsruhe, Landkreis;419,7
+2023;08216;Rastatt, Landkreis;313,3
+2023;08221;Heidelberg, Stadtkreis;1425,8
+2023;08222;Mannheim, Stadtkreis;2181,5
+2023;08225;Neckar-Odenwald-Kreis, Landkreis;129,4
+2023;08226;Rhein-Neckar-Kreis, Landkreis;525,5
+2023;08231;Pforzheim, Stadtkreis;1378,6
+2023;08235;Calw, Landkreis;202,2
+2023;08236;Enzkreis, Landkreis;348,5
+2023;08237;Freudenstadt, Landkreis;140,1
+2023;08311;Freiburg im Breisgau, Stadtkreis;1543,6
+2023;08315;Breisgau-Hochschwarzwald, Landkreis;197,3
+2023;08316;Emmendingen, Landkreis;249,3
+2023;08317;Ortenaukreis, Landkreis;238,4
+2023;08325;Rottweil, Landkreis;182,4
+2023;08326;Schwarzwald-Baar-Kreis, Landkreis;208,6
+2023;08327;Tuttlingen, Landkreis;197,4
+2023;08335;Konstanz, Landkreis;356,2
+2023;08336;Lörrach, Landkreis;294,1
+2023;08337;Waldshut, Landkreis;151,9
+2023;08415;Reutlingen, Landkreis;268,5
+2023;08416;Tübingen, Landkreis;448,6
+2023;08417;Zollernalbkreis, Landkreis;210,7
+2023;08421;Ulm, Stadtkreis;1086,9
+2023;08425;Alb-Donau-Kreis, Landkreis;148,5
+2023;08426;Biberach, Landkreis;146,7
+2023;08435;Bodenseekreis, Landkreis;332,8
+2023;08436;Ravensburg, Landkreis;177,5
+2023;08437;Sigmaringen, Landkreis;110,2
+2023;09161;Ingolstadt, kreisfreie Stadt;1046,4
+2023;09162;München, kreisfreie Stadt;4791,5
+2023;09163;Rosenheim, kreisfreie Stadt;1731,7
+2023;09171;Altötting, Landkreis;198,5
+2023;09172;Berchtesgadener Land, Landkreis;125,2
+2023;09173;Bad Tölz-Wolfratshausen, Landkreis;116,9
+2023;09174;Dachau, Landkreis;262,3
+2023;09175;Ebersberg, Landkreis;260,3
+2023;09176;Eichstätt, Landkreis;111,4
+2023;09177;Erding, Landkreis;160,3
+2023;09178;Freising, Landkreis;229,5
+2023;09179;Fürstenfeldbruck, Landkreis;498,9
+2023;09180;Garmisch-Partenkirchen, Landkreis;88,2
+2023;09181;Landsberg am Lech, Landkreis;150,4
+2023;09182;Miesbach, Landkreis;111,7
+2023;09183;Mühldorf a.Inn, Landkreis;150,6
+2023;09184;München, Landkreis;531,1
+2023;09185;Neuburg-Schrobenhausen, Landkreis;133,8
+2023;09186;Pfaffenhofen a.d.Ilm, Landkreis;170,2
+2023;09187;Rosenheim, Landkreis;178,4
+2023;09188;Starnberg, Landkreis;284,9
+2023;09189;Traunstein, Landkreis;112,2
+2023;09190;Weilheim-Schongau, Landkreis;142,9
+2023;09261;Landshut, kreisfreie Stadt;1044,2
+2023;09262;Passau, kreisfreie Stadt;760,4
+2023;09263;Straubing, kreisfreie Stadt;703,1
+2023;09271;Deggendorf, Landkreis;140,7
+2023;09272;Freyung-Grafenau, Landkreis;79,8
+2023;09273;Kelheim, Landkreis;117,9
+2023;09274;Landshut, Landkreis;119,6
+2023;09275;Passau, Landkreis;126,8
+2023;09276;Regen, Landkreis;79,4
+2023;09277;Rottal-Inn, Landkreis;94,0
+2023;09278;Straubing-Bogen, Landkreis;86,0
+2023;09279;Dingolfing-Landau, Landkreis;114,8
+2023;09361;Amberg, kreisfreie Stadt;842,0
+2023;09362;Regensburg, kreisfreie Stadt;1850,9
+2023;09363;Weiden i.d.OPf., kreisfreie Stadt;601,2
+2023;09371;Amberg-Sulzbach, Landkreis;82,9
+2023;09372;Cham, Landkreis;84,0
+2023;09373;Neumarkt i.d.OPf., Landkreis;102,8
+2023;09374;Neustadt a.d.Waldnaab, Landkreis;67,5
+2023;09375;Regensburg, Landkreis;139,3
+2023;09376;Schwandorf, Landkreis;102,0
+2023;09377;Tirschenreuth, Landkreis;66,9
+2023;09461;Bamberg, kreisfreie Stadt;1374,7
+2023;09462;Bayreuth, kreisfreie Stadt;1092,5
+2023;09463;Coburg, kreisfreie Stadt;847,1
+2023;09464;Hof, kreisfreie Stadt;801,2
+2023;09471;Bamberg, Landkreis;126,7
+2023;09472;Bayreuth, Landkreis;81,0
+2023;09473;Coburg, Landkreis;143,1
+2023;09474;Forchheim, Landkreis;180,9
+2023;09475;Hof, Landkreis;103,8
+2023;09476;Kronach, Landkreis;99,8
+2023;09477;Kulmbach, Landkreis;109,0
+2023;09478;Lichtenfels, Landkreis;130,2
+2023;09479;Wunsiedel i.Fichtelgebirge, Landkreis;117,0
+2023;09561;Ansbach, kreisfreie Stadt;397,4
+2023;09562;Erlangen, kreisfreie Stadt;1498,4
+2023;09563;Fürth, kreisfreie Stadt;2079,1
+2023;09564;Nürnberg, kreisfreie Stadt;2824,5
+2023;09565;Schwabach, kreisfreie Stadt;1004,8
+2023;09571;Ansbach, Landkreis;95,0
+2023;09572;Erlangen-Höchstadt, Landkreis;245,5
+2023;09573;Fürth, Landkreis;382,6
+2023;09574;Nürnberger Land, Landkreis;211,6
+2023;09575;Neustadt a.d.Aisch-Bad Windsheim, Landkreis;79,7
+2023;09576;Roth, Landkreis;143,5
+2023;09577;Weißenburg-Gunzenhausen, Landkreis;97,5
+2023;09661;Aschaffenburg, kreisfreie Stadt;1161,8
+2023;09662;Schweinfurt, kreisfreie Stadt;1510,9
+2023;09663;Würzburg, kreisfreie Stadt;1504,1
+2023;09671;Aschaffenburg, Landkreis;244,5
+2023;09672;Bad Kissingen, Landkreis;91,0
+2023;09673;Rhön-Grabfeld, Landkreis;77,7
+2023;09674;Haßberge, Landkreis;87,5
+2023;09675;Kitzingen, Landkreis;133,3
+2023;09676;Miltenberg, Landkreis;177,8
+2023;09677;Main-Spessart, Landkreis;95,2
+2023;09678;Schweinfurt, Landkreis;136,0
+2023;09679;Würzburg, Landkreis;166,1
+2023;09761;Augsburg, kreisfreie Stadt;2035,9
+2023;09762;Kaufbeuren, kreisfreie Stadt;1151,2
+2023;09763;Kempten (Allgäu), kreisfreie Stadt;1041,9
+2023;09764;Memmingen, kreisfreie Stadt;628,3
+2023;09771;Aichach-Friedberg, Landkreis;174,9
+2023;09772;Augsburg, Landkreis;244,3
+2023;09773;Dillingen a.d.Donau, Landkreis;124,3
+2023;09774;Günzburg, Landkreis;170,1
+2023;09775;Neu-Ulm, Landkreis;353,9
+2023;09776;Lindau (Bodensee), Landkreis;254,3
+2023;09777;Ostallgäu, Landkreis;101,2
+2023;09778;Unterallgäu, Landkreis;118,2
+2023;09779;Donau-Ries, Landkreis;105,7
+2023;09780;Oberallgäu, Landkreis;100,4
+2023;10041;Saarbrücken, Regionalverband;808,9
+2023;10042;Merzig-Wadern, Landkreis;196,3
+2023;10043;Neunkirchen, Landkreis;535,1
+2023;10044;Saarlouis, Landkreis;448,7
+2023;10045;Saarpfalz-Kreis;345,4
+2023;10046;St. Wendel, Landkreis;184,8
+2023;11;Berlin;4109,9
+2023;12051;Brandenburg an der Havel, kreisfreie Stadt;321,9
+2023;12052;Cottbus, kreisfreie Stadt;572,3
+2023;12053;Frankfurt (Oder), kreisfreie Stadt;386,0
+2023;12054;Potsdam, kreisfreie Stadt;979,0
+2023;12060;Barnim, Landkreis;130,3
+2023;12061;Dahme-Spreewald, Landkreis;78,1
+2023;12062;Elbe-Elster, Landkreis;52,0
+2023;12063;Havelland, Landkreis;98,3
+2023;12064;Märkisch-Oderland, Landkreis;91,6
+2023;12065;Oberhavel, Landkreis;120,2
+2023;12066;Oberspreewald-Lausitz, Landkreis;88,6
+2023;12067;Oder-Spree, Landkreis;80,0
+2023;12068;Ostprignitz-Ruppin, Landkreis;39,3
+2023;12069;Potsdam-Mittelmark, Landkreis;84,9
+2023;12070;Prignitz, Landkreis;35,6
+2023;12071;Spree-Neiße, Landkreis;66,7
+2023;12072;Teltow-Fläming, Landkreis;84,3
+2023;12073;Uckermark, Landkreis;38,3
+2023;13003;Rostock, kreisfreie Stadt;1130,1
+2023;13004;Schwerin, kreisfreie Stadt;749,7
+2023;13071;Mecklenburgische Seenplatte, Landkreis;45,0
+2023;13072;Landkreis Rostock;63,8
+2023;13073;Vorpommern-Rügen, Landkreis;67,2
+2023;13074;Nordwestmecklenburg, Landkreis;73,9
+2023;13075;Vorpommern-Greifswald, Landkreis;57,3
+2023;13076;Ludwigslust-Parchim, Landkreis;43,9
+2023;14511;Chemnitz, kreisfreie Stadt;1109,1
+2023;14521;Erzgebirgskreis;176,3
+2023;14522;Mittelsachsen, Landkreis;140,7
+2023;14523;Vogtlandkreis;156,5
+2023;14524;Zwickau, Landkreis;326,2
+2023;14612;Dresden, kreisfreie Stadt;1714,0
+2023;14625;Bautzen, Landkreis;123,0
+2023;14626;Görlitz, Landkreis;116,4
+2023;14627;Meißen, Landkreis;165,2
+2023;14628;Sächsische Schweiz-Osterzgebirge, Landkreis;148,2
+2023;14713;Leipzig, kreisfreie Stadt;2041,7
+2023;14729;Leipzig, Landkreis;157,9
+2023;14730;Nordsachsen, Landkreis;99,0
+2023;15001;Dessau-Roßlau, kreisfreie Stadt;309,5
+2023;15002;Halle (Saale), kreisfreie Stadt;1679,2
+2023;15003;Magdeburg, kreisfreie Stadt, Landeshauptstadt;1202,4
+2023;15081;Altmarkkreis Salzwedel;35,1
+2023;15082;Anhalt-Bitterfeld, Landkreis;105,2
+2023;15083;Börde, Landkreis;70,9
+2023;15084;Burgenlandkreis;123,4
+2023;15085;Harz, Landkreis;98,1
+2023;15086;Jerichower Land, Landkreis;55,8
+2023;15087;Mansfeld-Südharz, Landkreis;89,4
+2023;15088;Saalekreis;126,8
+2023;15089;Salzlandkreis;127,2
+2023;15090;Stendal, Landkreis;43,8
+2023;15091;Wittenberg, Landkreis;62,9
+2023;16051;Erfurt, kreisfreie Stadt;813,4
+2023;16052;Gera, kreisfreie Stadt;628,8
+2023;16053;Jena, kreisfreie Stadt;959,1
+2023;16054;Suhl, kreisfreie Stadt;256,4
+2023;16055;Weimar, kreisfreie Stadt;775,8
+2023;16061;Eichsfeld, Landkreis;103,6
+2023;16062;Nordhausen, Landkreis;114,2
+2023;16063;Wartburgkreis;114,0
+2023;16064;Unstrut-Hainich-Kreis;103,5
+2023;16065;Kyffhäuserkreis;69,9
+2023;16066;Schmalkalden-Meiningen, Landkreis;96,8
+2023;16067;Gotha, Landkreis;146,3
+2023;16068;Sömmerda, Landkreis;84,4
+2023;16069;Hildburghausen, Landkreis;64,7
+2023;16070;Ilm-Kreis;132,9
+2023;16071;Weimarer Land, Landkreis;103,0
+2023;16072;Sonneberg, Landkreis;121,4
+2023;16073;Saalfeld-Rudolstadt, Landkreis;100,2
+2023;16074;Saale-Holzland-Kreis;103,1
+2023;16075;Saale-Orla-Kreis;67,6
+2023;16076;Greiz, Landkreis;111,7
+2023;16077;Altenburger Land, Landkreis;154,5
+
+Quelle;Statistische Ämter des Bundes und der Länder, Deutschland, 2026. Regionalatlas Deutschland, AI002-1-5, Stand 27.02.2026.
+Original;https://www.regionalstatistik.de/genesisws/downloader/00/tables/AI002-1-5_00.csv
+Lizenz;Datenlizenz Deutschland – Namensnennung – Version 2.0;https://www.govdata.de/dl-de/by-2-0
+Auszug;Spalten A bis D für Kreise mit verwendbarem Wert im Dashboard. Einrückungen entfernt. Regionalschlüssel als Text importieren.

@@ -1,7 +1,7 @@
 'use strict';
 // A separate atlas keeps the original county geometry, lookups and definitions intact.
 window.MunicipalData=(()=>{
- const inherited=new Set(['overallRank','speltHa','yield5','yield2021','yield2022','yield2023','yield2024','yield2025','income','disposable','perHead','popAvg','farmSize','farms','grain','maize','grainMaize','middle','upper']);
+ const inherited=new Set(['overallRank','speltHa','yield5','yield2021','yield2022','yield2023','yield2024','yield2025','disposable','perHead','popAvg','farmSize','farms','grain','maize','grainMaize','middle','upper']);
  function countyValue(key){return inherited.has(key)||key.startsWith('extra_')}
  function geometry(rings){
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,largest=0,anchor;

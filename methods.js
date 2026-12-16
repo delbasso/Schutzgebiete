@@ -87,7 +87,7 @@
    if(u.includes('vg250-01-01.html'))describe(u,'BKG · Verwaltungsgebiete VG250',u,undefined,'Produktseite');
    if(u.includes('regionalstatistik.de/genesisws/')){
     const code=u.split('/').pop().split('_')[0];
-    const topic={'AI002-1-5':'Bevölkerungsdichte','AI-S-01':'Einkommen je Kopf','41141-02-02-4':'Fruchtarten','41141-01-01-4':'Betriebe und Nutzfläche','41241-01-03-4':'Ernteerträge 2025','12411-01-01-4':'Bevölkerungsstand 2025'}[code];
+    const topic={'AI002-1-5':'Bevölkerungsdichte','41141-02-02-4':'Fruchtarten','41141-01-01-4':'Betriebe und Nutzfläche','41241-01-03-4':'Ernteerträge 2025','12411-01-01-4':'Bevölkerungsstand 2025'}[code];
     if(topic)describe(u,'Regionalstatistik · '+topic+' · '+code,'https://www.regionalstatistik.de/genesis/online/table/'+code,'Tabelle '+code+' (CSV)','Tabelle');
    }
   }
@@ -186,8 +186,7 @@
   county('Ährenfusariose','Atlas 1999','Anteil der Klassen 3 und 4 an der bewerteten Fläche. Klima allein oder mit damaliger Anbaudichte.','Historische Gefährdung durch Fusarium culmorum. Keine aktuelle Befallsprognose.',link('JKI',Fusarium.source),more('Ährenfusariose bei Winterweizen','Flächenkarte','Kreisvergleich'));
   county('Fusariose auf Weizen im WSG','1999 / 2025','Historische Klassen 3 und 4 auf den bewerteten Winterweizenzellen im WSG.','Bezugsfläche und Abdeckung prüfen. Der Prozentwert beschreibt keinen Anteil befallener Ähren.',[link('JKI',Fusarium.source),regional('DLR',0)],more('Winterweizen im Wasserschutzgebiet (WSG)'));
   county('Bevölkerungsdichte','2023','Einwohner je Quadratkilometer im Kreis.','Der separate Bevölkerungsstand bezieht sich auf den 31.12.2025.',[stat('Dichte','density'),regional('Einwohner',12)]);
-  county('Verfügbares Einkommen pro Kopf','2024','Durchschnittliches verfügbares Jahreseinkommen der privaten Haushalte je Einwohner im Kreis.','Gemeinden übernehmen den Kreiswert. Die Bevölkerungsdichte ist ein eigenständiges Kriterium.',regional('VGRdL',11),more('Marktgröße'));
-  county('Einkommen je Kopf · ältere Reihe','2022','Ältere Reihe zum verfügbaren Einkommen pro Person.','Durchschnittswert. Die Zahlungsbereitschaft lässt sich daraus nicht ablesen.',stat('Statistik','income'));
+  county('Verfügbares Einkommen pro Kopf','2024','Verfügbares Jahreseinkommen der privaten Haushalte je Einwohner. VGR der Länder, Reihe 2 Band 3, Blatt 2.4, Spalte AL (2024).','Gemeinden übernehmen den Kreiswert. Die Bevölkerungsdichte ist ein eigenständiges Kriterium.',regional('VGRdL',11),more('Marktgröße'));
   county('Marktgröße','2024','Verfügbares Einkommen pro Kopf mal Jahresbevölkerung vor Rundung.','Gesamteinkommen der privaten Haushalte. Die tatsächliche Nachfrage bleibt offen.',regional('VGRdL',11),more('Marktgröße'));
   county('Mittel- & Oberzentren','2023','Gemeinden mit zentralörtlicher Funktion einschließlich Teilzentren.','Mehrere Gemeinden können gemeinsam ein Zentrum bilden.',stat('INKAR 2025','centres'));
   site('Bodenmerkmale kombinieren','500-m-Raster','Bodenart, Humus und potenzielle Erosion in den BGR-Karten. Nur Rasterzellen mit allen gewählten Klassen werden gezeigt.','Visueller Vergleich. Keine neue Kreisstatistik und keine schlaggenaue Abgrenzung.',[link('Bodenart',STANDORT_DATA.soil.source),link('Humus',STANDORT_DATA.humus.source),link('Erosion',STANDORT_DATA.erosion.source)],'Die Kombination nutzt die drei deckungsgleichen Kartenbilder. Zellen mit fehlender Klassifizierung eines gewählten Merkmals bleiben frei. Die Suchkriterien verwenden eigenständige Kreiswerte.');

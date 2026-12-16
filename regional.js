@@ -153,7 +153,7 @@
   for(const g of [area,crop,harvest,Fusarium.group,site,Farm.group,water,market,'Landwirtschaft im Kreis','Weitere Schutzgebiete','Rangliste',...areaGroups])groups.set(g,[]);
   for(const [key,s] of Object.entries(all)){
    if(key==='none')continue;
-   const g=s.group||(key.startsWith('extra_')?'Weitere Schutzgebiete':['agShare','arableShare','overlapHa','overlapShare'].includes(key)?area:['density','income','middle','upper'].includes(key)?market:'Landwirtschaft im Kreis');
+   const g=s.group||(key.startsWith('extra_')?'Weitere Schutzgebiete':['agShare','arableShare','overlapHa','overlapShare'].includes(key)?area:['density','middle','upper'].includes(key)?market:'Landwirtschaft im Kreis');
    groups.get(g).push(key);
   }
   return groups;

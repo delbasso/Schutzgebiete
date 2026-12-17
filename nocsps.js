@@ -288,10 +288,12 @@
   });
   const size=started&&count?R.data().size:wide?ATLAS_DE.counties.length:176;
   $('rankCondition').hidden=wide;
-  $('rankBasis').textContent='N = '+size+' Kreise'+(ranked&&lastReport.valid&&!D.municipal?' · '+lastReport.matching.length+' angezeigt':'')+(D.municipal?' · Rang des Kreises':'');
-  $('rankBasis').dataset.tip=wide?
+  const national=window.ATLAS_DE?.counties.length;
+  const displayed=ranked&&lastReport.valid&&!D.municipal?' · '+lastReport.matching.length+' angezeigt':'';
+  $('rankBasis').textContent=national?'N = '+national+' · n = '+size+displayed+(D.municipal?' · Kreisrang':''):'';
+  $('rankBasis').dataset.tip='N = alle Kreise und kreisfreien Städte Deutschlands. n = Kreise, die für die gewählte Rangliste berücksichtigt werden können. Bundesland und Rangplätze begrenzen nur die Anzeige. '+(wide?
    'Bundesweit zählen nur Kreise mit Werten für alle gewählten Kriterien. Fehlende Werte sind keine Nullwerte. Ohne Auswahl umfasst die Grundgesamtheit alle Kreise.':
-   'Bundesweite Vergleichsgruppe nach der Fusarien-Vorauswahl.'+(indices.includes(2)?count===1?' Nur Kreise mit PSM-Daten.':' Fehlende PSM-Werte zählen im ursprünglichen Modell als 0 %.':'');
+   'Bundesweite Vergleichsgruppe nach der Fusarien-Vorauswahl.'+(indices.includes(2)?count===1?' Nur Kreise mit PSM-Daten.':' Fehlende PSM-Werte zählen im ursprünglichen Modell als 0 %.':''));
   $('rangeTip').dataset.tip='Plätze 1 bis '+size+' möglich. Gleiche Plätze bleiben zusammen. Gebietsfilter ändern die Bundesränge nicht.';
   $('rankOverlap').hidden=!(wide&&indices.includes(1)&&(indices.includes(6)||indices.includes(7)));
   for(const el of [rankFrom,rankTo]){el.max=size;el.disabled=disabled}

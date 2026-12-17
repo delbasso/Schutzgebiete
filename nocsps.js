@@ -70,9 +70,11 @@
      <button id="rankExtended" type="button" aria-pressed="false">14 Kriterien</button>
     </div>
     <div class="rank-facts">
-     <div class="rank-intro"><span id="rankBasis"></span><button type="button" class="rank-help" id="rankExplanation" aria-label="Vergleichsgruppe und Datengrundlage">?</button></div>
      <table class="rank-weights" aria-label="Kriterien für die Rangliste">
-      <thead><tr><th scope="col"><label><input id="rankAll" type="checkbox" aria-label="Alle Kriterien auswählen oder abwählen">Kriterium</label><button class="rank-help" type="button" aria-label="Zielrichtung der Kriterien" data-tip="↑ Höhere Werte stehen vorn, ↓ niedrigere Werte. Der Haken oben wählt alle Kriterien aus oder ab.">?</button></th><th scope="col">Gewicht <button class="rank-help" type="button" aria-label="Gewichte und Anteile" data-tip="Gewicht 2 zählt doppelt so viel wie 1. Bei 3, 2 und 1 ergeben sich 50 %, 33,33 % und 16,67 %. Der niedrigste gewichtete Durchschnitt der Einzelränge steht vorn.">?</button></th><th scope="col">Anteil</th></tr></thead>
+      <thead><tr><th scope="col"><label data-tip="↑ Höhere Werte stehen vorn, ↓ niedrigere Werte. Der Haken oben wählt alle Kriterien aus oder ab."><input id="rankAll" type="checkbox" aria-label="Alle Kriterien auswählen oder abwählen">Kriterium</label></th>
+       <th scope="col" tabindex="0" data-tip="Gewicht 2 zählt doppelt so viel wie 1. Bei 3, 2 und 1 ergeben sich 50 %, 33,33 % und 16,67 %.">Gewicht</th>
+       <th scope="col" tabindex="0" data-tip="Gewicht geteilt durch die Summe aller aktiven Gewichte. Der niedrigste gewichtete Durchschnitt der Einzelränge steht vorn.">Anteil</th></tr></thead>
+      <tbody id="rankCondition"><tr tabindex="0" data-tip="Alle kartierten Winterweizenflächen im Wasserschutzgebiet müssen vollständig bewertet und höchstens mittel gefährdet sein (JKI 1999). Diese Voraussetzung erhält kein Gewicht."><th scope="row">Fusarienrisiko im WSG<br>höchstens mittel</th><td colspan="2">Ausschlusskriterium</td></tr></tbody>
       <tbody>${R.allKeys.map((key,i)=>`<tr ${i>=5?'hidden':''}>
        <th scope="row"><label data-tip="${esc(T.specs[key].title)} · ${R.allCriteria[i][1]} · ${R.lower(i)?"niedrigere":"höhere"} Werte zuerst. ${esc(T.specs[key].hint||'')}"><input type="checkbox" checked data-rank-key="${key}"><span>${R.arrow(i)} ${R.allLabels[i]}${i===0?" (ha)":""}</span></label></th>
        <td><input data-rank-weight="${key}" aria-label="Gewicht für ${R.allLabels[i]}" aria-describedby="weightError" type="number" value="1" min="0.01" max="999" step="any" inputmode="decimal" title="Relatives Gewicht, z. B. 3, 2 und 1. Zum Ausschließen den Haken entfernen."></td>
@@ -84,11 +86,11 @@
    <small id="weightError" role="alert" hidden>0,01 bis 999 mit höchstens zwei Nachkommastellen. Bis dahin gilt das letzte gültige Gewicht. Zum Ausschließen Haken entfernen.</small>
    <div class="rank-filter">
     <div id="rankRange">
-     <label><input id="rankOn" type="checkbox"> Rangplätze</label>
-     <button type="button" class="rank-help" id="rangeTip" aria-label="Rangplätze auf der Karte">?</button>
+     <span id="rangeTip" tabindex="0">Rangplätze</span>
      <input id="rankFrom" type="number" min="1" max="176" step="1" value="1" aria-label="Von Platz">
      <span>bis</span><input id="rankTo" type="number" min="1" max="176" step="1" value="20" aria-label="Bis Platz">
     </div>
+    <div id="rankBasis" role="status" tabindex="0"></div>
     <div id="rankActions">
      <button type="button" id="rankTable">Tabelle ↗</button>
      <button type="button" id="rankPDF" title="Rangliste mit Karte drucken oder als PDF speichern">PDF-Bericht</button>
@@ -193,7 +195,7 @@
   chip($('fusHelp'),conflict?'Stark gefährdete Flächen sind in der Vorauswahl ausgeschlossen.':mode==='manual'?'Eigene Prozentgrenze unter Landwirtschaft aktiv.':mode==='low'?'Alle Winterweizenflächen im Schutzgebiet bewertet und höchstens mittel gefährdet.':mode==='high'?'Mindestens eine Teilfläche stark oder sehr stark gefährdet.':'');
   syncMap();
  }
- const rankOn=$('rankOn'),rankFrom=$('rankFrom'),rankTo=$('rankTo');
+ const rankFrom=$('rankFrom'),rankTo=$('rankTo');
  // One tooltip for pointer, keyboard focus and touch, outside the scrolling panel.
  const tip=document.createElement('div');
  tip.id='rankTip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
@@ -215,26 +217,25 @@
  card.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!anchor?.contains(e.relatedTarget))hideTip()});
  card.addEventListener('focusin',e=>showTip(e.target.closest('[data-tip]')));
  card.addEventListener('focusout',hideTip);
- card.addEventListener('click',e=>{if(e.target.matches('.rank-help'))showTip(e.target);else hideTip()});
+ card.addEventListener('click',e=>{const el=e.target.closest('[data-tip]');if(el&&!e.target.closest('label'))showTip(el);else hideTip()});
  document.addEventListener('pointerdown',e=>{if(!anchor?.contains(e.target))hideTip()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
  document.addEventListener('scroll',hideTip,true);
  window.addEventListener('resize',hideTip);
  const savedModes=new Map();
  function switchRanking(wide){
-  if(wide===R.extended||!started)return;
+  if(!started)return;
+  if(wide===R.extended){if(R.indices.length)applyRank();return}
   savedModes.set(R.extended,{keys:R.selected,ratios:R.weights});
   const next=savedModes.get(wide)||{keys:wide?R.allKeys:R.keys,ratios:[]};
-  const on=rankOn.checked&&next.keys.length>0;
-  const full=on&&+rankFrom.value===1&&+rankTo.value===+rankTo.max;
+  const on=next.keys.length>0;
+  const full=on&&search.chosen().includes('overallRank')&&+rankFrom.value===1&&+rankTo.value===+rankTo.max;
   R.select(next.keys,next.ratios,wide);
   const size=next.keys.length?R.data().size:0;
   if(!size||!rankFrom.validity.valid||!rankTo.validity.valid||+rankFrom.value>size||+rankFrom.value>+rankTo.value||+rankFrom.value<1){
    rankFrom.value=1;rankTo.value=20;
   }else if(full||+rankTo.value>size)rankTo.value=size;
-  rankOn.checked=on;
-  if(on||search.chosen().includes('overallRank'))applyRank();
-  else search.update();
+  applyRank();
  }
  $('rankBasic').onclick=()=>switchRanking(false);
  $('rankExtended').onclick=()=>switchRanking(true);
@@ -286,16 +287,15 @@
    row.querySelector('[data-weight]').textContent=R.weight(i);
   });
   const size=started&&count?R.data().size:wide?ATLAS_DE.counties.length:176;
-  $('rankBasis').textContent=(D.municipal?'Rang des Kreises · ':'')+(wide?
-   (count?size+' von '+ATLAS_DE.counties.length+' Kreisen · vollständige Daten':'Nur Kreise mit vollständigen Daten'):
-   size+' Kreise · Fusarienrisiko im WSG höchstens mittel');
-  $('rankExplanation').dataset.tip=wide?
-   'Keine feste Vorauswahl nach Fusarien. Bundesweit zählen nur Kreise mit Werten für alle gewählten Kriterien. Fehlende Daten sind keine Nullwerte. Bei Fusarien zählt der Anteil stark oder sehr stark gefährdeter Winterweizenflächen im WSG bei vollständiger Bewertung.':
-   'Vorauswahl für die Rangliste mit fünf Kriterien. Alle kartierten Winterweizenflächen im Wasserschutzgebiet müssen bewertet und höchstens mittel gefährdet sein (JKI 1999).'+(indices.includes(2)?count===1?' Nur Kreise mit PSM-Daten.':' Fehlende PSM-Werte zählen im ursprünglichen Modell als 0 %.':'');
-  $('rangeTip').dataset.tip='Plätze 1 bis '+size+' möglich. Der Haken zeigt die Auswahl auf der Karte. Gleiche Plätze bleiben zusammen. Gebietsfilter ändern die Bundesränge nicht.';
+  $('rankCondition').hidden=wide;
+  $('rankBasis').textContent='N = '+size+' Kreise'+(ranked&&lastReport.valid&&!D.municipal?' · '+lastReport.matching.length+' angezeigt':'')+(D.municipal?' · Rang des Kreises':'');
+  $('rankBasis').dataset.tip=wide?
+   'Bundesweit zählen nur Kreise mit Werten für alle gewählten Kriterien. Fehlende Werte sind keine Nullwerte. Ohne Auswahl umfasst die Grundgesamtheit alle Kreise.':
+   'Bundesweite Vergleichsgruppe nach der Fusarien-Vorauswahl.'+(indices.includes(2)?count===1?' Nur Kreise mit PSM-Daten.':' Fehlende PSM-Werte zählen im ursprünglichen Modell als 0 %.':'');
+  $('rangeTip').dataset.tip='Plätze 1 bis '+size+' möglich. Gleiche Plätze bleiben zusammen. Gebietsfilter ändern die Bundesränge nicht.';
   $('rankOverlap').hidden=!(wide&&indices.includes(1)&&(indices.includes(6)||indices.includes(7)));
   for(const el of [rankFrom,rankTo]){el.max=size;el.disabled=disabled}
-  rankOn.disabled=$('rankTable').disabled=disabled;
+  $('rankTable').disabled=disabled;
   $('rankPDF').hidden=!!D.municipal;
   $('rankPDF').disabled=disabled||!!(ranked&&(!lastReport.valid||!lastReport.matching.length));
   const hints=[];
@@ -309,34 +309,31 @@
   $('rankInfo').hidden=!hints.length;
  }
  function chooseRank(keys,ratios=R.weights){
-  const full=rankOn.checked&&+rankTo.value===+rankTo.max&&+rankFrom.value===1;
+  const full=search.chosen().includes('overallRank')&&+rankTo.value===+rankTo.max&&+rankFrom.value===1;
   R.select(keys,ratios,R.extended);
-  if(!keys.length){rankOn.checked=false;applyRank();return}
+  if(!keys.length){applyRank();return}
   const size=R.data().size;
   if(+rankFrom.value>size||rankFrom.getAttribute('aria-invalid')==='true'){
    rankFrom.value=1;rankTo.value=20;
   }else if(full||+rankTo.value>size)rankTo.value=size;
-  rankOn.checked=true;
   applyRank();
  }
  for(const input of rankInputs)input.onchange=()=>chooseRank(rankInputs.filter(el=>el.checked&&!el.disabled).map(el=>el.dataset.rankKey));
  $('rankAll').onchange=()=>chooseRank($('rankAll').checked?(R.extended?R.allKeys:R.keys):[]);
  function applyRank(){
   const min=rankFrom.valueAsNumber,max=rankTo.valueAsNumber,limit=R.data()?.size||176;
-  const bad=rankOn.checked&&(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>limit||min>max);
+  const bad=R.indices.length>0&&(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>limit||min>max);
   for(const el of [rankFrom,rankTo])el.setAttribute('aria-invalid',String(bad));
   $('rankHelp').hidden=!bad;
   $('rankTable').disabled=bad;
   $('rankPDF').disabled=bad;
   if(bad){$('rankHelp').textContent='Ganze Plätze von 1 bis '+limit+', kleinster Platz zuerst.';return false}
-  search.setRules([{key:'overallRank',min,max,remove:!rankOn.checked}]);
+  search.setRules([{key:'overallRank',min,max,remove:!R.indices.length}]);
   return true;
  }
- rankOn.onchange=applyRank;
- for(const el of [rankFrom,rankTo])el.oninput=()=>{rankOn.checked=true;applyRank()};
+ for(const el of [rankFrom,rankTo])el.oninput=applyRank;
  function withRanking(action){
   
-  rankOn.checked=true;
   if(applyRank())action();
  }
  $('rankTable').onclick=()=>withRanking(search.showRanking);
@@ -557,13 +554,11 @@
     chip(local,selected.name+' · '+result);
    }
   }
-  rankOn.checked=!!ranked;
   if(ranked){rankFrom.value=ranked.min;rankTo.value=ranked.max}
   $('rankHelp').hidden=true;
   for(const el of [rankFrom,rankTo])el.removeAttribute('aria-invalid');
   syncRank(ranked);
   if(!ranked&&+rankTo.value>+rankTo.max){rankFrom.value=1;rankTo.value=20}
-  rankOn.title=D.municipal?'Plätze der zugehörigen Kreise':'Plätze der Rangliste anzeigen';
   const others=rows.filter(r=>r.key!=='overallRank'&&r.key!==fusKey&&!fields.some(f=>f.key===r.key));
   $('noExtras').hidden=!others.length;
   $('noExtras').innerHTML=others.length?'Weitere Filter: '+others.map(r=>'<button class="text-btn" type="button" data-extra="'+esc(r.key)+'">'+esc(T.specs[r.key].title)+' ↗</button>').join(''):'';

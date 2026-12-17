@@ -81,7 +81,7 @@
    if(n.length)list.push(title+' · '+n.join(' / '));
    else if(main)list.push(title+(errors.has(key(k))?' · Namen nicht geladen':layers.has(key(k))?'':' · Namen laden …'));
   }
-  if($('rankOn')?.checked){
+  if(RegionSearch.chosen().includes('overallRank')){
    const item=KreisRang.lookup((c.parent||c).id.slice(-5));
    list.unshift(item?.place?'Platz '+item.place+' · Ø Rang '+item.mean.toLocaleString('de-DE',{maximumFractionDigits:2})+(item.values[2]==null&&KreisRang.indices.includes(2)?' · PSM fehlt, mit 0 gewertet':''):'Ohne Gesamtplatz');
   }

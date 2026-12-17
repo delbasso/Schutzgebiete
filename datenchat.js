@@ -343,7 +343,7 @@
     const str=fmt(v)+' '+unit;
     return i===2&&r.base?str+' ('+r.hits+'/'+r.base+')':str;
    });
-   line((KreisRang.extended?KreisRang.arrow(i)+' ':'')+title,values,picked.map(r=>r.ranks[i]));
+   line(KreisRang.arrow(i)+' '+title,values,picked.map(r=>r.ranks[i]));
   });
   const avg=body.insertRow();avg.className='dc-mean';
   const th=el('th','',KreisRang.uniform?'Rangmittel':'Gewichtetes Rangmittel');th.scope='row';avg.append(th);
@@ -365,12 +365,12 @@
    }
   }
   const details=el('details');details.append(el('summary','','Berechnung & Datengrundlage'));
-  note(details,(KreisRang.extended?'Bei Nitrat und Fusarien sind niedrige Werte vorteilhaft, sonst hohe.':'Je Kriterium erhält der höchste Wert Rang 1.')+' Gleiche Werte teilen sich den mittleren Rang. Jeder Einzelrang zählt entsprechend seinem Gewicht. Das kleinste Rangmittel ergibt Platz 1. Die Rangliste dient der regionalen Partnersuche. Sie sagt nichts über die Eignung einzelner Felder aus.');
-  if(KreisRang.extended)note(details,'Nur Kreise mit allen gewählten Werten. Bei Fusarien zählt der Anteil der stark oder sehr stark gefährdeten Fläche im WSG, bei vollständiger Bewertung.');
-  else note(details,'Voraussetzung für die '+size+' Plätze ist eine vollständig erfasste, höchstens mittlere Fusariengefährdung auf Winterweizen im Wasserschutzgebiet (WSG) nach JKI 1999.');
+  note(details,'Bei Nitrat und Fusarien stehen niedrigere Werte vorn, sonst höhere. Gleiche Werte teilen sich den mittleren Rang. Jeder Einzelrang zählt entsprechend seinem Gewicht. Das kleinste Rangmittel ergibt Platz 1. Die Rangliste dient der regionalen Partnersuche. Sie sagt nichts über die Eignung einzelner Felder aus.');
+  if(KreisRang.selected.includes(KreisRang.fusKey))note(details,'Fusarienrisiko nach JKI 1999 · Anteil stark oder sehr stark gefährdeter Winterweizenfläche im WSG (DLR 2025). Nur vollständig bewertete Kreise. Keine aktuelle Prognose.');
+  if(data.psmMissing)note(details,'Für '+data.psmMissing+' Kreise ohne PSM-Messdaten gilt in der Kombination der Ersatzwert 0 %.');
   note(details,'Acker im WSG · LBM 2021. Getreideanteil · Winter- und Sommerweizen sowie Winterroggen an den kartierten Ackerkulturen im WSG (DLR 2025). Dinkel ist nicht getrennt von Triticale erfasst.');
   note(details,'PSM · Anteil der Grundwassermessstellen mit mindestens einem Einzelwert über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten (FARM 1973–2021). In Klammern stehen auffällige und auswertbare Stellen. Kein Nachweis einer aktuellen Trinkwasserbelastung.');
-  note(details,'Verfügbares Einkommen 2024 · Bevölkerungsdichte 2023. Stand der Rangliste 15.12.2026.');
+  note(details,'Verfügbares Einkommen 2024 · Bevölkerungsdichte 2023. Stand der Rangliste 17.12.2026.');
   box.append(details);
   if(local.length&&local.every(Boolean))box.append(button('Auf Karte markieren',()=>locate(local,q.stamp),'dc-mark'));
   if(!pair)box.append(button('Mit anderem Kreis vergleichen',()=>submit(names[0]+' vergleichen',{rankSlots:[slots[0],[]],stamp:q.stamp}),'dc-suggest'));

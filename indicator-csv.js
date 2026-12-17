@@ -114,17 +114,16 @@
   if(search.rules.some(r=>r.key==='overallRank')){
    const row=r=>KreisRang.lookup((r.c.parent||r.c).id.slice(-5));
    const weights=KreisRang.weights;
-   if(KreisRang.extended){
-    add('Rangliste · Modell',()=>'14 Kriterien · vollständige Daten');
-    add('Rangliste · Kreise mit Rang',()=>KreisRang.data().size);
-    add('Rangliste · Rangmittel',r=>known(row(r)?.mean));
-   }
+   add('Rangliste · Modell',()=>KreisRang.extended?'14 Kriterien · vollständige Daten':'6 Kriterien · kompakt');
+   add('Rangliste · Kreise mit Rang',()=>KreisRang.data().size);
+   add('Rangliste · Rangmittel',r=>known(row(r)?.mean));
+   if(KreisRang.data().psmMissing)add('Rangliste · PSM-Ersatzwert 0 %',r=>row(r)?.place&&row(r)?.values[2]==null?'ja':'');
    for(const i of KreisRang.indices){
-    const label='Rangliste · '+KreisRang.labels[i];
+    const label='Rangliste · '+KreisRang.labels[i]+(KreisRang.allKeys[i]===KreisRang.fusKey?' · stark bis sehr stark (JKI 1999)':'');
     add(label+' ['+KreisRang.criteria[i][1]+']',r=>known(row(r)?.values[i]));
     add(label+' · Einzelrang',r=>known(row(r)?.ranks[i]));
     add(label+' · Gewicht',()=>weights[i]);
-    if(KreisRang.extended)add(label+' · Zielrichtung',()=>KreisRang.lower(i)?'niedrig':'hoch');
+    add(label+' · Zielrichtung',()=>KreisRang.lower(i)?'niedrig':'hoch');
     if(i===2){
      add('Rangliste · auffällige Messstellen',r=>known(row(r)?.hits));
      add('Rangliste · auswertbare Messstellen',r=>known(row(r)?.base));

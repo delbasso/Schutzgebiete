@@ -185,9 +185,10 @@ function criteriaKey(rules){
  });
  const notes=[];
  if(rules.some(r=>r.key==='overallRank')){
-  notes.push(KreisRang.extended?'Bundesweit · '+KreisRang.data().size+' Kreise mit vollständigen Daten':'Bundesweit · Fusarien höchstens mittel (JKI 1999)');
-  if(KreisRang.extended||KreisRang.indices.length<5||!KreisRang.uniform)notes.push(...KreisRang.indices.map(i=>(KreisRang.extended?KreisRang.arrow(i)+' ':'')+KreisRang.labels[i]+' · '+KreisRang.weight(i)));
-  else notes.push(KreisRang.description());
+  const stats=KreisRang.data();
+  notes.push('Bundesweit · '+stats.size+' Kreise');
+  notes.push(...KreisRang.indices.map(i=>KreisRang.arrow(i)+' '+KreisRang.labels[i]+(KreisRang.allKeys[i]===KreisRang.fusKey?' (JKI 1999)':'')+' · '+KreisRang.weight(i)));
+  if(stats.psmMissing)notes.push('PSM · '+stats.psmMissing+' Kreise mit Ersatzwert 0 %');
  }
  if(rules.some(r=>r.classFilter&&r.max===0))notes.push('Gesamte Winterweizenfläche im WSG bewertet');
  if(rules.some(r=>r.key==='farmAPct'))notes.push('rM/xM = relevante bzw. potenziell relevante Metaboliten');

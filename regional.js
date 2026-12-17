@@ -18,7 +18,7 @@
   const get=cat=>rows?.find(r=>r.protection==='WSG'&&r.land_category===cat)?.protected_ha;
   return pct(get('ARABLE'),get('TOTAL'));
  },'Anteil der Wasserschutzfläche im Kreis, der nach gewählter Datengrundlage Ackerland ist.');
- add('Rangliste','overallRank','Gesamtplatz','Platz',[11,26,51,101],'15.12.2026',(s,z,rows,k)=>KreisRang.position(k),'Bundesweiter Platz nach den gewählten Kriterien der aktiven Rangliste. 1 = bester Rang.');
+ add('Rangliste','overallRank','Gesamtplatz','Platz',[11,26,51,101],'17.12.2026',(s,z,rows,k)=>KreisRang.position(k),'Bundesweiter Platz nach den gewählten Kriterien der aktiven Rangliste. 1 = bester Rang.');
  const mapped='DLR-Satellitenkarte 2025. Kleine Flächen können unsichere Anteile ergeben.';
  add(crop,'cropArea','Kartierte Ackerkulturen im WSG · ha','ha',ha,2025,(s,z)=>z[1]?z[1]/100:null,mapped);
  // DLR 2025 cells per area. Winter wheat is already present in the base dataset.

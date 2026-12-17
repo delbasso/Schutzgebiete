@@ -56,14 +56,14 @@ window.RankReport=(()=>{
   td:nth-child(3){white-space:normal}
   table{min-width:650px}
  }
- @media print{body.wide .maps,body.wide .legend{margin:6px 0}body.wide svg{height:170px}body.wide .strip{font-size:12px;margin:6px 0}body.wide td{font-size:11px}body.wide th{max-width:118px}td{padding:4px 5px}td:nth-child(3){white-space:normal}tbody tr{break-inside:avoid}thead{display:table-header-group}footer{break-before:avoid}}
+ @media print{body.wide .maps,body.wide .legend{margin:6px 0}body.wide svg{height:170px}body.wide .strip{font-size:12px;margin:6px 0}body.wide td{font-size:11px;padding:3px 4px}body.wide th{max-width:118px;padding-inline:4px}td{padding:4px 5px}td:nth-child(3){white-space:normal}tbody tr{break-inside:avoid}thead{display:table-header-group}footer{break-before:avoid}}
  `;
  function makeReport(scope,custom,baseline,selection,extra){
   const {indices,weights}=R, dual=!!baseline;
   const original=window.CountyRanking;
   const previous=row=>original[row.c.id.slice(-5)]?.[0]??null;
   const inTop=row=>previous(row)!=null&&previous(row)<=20;
-  const heading=i=>(R.extended?R.arrow(i)+' ':'')+labels[i];
+  const heading=i=>R.arrow(i)+' '+labels[i];
   const label=indices.map(i=>heading(i)+' ('+years[i]+')').join(' · ');
   const ratio=indices.map(i=>weights[i].toLocaleString('de-DE')).join(':');
   const subtitle=indices.map(i=>heading(i)+' '+R.weight(i)).join(' · ');
@@ -95,20 +95,20 @@ window.RankReport=(()=>{
   const key=[['#087c72','Auswahl'],['#ba501b','Auch in der bisherigen Gesamt-Top-20'],['#e2e8e7','Weitere bewertete Kreise'],['#f4f5f3','Ohne Platz']].map(([color,s])=>'<span><i style="background:'+color+'"></i>'+s+'</span>').join('');
   const scopeText=esc(scope)+' · '+range+' bundesweit';
   const notes=extra.length?'<p><b>Zusätzliche Filter</b> &nbsp; '+extra.map(esc).join(' · ')+'</p>':'';
-  const psm=indices.includes(2)?'<p><b>PSM</b> &nbsp; Anteil der Grundwassermessstellen im Kreis mit mindestens einem Befund über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten bis 2021. '+(R.extended||indices.length===1?'Nur Kreise mit Messdaten.':'Für 42 Kreise fehlen PSM-Daten. Für den Rang gilt dort der Ersatzwert 0 %.')+'</p>':'';
+  const psm=indices.includes(2)?'<p><b>PSM</b> &nbsp; Anteil der Grundwassermessstellen im Kreis mit mindestens einem Befund über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten bis 2021. '+(custom.data.psmMissing?'Für '+custom.data.psmMissing+' Kreise ohne PSM-Daten gilt der Ersatzwert 0 %.':'Nur Kreise mit Messdaten.')+'</p>':'';
   const summary=dual?'<b>'+groups[2].rows.length+' gemeinsame Treffer.</b> Gleiche Gewichte im Vergleich mit '+esc(subtitle)+'.':esc(subtitle);
   let result='<section><header><b>NOcsPS</b> Kreisvergleich &nbsp; / &nbsp; '+scopeText+' · '+new Date().toLocaleDateString('de-DE')+'</header><h1>'+(dual?'Wie verändert die Gewichtung die Rangliste?':'Welche Kreise liegen vorn?')+'</h1><p>'+esc(label)+'</p><div class="legend">'+key+'</div><div class="maps">'+cards+'</div><div class="strip">'+summary+'</div>'+notes+
-   '<div class="method"><p><b>'+(R.extended?'14 Kriterien':'5 Kriterien')+'</b> &nbsp; N = '+all.length+' bundesweit · n = '+custom.data.size+' vergleichbare Kreise. '+(R.extended?'Nur vollständige Daten für die gewählten Kriterien. Keine feste Fusariengrenze.':'Vorauswahl nach Fusarienrisiko im WSG, vollständig bewertet und höchstens mittel.')+'</p>'+
-   '<p><b>Berechnung</b> &nbsp; '+(R.extended?'↑ Höhere Werte zuerst, ↓ niedrigere Werte zuerst.':'Je höher der Wert, desto besser der Einzelrang.')+' Rangmittel = Summe der gewichteten Einzelränge geteilt durch die Summe der aktiven Gewichte. Kleinster Wert zuerst. Gleiche Werte teilen sich den mittleren Einzelrang, gleiche Rangmittel denselben Platz. Gebiet und Filter begrenzen die Anzeige.</p>'+psm+
-   '<p><b>Gesamtplatz</b> &nbsp; Basisrangliste vom 15.12.2026 mit je 20 % für Ackerfläche im WSG, Anteil Weizen und Winterroggen am WSG-Acker, PSM-Anteil, Einkommen pro Kopf und Bevölkerungsdichte.</p></div>'+
+   '<div class="method"><p><b>'+(R.extended?'14 Kriterien':'6 Kriterien')+'</b> &nbsp; N = '+all.length+' bundesweit · n = '+custom.data.size+' vergleichbare Kreise. '+(R.selected.includes(R.fusKey)?'Fusarienrisiko nach JKI 1999, nur vollständig bewerteter Winterweizen im WSG. Keine aktuelle Prognose.':'Fusarienrisiko bleibt unberücksichtigt.')+'</p>'+
+   '<p><b>Berechnung</b> &nbsp; ↑ Höhere Werte zuerst, ↓ niedrigere Werte zuerst. Rangmittel = Summe der gewichteten Einzelränge geteilt durch die Summe der aktiven Gewichte. Kleinster Wert zuerst. Gleiche Werte teilen sich den mittleren Einzelrang, gleiche Rangmittel denselben Platz. Gebiet und Filter begrenzen die Anzeige.</p>'+psm+
+   '<p><b>Gesamtplatz</b> &nbsp; Basisrangliste vom 15.12.2026 (176 Kreise, Fusarienrisiko höchstens mittel) mit je 20 % für Ackerfläche im WSG, Anteil Weizen und Winterroggen am WSG-Acker, PSM-Anteil, Einkommen pro Kopf und Bevölkerungsdichte.</p></div>'+
    '<footer><a href="https://delbasso.github.io/Schutzgebiete/#ranglisten">Quellen und Methodik</a> · VG250 und LBM 2021 © BKG (2026), dl-de/by-2-0 · WasserBLIcK/BfG und Länder, DLR CropTypes 2025, CC BY 4.0 · FARM · VGRdL · Regionalatlas · JKI</footer></section>';
   for(const [index,g] of groups.entries()){
    // Keep district and final place on each sheet of a wide ranking.
-   const parts=Math.ceil(indices.length/5);
+   const span=indices.length===6?6:5,parts=Math.ceil(indices.length/span);
    for(let part=0;part<parts;part++){
-   const columns=indices.slice(part*5,part*5+5);
+   const columns=indices.slice(part*span,(part+1)*span);
    const heads=columns.map(i=>'<th>'+heading(i)+'</th>').join('');
-   const partLabel=parts>1?' · Kriterien '+(part*5+1)+'–'+(part*5+columns.length)+' von '+indices.length:'';
+   const partLabel=parts>1?' · Kriterien '+(part*span+1)+'–'+(part*span+columns.length)+' von '+indices.length:'';
    const pageSize=g.rows.length<=22&&indices.length<=3?22:20;
    for(let start=0;start<g.rows.length;start+=pageSize){
     const body=g.rows.slice(start,start+pageSize).map(row=>{
@@ -117,11 +117,11 @@ window.RankReport=(()=>{
      const station=columns.includes(2)?'<td>'+(row.base?row.hits+' / '+row.base:'k. A.')+'</td>':'';
      return '<tr><td>'+row.place+'</td><td>'+display(row)+'</td><td>'+esc(names.get(row.c.state_id)||row.c.state_id)+'</td>'+cells+station+'<td>'+n(row.mean,2)+'</td>'+(other?'<td class="'+(g.other.list.includes(other)?'common':'')+'">'+other.place+'</td>':'')+'<td class="'+(old<=20?'top':'')+'">'+old+'</td></tr>';
     }).join('');
-    result+='<section><h2>'+(index+1)+' · '+esc(g.title)+' · '+count(g.rows)+partLabel+(g.rows.length>pageSize?' · Seite '+(1+start/pageSize)+' von '+Math.ceil(g.rows.length/pageSize):'')+'</h2><p>'+scopeText+' · '+esc(parts>1&&g===groups[dual?1:0]?columns.map(i=>heading(i)+' '+R.weight(i)).join(' · '):g.weightsLabel)+'</p><table><thead><tr><th>Platz</th><th>Kreis oder Stadt</th><th>Land</th>'+heads+(columns.includes(2)?'<th>Messstellen<br>auffällig / gesamt</th>':'')+'<th>Rangmittel</th>'+(dual?'<th>Platz<br>'+(index===1?'gleich':R.extended?'gewichtet':esc(ratio))+'</th>':'')+'<th>Gesamt-<br>platz</th></tr></thead><tbody>'+body+'</tbody></table><footer>NOcsPS · WSG = Wasserschutzgebiet · '+(dual?'Grün in der Vergleichsspalte = in beiden Listen · ':'')+'Orange = bisherige Gesamt-Top-20 mit fünf Kriterien</footer></section>';
+    result+='<section><h2>'+(index+1)+' · '+esc(g.title)+' · '+count(g.rows)+partLabel+(g.rows.length>pageSize?' · Seite '+(1+start/pageSize)+' von '+Math.ceil(g.rows.length/pageSize):'')+'</h2><p>'+scopeText+' · '+esc(parts>1&&g===groups[dual?1:0]?columns.map(i=>heading(i)+' '+R.weight(i)).join(' · '):g.weightsLabel)+'</p><table><thead><tr><th>Platz</th><th>Kreis oder Stadt</th><th>Land</th>'+heads+(columns.includes(2)?'<th>Messstellen<br>auffällig / gesamt</th>':'')+'<th>Rangmittel</th>'+(dual?'<th>Platz<br>'+(index===1?'gleich':'gewichtet')+'</th>':'')+'<th>Gesamt-<br>platz</th></tr></thead><tbody>'+body+'</tbody></table><footer>NOcsPS · WSG = Wasserschutzgebiet · '+(dual?'Grün in der Vergleichsspalte = in beiden Listen · ':'')+'Orange = bisherige Gesamt-Top-20 mit fünf Kriterien</footer></section>';
    }
    }
   }
-  return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>NOcsPS - Kreisvergleich</title><style>'+css+'</style></head><body class="'+(R.extended?'wide':'')+'">'+result+'</body></html>';
+  return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>NOcsPS - Kreisvergleich</title><style>'+css+'</style></head><body class="'+(indices.length>5?'wide':'')+'">'+result+'</body></html>';
  }
  function open(){
   const {scope,rules,valid}=Transfer.exportInfo().search;

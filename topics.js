@@ -47,6 +47,12 @@
  const orientation=card('Orientierung',scope.querySelector('.region-pickers'),$('mapActions'),$('county').closest('fieldset'));
  orientation.id='orientationOptions';
  orientation.parentElement.open=true;
+ const outlines=document.createElement('details');
+ outlines.id='orientationLayers';
+ outlines.innerHTML='<summary>Grenzen und Ortsnamen</summary>';
+ orientation.append(outlines);
+ outlines.append($('county').closest('fieldset'));
+ orientation.append($('showSavedRow'),$('restoreFilters'));
  // Orientation describes the geographic scope, independent of the suitability filters.
  const counters={};
  for(const key of ['stateLines','county','townLines']){
@@ -189,7 +195,7 @@
   const anyPartner=scope.querySelector('[data-partner-group]:checked');
   $('partnerSearch').hidden=!anyPartner;$('partnerList').disabled=!anyPartner;
   for(const {input,copy} of mirrors)copy.checked=input.checked;
-  let any=false;
+  let any=!!deck.querySelector('#filter-overallRank .search-rule');
   for(const block of cards){
    const count=block.querySelectorAll('input[type=checkbox]:checked:not(:disabled),button[aria-pressed=true]:is([data-paint],[data-map-choice]),.search-rule').length;
    const region=block.contains(orientation)&&state.region!==D.root?regionName().split(' (')[0]:'';
@@ -227,7 +233,7 @@
   if(tone.value!=='none')change(tone,'none');
   if(layer.value!=='none')change(layer,'none');
   window.NocsPanel?.reset();SoilMix.reset();RegionSearch.clear();
-  for(const details of deck.querySelectorAll('details'))details.open=details===orientation.parentElement||details.id==='nocsPanel';
+  for(const details of deck.querySelectorAll('details'))details.open=details===orientation.parentElement||details.id==='nocsPanel'||details.id==='rankLogic';
   if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
   if(state.definition!==D.defaultDefinition)change($('definition'),D.defaultDefinition);
   chooseRegion(D.root,true,false);sync();scope.scrollTop=0;

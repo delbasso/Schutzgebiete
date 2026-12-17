@@ -10,7 +10,7 @@ function readSelection(){
 readSelection();
 const ui=document.querySelector('.controls');
 const restore=document.createElement('button');
-restore.className='text-btn';restore.type='button';restore.hidden=!previous.length;
+restore.id='restoreFilters';restore.className='text-btn';restore.type='button';restore.hidden=!previous.length;
 restore.textContent='Letzte Filter laden ('+previous.length+')';
 $('showSavedRow').after(restore);
 restore.onclick=()=>{
@@ -194,10 +194,12 @@ function comparison(){
  return `<div class="search-toolbar"><button data-dialog-mode="results">Zur Ergebnisliste ↗</button><button id="selectionCSV" ${list.length&&report.valid?'':'disabled'}>Indikatoren CSV ↓</button><button id="searchCSV" ${list.length?'':'disabled'}>Vergleich CSV ↓</button></div><p>${list.length} ${D.municipal?(list.length===1?'gemerkte Gemeinde':'gemerkte Gemeinden'):(list.length===1?'gemerkter Kreis':'gemerkte Kreise')} in ${esc(GeoScope.name())}.${outside?` ${outside} weitere liegen außerhalb dieser Ansicht. <button id="savedGermany" class="text-btn">Deutschlandansicht öffnen ↗</button>`:''} </p>${list.length?`<div class="search-table-wrap"><table class="search-comparison"><thead><tr><th scope="col">Kennwert</th>${list.map(({c})=>`<th scope="col"><button data-show-region="${esc(c.id)}">${esc(name(c))}</button><button class="text-btn" data-save-region="${esc(c.id)}" aria-label="${esc(c.name)} aus Merkliste entfernen">Entfernen ×</button></th>`).join('')}</tr></thead><tbody>${report.rules.length?'<tr><th scope="row">Filter</th>'+list.map(x=>'<td>'+statusLabel(x.status)+'</td>').join('')+'</tr>':''}${cols.map(k=>`<tr><th scope="row">${columnLabel(k)}</th>${list.map(({c})=>`<td>${valueHTML(c,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="search-empty">Mit ☆ in der Ergebnisliste speichern.</p>'}`;
 }
 function renderDialog(){
+ $('tableRankPDF').hidden=true;
  $('searchTitle').textContent=dialogMode==='saved'?'Gemerkte Regionen vergleichen':D.municipal?'Gemeindevergleich':'Kreisvergleich';
  if(!report.valid&&dialogMode==='results'){$('searchBody').innerHTML='<p>Unvollständige Filter auf der Karte ergänzen oder entfernen.</p>';return}
  const notes='<details class="table-notes"><summary>Hinweise zum Vergleich</summary><p>'+esc(context())+' · – = keine Daten</p><p>WSG steht für Wasserschutzgebiet. Bei Boden und Erosion auch die Datenabdeckung prüfen. Fehlende Werte bleiben offen. Für die Filter gelten ungerundete Werte.</p><p>Bei „Offene Daten“ fehlt mindestens ein benötigter Wert. Kein bekannter Wert widerspricht den Grenzen.</p><p>'+(storageOK?'Die Merkliste bleibt in diesem Browser gespeichert.':'Die Auswahl bleibt nur in dieser Sitzung erhalten.')+'</p></details>';
  const rankNote=report.rules.some(r=>r.key==='overallRank')?'<p style="font-size:12px;margin:3px 0 6px">Bundesrang · '+esc(KreisRang.description())+(KreisRang.indices.includes(0)?' · LBM 2021':'')+(KreisRang.indices.includes(2)?(KreisRang.indices.length===1?' · nur Kreise mit PSM-Daten':' · fehlende PSM-Werte zählen als 0 %'):'')+'</p>':'';
+ $('tableRankPDF').hidden=!rankNote||D.municipal||dialogMode!=='results'||resultMode!=='match'||!report.matching.length;
  $('searchBody').innerHTML=rankNote+(dialogMode==='saved'?comparison():results())+conditions()+notes;
 }
 function open(mode){dialogMode=mode;report=compute();if(mode==='results'&&!report.valid){toast('Bitte zuerst die Filter vervollständigen.');return}window.AtlasViews.compare()}
@@ -236,7 +238,14 @@ function changeLevel(){
  readSelection();page=0;baseStamp='';dialogMode='results';resultMode='match';
  $('showSaved').checked=false;
 }
-window.RegionSearch={showRanking:()=>{sortKey='overallRank';descending=false;resultMode='match';page=0;open('results')},changeLevel,setRules,showMatches:()=>{resultMode='match';open('results')},update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
+// Evaluate the current search against another set of national ranks without mutating the map.
+function rankSnapshot(data){
+ const v=C.validate(rows,specs);
+ if(!v.valid||D.municipal||!v.rules.some(r=>r.key==='overallRank'))return [];
+ return GeoScope.counties().filter(c=>C.status(v.rules,k=>k==='overallRank'?data.rows.get(c.id)?.place??null:val(c,k))==='match')
+  .map(c=>data.rows.get(c.id)).filter(r=>r?.place).sort((a,b)=>a.place-b.place||a.c.name.localeCompare(b.c.name,'de'));
+}
+window.RegionSearch={rankSnapshot,showRanking:()=>{sortKey='overallRank';descending=false;resultMode='match';page=0;open('results')},changeLevel,setRules,showMatches:()=>{resultMode='match';open('results')},update:refresh,clear:clearFilters,add:addCriterion,chosen:()=>rows.map(r=>r.key),renderTable:()=>{report=compute();renderDialog()},exportLines,exportHeight:()=>Math.max(1600,1570+exportLines().length*22+40)};
 window.addEventListener('atlascontext',refresh);
 drawRows();refresh();
 

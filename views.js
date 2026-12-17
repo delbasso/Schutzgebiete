@@ -70,7 +70,11 @@
  tables.forEach(b=>b.onclick=()=>select(tabs[1],b));
  document.querySelectorAll('[data-home]').forEach(b=>b.onclick=map);
  document.querySelector('.brand').onclick=e=>{e.preventDefault();map()};
- $('editMapFilters').onclick=()=>{map();$('nocsPanel').open=true;$('nocsPanel').scrollIntoView({block:'nearest'})};
+ $('editMapFilters').onclick=()=>{map();$('nocsPanel').open=true;
+  const ranking=RegionSearch.chosen().includes('overallRank');
+  if(ranking){$('rankLogic').open=true;$('rankSettings').open=true}
+  else $('filterLogic').open=true;
+  $(ranking?'rankLogic':'filterLogic').scrollIntoView({block:'start'})};
  $('mapSave').onclick=()=>$('regionSave')?.click();
  $('showProfile').onclick=()=>select(tabs[1],tables[0],true);
  window.addEventListener('atlascontext',refresh);

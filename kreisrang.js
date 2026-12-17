@@ -56,18 +56,19 @@ window.KreisRang=(()=>{
   active=defaults.filter(i=>selected.includes(keys[i]));
   computed=null;
  }
- function data(){
+ function data(equally=false){
   const src=baseline();
   if(!src||original())return src;
-  if(computed)return computed;
+  if(equally&&equal())return data();
+  if(!equally&&computed)return computed;
   // With PSM alone, unmeasured counties do not compete with measured zeroes.
   const onlyPSM=active.length===1&&active[0]===2;
-  const total=sumWeights();
+  const total=equally?active.length:sumWeights();
   const all=src.all.map(r=>{
    if(!r.place)return r;
    if(onlyPSM&&r.values[2]==null)return {...r,place:null,mean:null,ranks:[],reason:'Keine zugeordneten PSM-Messstellen.'};
    const ranks=r.ranks.slice();
-   return {...r,ranks,mean:active.reduce((sum,i)=>sum+ranks[i]*units(weights[i]),0)/total};
+   return {...r,ranks,mean:active.reduce((sum,i)=>sum+ranks[i]*(equally?1:units(weights[i])),0)/total};
   });
   const ranked=all.filter(r=>r.place);
   if(onlyPSM){
@@ -77,8 +78,9 @@ window.KreisRang=(()=>{
   ranked.sort((a,b)=>a.mean-b.mean);
   // Competition places include all ties at the upper cutoff.
   ranked.forEach((r,i)=>{r.place=i&&r.mean===ranked[i-1].mean?ranked[i-1].place:i+1});
-  computed={all,rows:new Map(all.map(r=>[r.c.id,r])),size:ranked.length};
-  return computed;
+  const result={all,rows:new Map(all.map(r=>[r.c.id,r])),size:ranked.length};
+  if(!equally)computed=result;
+  return result;
  }
  function lookup(code){return data()?.rows.get('county:'+code)}
  function position(code){

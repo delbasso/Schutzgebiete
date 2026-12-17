@@ -30,10 +30,8 @@
 #nocsPanel :is(.rank-weights,.rank-screening){width:100%;min-width:0;margin:0;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #nocsPanel :is(.rank-weights,.rank-screening) :is(th,td){position:static;background:none;border:0;border-bottom:1px solid #e1ebe4;font:400 11px/1.25 system-ui;padding:3px 2px;color:#214436;text-align:right;white-space:normal;vertical-align:middle}
 #nocsPanel :is(.rank-weights,.rank-screening) th:first-child{text-align:left}
-#nocsPanel .rank-weights :is(th,td):nth-child(2){text-align:center;width:25px}
 #nocsPanel .rank-weights :is(th,td):last-child{width:50px;white-space:nowrap}
 #nocsPanel :is(.rank-weights,.rank-screening) thead th{font-weight:650;font-size:10.5px}
-#nocsPanel .rank-weights td:nth-child(2){font-weight:650;color:#146343;font-size:14px;line-height:1}
 #nocsPanel #noClear{font-size:10.5px;padding:2px}
 #nocsPanel .no-combined{display:flex;align-items:center;font-size:11px;gap:4px;padding-top:6px}
 #nocsPanel .no-combined input{width:14px;height:14px;flex-shrink:0}
@@ -140,7 +138,6 @@
 #nocsPanel .rank-filter small{font-size:10.5px;color:#405f56}
 #nocsPanel .rank-filter #rankActions{display:grid;grid-template-columns:.87fr 1.24fr 1fr 1.24fr;gap:4px;margin-top:5px}
 #nocsPanel #rankActions :is(button,a){display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 1px;min-width:0;min-height:27px;border:1px solid #aac5b9;border-radius:5px;background:white;color:#17543e;font:600 11px/1.3 system-ui;white-space:nowrap;cursor:pointer;text-decoration:none}
-#nocsPanel #rankActions #rankTable{background:#215840;color:white;border-color:#215840}
 #nocsPanel #rankActions :is(button,a):is(:hover,:focus-visible):not(:disabled){text-decoration:underline;text-underline-offset:2px}
 #nocsPanel #rankActions button:disabled{opacity:.6;cursor:default}
 #topicCards .shortcut.table-jump{display:flex;width:100%;gap:8px;align-items:baseline;justify-content:space-between}
@@ -173,17 +170,11 @@
 #nocsPanel #psmLocal{grid-column:2/-1;font-size:10.5px;font-weight:600;color:#1b5240;padding:2px 0}
 #nocsPanel .psm-rule .no-name span{font-variant-numeric:tabular-nums}
 
-#nocsPanel .rank-tools strong{margin-right:auto}
-#nocsPanel .rank-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:5px 0 1px;font:11px system-ui}
-#nocsPanel .rank-tools button,#nocsPanel [data-only]{display:inline-block;width:auto;min-height:21px;padding:1px 5px;font:600 10.5px system-ui;color:#17543e;background:#f4faf6;border:1px solid #c9ded2;border-radius:4px;cursor:pointer}
-#nocsPanel .rank-tools button:disabled{opacity:.55;cursor:default}
-#nocsPanel .rank-tools button:hover,#nocsPanel [data-only]:hover{background:#dceee4}
 #nocsPanel .rank-weights label{display:flex;align-items:center;gap:5px;margin:0;font:inherit;cursor:pointer}
 #nocsPanel .rank-weights input[type="checkbox"]{width:14px;height:14px;min-height:0;flex:none;margin:0;accent-color:#21654e}
 #nocsPanel .rank-weights tbody :is(td,th){padding-block:2px}
 #nocsPanel .rank-weights tr:has(input:checked){background:#f1f8f4}
 #nocsPanel .rank-weights tr:has(input:checked) [data-weight]{font-weight:650}
-#nocsPanel .rank-weights :is(th,td):nth-child(3){width:53px;text-align:center}
 #nocsPanel .rank-weights [data-rank-weight]{display:block;box-sizing:border-box;width:52px;min-width:0;height:24px;min-height:0;margin:0;padding:1px 2px;border:1px solid #adcbba;border-radius:4px;background:white;font:500 11.5px system-ui;color:#143d30;text-align:right}
 #nocsPanel .rank-weights [data-rank-weight]:disabled{opacity:.55;background:#f3f5f4;border-color:#dbe5e1}
 #nocsPanel .rank-weights [data-rank-weight]:focus{outline:2px solid #368960;outline-offset:0}
@@ -194,28 +185,10 @@
 #nocsPanel .rank-filter #rankActions :is(a,button){font-size:10.5px}
 @media(max-width:365px){#nocsPanel .rank-filter #rankActions{grid-template-columns:1fr 1fr}}
 
-/* Keep the starting view compact, with the two tasks visibly distinct. */
-#topicCards #orientationLayers>summary,#nocsPanel :is(#rankSettings,#rankRange)>summary{
- font:600 11px/1.35 system-ui;color:#245942;cursor:pointer;padding:5px 1px;
-}
-#topicCards #orientationLayers{margin:2px 0 0;border-top:1px solid #e1ebe4}
-#nocsPanel #rankTemplate{display:block;width:100%;margin:6px 0 0;padding:5px 6px;min-height:30px;font:500 11.5px system-ui;color:#143d30}
-#nocsPanel #rankSettings,#nocsPanel #rankRange{padding:0;border:0;margin:0}
-#nocsPanel #rankSettings[open]{margin-bottom:5px}
-#nocsPanel #rankSettings .rank-tools{margin:0 0 4px}
-#nocsPanel #rankRange>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#nocsPanel #rankRange>summary{font-size:10.5px;font-weight:500;padding:5px 0 0}
-#nocsPanel #rankRange[open]>summary{padding-bottom:5px}
-#nocsPanel #rankRange input[type=number]{width:49px}
 #nocsPanel .rank-filter{margin-top:0;padding:6px}
 #nocsPanel .rank-filter #rankActions{display:flex;gap:4px;flex-wrap:wrap;margin:0}
 #nocsPanel .rank-filter #rankActions button{min-height:30px;flex:1 0 auto;padding:4px 6px;font-size:11px}
-#nocsPanel #rankActions #rankTwenty{background:#17583f;color:#fff;border-color:#17583f}
-#nocsPanel #rankActions #rankTable{background:white;color:#17543e;border-color:#aac5b9}
-#nocsPanel #rankActions #rankTwenty[aria-pressed=true]{background:white;color:#17543e;border-color:#aac5b9}
-#nocsPanel #rankActions #rankTwenty[aria-pressed=true]+#rankTable{background:#17583f;color:white;border-color:#17583f}
 #nocsPanel #filterCount{margin-left:auto;font-size:10.5px}
-#nocsPanel #rankFull{font-size:11px;margin-left:auto}
 #nocsPanel #rankInfo{line-height:1.35}
 #nocsPanel #rankActions [hidden]{display:none!important}
 #tablesView #tableRankPDF{margin-left:auto;color:white;background:#185941;border-color:#185941}
@@ -236,3 +209,53 @@
  #rankReportDialog .report-tools{gap:7px;padding:8px 10px}
  #rankReportDialog .report-tools strong{width:100%}
 }
+#nocsPanel #rankModes{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin:6px 0;background:#edf3ee;border-radius:7px}
+#nocsPanel #rankModes button{border:0;background:transparent;color:#275540;border-radius:5px;font:600 12px/1.3 system-ui;min-height:30px;cursor:pointer}
+#nocsPanel #rankModes button[aria-pressed=true]{color:white;background:#185941}
+#nocsPanel #rankModes button[aria-pressed=false]:hover{background:#dceae1}
+#nocsPanel #rankModes button:focus-visible{outline:2px solid #117f73;outline-offset:1px}
+#nocsPanel #rankDirections{font-size:11px;margin:5px 1px}
+
+#topicCards #orientationCard{background:#f4f9fe;border-color:#bdd8ed}
+#topicCards #orientationCard>summary{background:#d8ecfb;color:#184666}
+#topicCards #orientationCard>summary:hover{background:#c9e5fa}
+#topicCards #orientationCard>summary small,#orientationOptions .area-count{background:#e8f4ff;color:#214f70}
+#topicCards #orientationOptions{background:#f4f9fe}
+#topicCards #orientationOptions input{accent-color:#24688c}
+#topicCards #orientationLayers{margin:3px 0 0;border-top:0}
+#topicCards #orientationLayers legend{font:600 11px/1.35 system-ui;color:#254d69;padding:5px 1px 2px}
+#nocsPanel :is(#filterLogic,#rankOverlap,#rankEqual,.rank-weights tr,.no-result)[hidden],#rankTip[hidden]{display:none!important}
+#nocsPanel .rank-intro{display:flex;align-items:center;gap:4px;margin:6px 1px;font:11px/1.4 system-ui;color:#3e5b50}
+#nocsPanel .rank-weights thead label{display:inline-flex;vertical-align:middle}
+#nocsPanel .rank-weights th:nth-child(2){width:78px;text-align:right;white-space:nowrap}
+#nocsPanel .rank-weights [data-rank-weight]{margin-left:auto}
+#nocsPanel .rank-weights td[data-weight]{font:11px/1.3 system-ui;text-align:right;font-variant-numeric:tabular-nums;width:54px}
+#nocsPanel .rank-weights thead th{padding-block:4px}
+#nocsPanel .rank-weights label{align-items:center}
+#nocsPanel #rankEqual{padding:3px 1px;font:600 11px system-ui}
+#nocsPanel .rank-help{display:inline-grid;place-items:center;flex:none;vertical-align:middle;cursor:help;min-height:0;min-width:0;width:16px;height:16px;background:white;border:1px solid #9db8ac;border-radius:50%;font:600 10.5px/1 system-ui;color:#245d47;margin:0;padding:0}
+#nocsPanel .rank-help:is(:focus-visible,:hover){background:#17583f;color:white}
+#rankTip{position:fixed;z-index:5000;pointer-events:none;max-width:min(286px,calc(100vw - 16px));box-sizing:border-box;padding:9px 11px;background:#153e33;color:white;border-radius:6px;box-shadow:0 3px 12px #163c3630;font:12px/1.42 system-ui}
+#nocsPanel .rank-filter{margin-top:4px;background:transparent;padding:0}
+#nocsPanel #rankRange{background:#e9f4ed;padding:5px 2px;margin:0 0 6px;border-radius:4px;font:11px system-ui}
+#nocsPanel #rankRange label{font:600 11.5px system-ui;margin:0}
+#nocsPanel #rangeTip{margin-right:auto}
+#nocsPanel #rankRange input[type=number]{width:52px;height:24px;padding:1px 2px;box-sizing:border-box;font:500 11.5px system-ui}
+#nocsPanel #rankOn{width:14px;height:14px;margin:0;accent-color:#21654e}
+#nocsPanel #rankActions #rankTable{background:#185941;color:white;border-color:#185941}
+@media print{#rankTip{display:none!important}}
+
+#atlasLayout #orientationOptions .region-pickers{grid-template-columns:minmax(0,1fr);gap:4px}
+#atlasLayout #orientationOptions .region-pickers label{display:grid;grid-template-columns:10.65em minmax(0,1fr);align-items:center;gap:4px;line-height:1.2;color:#234965;font-size:10.5px;font-weight:550}
+#atlasLayout #orientationOptions .region-pickers select{width:100%;margin:0;min-width:0;font:500 11.5px system-ui;color:#183a52;border-color:#bdd4e5;overflow:hidden;text-overflow:ellipsis}
+#orientationOptions .region-pickers label>span{min-width:0}
+#orientationOptions #orientationLayers .layer{color:#234965}
+#topicCards #orientationOptions{border-radius:0 0 7px 7px}
+@media(max-width:350px){#atlasLayout #orientationOptions .region-pickers label{font-size:10px;grid-template-columns:10em minmax(0,1fr)}}
+
+#orientationLayers .layer>span{gap:7px}
+#orientationLayers .layer .line,#orientationLayers .label-sample{width:19px;flex:0 0 19px}
+#orientationLayers .layer .line{height:1px;background:#466078}
+#orientationLayers #stateLayer .line{height:2px;background:#1f4257}
+#orientationLayers .label-sample{display:inline-block;font:400 12px/1 system-ui;text-align:center;color:#2e453a}
+#orientationLayers .label-sample.city-sample{font-weight:700;color:#26372f}

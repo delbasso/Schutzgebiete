@@ -185,8 +185,8 @@ function criteriaKey(rules){
  });
  const notes=[];
  if(rules.some(r=>r.key==='overallRank')){
-  notes.push('Bundesweit · Fusarien höchstens mittel (JKI 1999)');
-  if(KreisRang.indices.length<5||!KreisRang.uniform)notes.push(...KreisRang.indices.map(i=>KreisRang.labels[i]+' · '+KreisRang.weight(i)));
+  notes.push(KreisRang.extended?'Bundesweit · '+KreisRang.data().size+' Kreise mit vollständigen Daten':'Bundesweit · Fusarien höchstens mittel (JKI 1999)');
+  if(KreisRang.extended||KreisRang.indices.length<5||!KreisRang.uniform)notes.push(...KreisRang.indices.map(i=>(KreisRang.extended?KreisRang.arrow(i)+' ':'')+KreisRang.labels[i]+' · '+KreisRang.weight(i)));
   else notes.push(KreisRang.description());
  }
  if(rules.some(r=>r.classFilter&&r.max===0))notes.push('Gesamte Winterweizenfläche im WSG bewertet');
@@ -220,7 +220,7 @@ function legendItems(map,tr){
  if(state.region!==D.root)add(regionName(),'#203e32','outline');
  if(map.querySelector('[data-search-saved]'))add('Gemerkt','#9a6018','line','6 4');
  if(map.querySelector('.county-label'))add(D.municipal?'Gemeindenamen':'Kreisnamen','#2e453a','type');
- if(map.querySelector('[data-place]'))add('Städte und Orte','#26372f','dot');
+ if(map.querySelector('[data-place]'))add('Städte und Orte','#26372f','boldtype');
  // Use the rendered markers so zoom, clustering and the partner filter agree with the map.
  const markers=[...map.querySelectorAll('.transfer-point')].map(g=>({
   symbol:g.querySelector('text').textContent,color:g.firstElementChild.getAttribute('fill')
@@ -238,7 +238,7 @@ function legendSymbol({kind,color,symbol}){
  const dash=symbol&&symbol!=='none'?' stroke-dasharray="'+symbol+'"':'';
  if(kind==='line'||kind==='thin')return '<path d="M0 0H26" stroke="'+color+'" stroke-width="'+(kind==='thin'?1.5:3.5)+'"'+dash+'/>';
  if(kind==='dot')return '<circle cx="12" r="5" fill="'+color+'"/>';
- if(kind==='type')return '<text x="0" y="6" font-size="17" font-weight="600">Aa</text>';
+ if(kind==='type'||kind==='boldtype')return '<text x="0" y="6" font-size="17" font-weight="'+(kind==='type'?400:700)+'">Aa</text>';
  if(kind==='point'){
   return '<circle cx="12" r="12" fill="'+color+'"/><text x="12" y="5" text-anchor="middle" fill="white" font-size="14" font-weight="700">'+esc(symbol)+'</text>';
  }

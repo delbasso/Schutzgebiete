@@ -47,12 +47,12 @@
  const orientation=card('Orientierung',scope.querySelector('.region-pickers'),$('mapActions'),$('county').closest('fieldset'));
  orientation.id='orientationOptions';
  orientation.parentElement.open=true;
- const outlines=document.createElement('details');
+ orientation.parentElement.id='orientationCard';
+ const outlines=document.createElement('div');
  outlines.id='orientationLayers';
- outlines.innerHTML='<summary>Grenzen und Ortsnamen</summary>';
  orientation.append(outlines);
  outlines.append($('county').closest('fieldset'));
- orientation.append($('showSavedRow'),$('restoreFilters'));
+ orientation.append($('showSavedRow'));
  // Orientation describes the geographic scope, independent of the suitability filters.
  const counters={};
  for(const key of ['stateLines','county','townLines']){

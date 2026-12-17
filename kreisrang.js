@@ -43,6 +43,42 @@ window.KreisRang=(()=>{
  // Freeze the national comparison group. Only the chosen ranks enter the mean.
  const keys=['wsgHa','breadArable','farmAPct','perHead','density'];
  const labels=['Ackerfläche im WSG','Weizen + Winterroggen im WSG','PSM-Messstellen > 0,1 µg/l','Einkommen pro Kopf','Bevölkerungsdichte'];
+ // The extended model uses the 14 indicators from the former limits panel.
+ const allKeys=[...keys,'wsgLand','wheatArable','ryeArable','speltMixArable','arableShare','wsgShare','eitherShare','nitrate','fusDensityWheat'];
+ const allLabels=[...labels,'Ackeranteil an der WSG-Fläche','Winterweizen im WSG','Winterroggen im WSG','Winterdinkel + Triticale im WSG','Ackeranteil im Kreis','Anteil der Ackerfläche im WSG','Ackeranteil in NSG oder WSG','Nitrat · schlechter Zustand','Fusarienrisiko · stark bis sehr stark'];
+ const allCriteria=[...criteria,...allLabels.slice(keys.length).map(label=>[label,'%',label])];
+ const lower=i=>['nitrate','fusDensityWheat'].includes(allKeys[i]);
+ const arrow=i=>lower(i)?'↓':'↑';
+ let extended=false,extendedSource;
+ function completeRanks(src,equally){
+  if(!extendedSource){
+   const def=window.ATLAS_DE.definitions.lbm;
+   extendedSource=src.all.map(r=>{
+    const values=allKeys.map((key,i)=>i<keys.length?r.values[i]:Transfer.value(r.c,key,'DE',def));
+    // A partial risk assessment cannot be compared to complete coverage.
+    if(Transfer.value(r.c,'fusDensityWheatCover','DE',def)!==100)values[allKeys.indexOf('fusDensityWheat')]=null;
+    return {...r,values};
+   });
+  }
+  const all=extendedSource.map(r=>{
+   const missing=active.filter(i=>!Number.isFinite(r.values[i]));
+   const reason=!active.length?'Keine Kriterien gewählt.':missing.length?'Unvollständige Daten · '+missing.map(i=>allLabels[i]).join(', '):'';
+   return {...r,reason,place:null,mean:null,ranks:[]};
+  });
+  const ranked=all.filter(r=>!r.reason);
+  for(const i of active){
+   ranked.sort((a,b)=>(lower(i)?1:-1)*(a.values[i]-b.values[i]));
+   for(let j=0;j<ranked.length;){
+    let end=j+1;
+    while(end<ranked.length&&ranked[end].values[i]===ranked[j].values[i])end++;
+    for(let k=j;k<end;k++)ranked[k].ranks[i]=(j+1+end)/2;
+    j=end;
+   }
+  }
+  const total=equally?active.length:sumWeights();
+  for(const row of ranked)row.mean=active.reduce((sum,i)=>sum+row.ranks[i]*(equally?1:units(weights[i])),0)/total;
+  return places(all,ranked,equally);
+ }
  const defaults=keys.map((_,i)=>i);
  // Integer hundredths keep ties exact even with decimal weights.
  const units=v=>Math.round(v*100);
@@ -50,10 +86,12 @@ window.KreisRang=(()=>{
  let active=defaults,weights=keys.map(()=>1),computed;
  const sumWeights=()=>active.reduce((sum,i)=>sum+units(weights[i]),0);
  const equal=()=>active.every(i=>weights[i]===weights[active[0]]);
- const original=()=>!active.length||(active.length===keys.length&&equal());
- function select(selected=keys,ratios=[]){
-  weights=keys.map((_,i)=>validWeight(ratios?.[i])?ratios[i]:1);
-  active=defaults.filter(i=>selected.includes(keys[i]));
+ const original=()=>!extended&&(!active.length||(active.length===keys.length&&equal()));
+ function select(selected=keys,ratios=[],wide=false){
+  extended=wide;
+  const pool=extended?allKeys:keys;
+  weights=pool.map((_,i)=>validWeight(ratios?.[i])?ratios[i]:1);
+  active=pool.map((_,i)=>i).filter(i=>selected.includes(allKeys[i]));
   computed=null;
  }
  function data(equally=false){
@@ -61,6 +99,7 @@ window.KreisRang=(()=>{
   if(!src||original())return src;
   if(equally&&equal())return data();
   if(!equally&&computed)return computed;
+  if(extended)return completeRanks(src,equally);
   // With PSM alone, unmeasured counties do not compete with measured zeroes.
   const onlyPSM=active.length===1&&active[0]===2;
   const total=equally?active.length:sumWeights();
@@ -75,6 +114,9 @@ window.KreisRang=(()=>{
    const zeroes=ranked.filter(r=>r.values[2]===0);
    for(const r of zeroes)r.mean=r.ranks[2]=ranked.length-(zeroes.length-1)/2;
   }
+  return places(all,ranked,equally);
+ }
+ function places(all,ranked,equally){
   ranked.sort((a,b)=>a.mean-b.mean);
   // Competition places include all ties at the upper cutoff.
   ranked.forEach((r,i)=>{r.place=i&&r.mean===ranked[i-1].mean?ranked[i-1].place:i+1});
@@ -88,6 +130,7 @@ window.KreisRang=(()=>{
   return lookup(code)?.place??null;
  }
  function description(){
+  if(extended)return active.length?'Erweitert · '+data().size+' Kreise mit vollständigen Daten · '+active.map(i=>allLabels[i]+' '+arrow(i)+' '+weight(i)).join(' · '):'Keine Kriterien gewählt';
   if(original())return 'Alle fünf Kriterien · je 20 %';
   if(!equal())return active.map(i=>labels[i]+' ('+weight(i)+')').join(' · ');
   const share=active.length===1?'100 %':'je '+weight(active[0]);
@@ -102,7 +145,8 @@ window.KreisRang=(()=>{
   const [a,b]=rows;
   const topic=['bei der Ackerfläche im WSG','beim Anteil von Weizen und Winterroggen','beim Anteil auffälliger PSM-Messstellen','beim Einkommen pro Kopf','bei der Bevölkerungsdichte'];
   if(!active.length||!a.place||b&&!b.place)return '';
-  if(active.length===1)return labels[active[0]]+' · höchster Wert auf Platz 1.';
+  if(active.length===1)return allLabels[active[0]]+' · '+(lower(active[0])?'niedrigster':'höchster')+' Wert auf Platz 1.';
+  topic.push(...allLabels.slice(5).map(label=>'beim Kriterium „'+label+'“'));
   if(b){
    const gaps=a.ranks.map((v,i)=>v-b.ranks[i]);
    const [first,second]=a.place<b.place?[a,b]:[b,a];
@@ -124,7 +168,8 @@ window.KreisRang=(()=>{
   const describe=({i,v})=>topic[i]+' (Rang '+fmt(v)+')';
   return [pattern,'Am besten schneidet '+a.label+' '+describe(sorted[0])+' ab, am schwächsten '+describe(sorted.at(-1))+'.'].filter(Boolean).join(' ');
  }
- return {criteria,data,summary,keys,labels,select,position,lookup,description,weight,
+ return {get criteria(){return extended?allCriteria:criteria},data,summary,keys,allKeys,allLabels,allCriteria,arrow,lower,
+  get extended(){return extended},get labels(){return extended?allLabels:labels},select,position,lookup,description,weight,
   validWeight,get weights(){return weights.slice()},get uniform(){return equal()},
-  get selected(){return active.map(i=>keys[i])},get indices(){return active.slice()}};
+  get selected(){return active.map(i=>allKeys[i])},get indices(){return active.slice()}};
 })();

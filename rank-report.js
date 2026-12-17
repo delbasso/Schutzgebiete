@@ -9,8 +9,8 @@ window.RankReport=(()=>{
  const frame=box.querySelector('iframe'),compare=$('reportCompare'),print=$('reportPrint');
  const n=(v,d=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
  const rank=v=>n(v,v%1?1:0);
- const labels=['Acker im WSG','Weizen + Winterroggen im WSG','PSM-Anteil','Einkommen pro Kopf','Dichte'];
- const years=[2021,2025,'bis 2021',2024,2023];
+ const labels=['Acker im WSG','Weizen + Winterroggen im WSG','PSM-Anteil','Einkommen pro Kopf','Dichte','Ackeranteil an WSG-Fläche','Winterweizen im WSG','Winterroggen im WSG','Winterdinkel + Triticale im WSG','Ackeranteil im Kreis','Acker im WSG / Acker gesamt','Acker in NSG oder WSG / Acker gesamt','Nitrat · schlechter Zustand','Fusarien · stark bis sehr stark im WSG'];
+ const years=[2021,2025,'bis 2021',2024,2023,2021,2025,2025,2025,2021,2021,2021,'WRRL 2022–27','JKI 1999, DLR 2025'];
  const units=[' ha',' %',' %',' €',' EW/km²'];
  function display(row){
   const c=row.c;
@@ -56,14 +56,17 @@ window.RankReport=(()=>{
   td:nth-child(3){white-space:normal}
   table{min-width:650px}
  }
- @media print{td{padding:4px 5px}td:nth-child(3){white-space:normal}tbody tr{break-inside:avoid}thead{display:table-header-group}footer{break-before:avoid}}
+ @media print{body.wide .maps,body.wide .legend{margin:6px 0}body.wide svg{height:170px}body.wide .strip{font-size:12px;margin:6px 0}body.wide td{font-size:11px}body.wide th{max-width:118px}td{padding:4px 5px}td:nth-child(3){white-space:normal}tbody tr{break-inside:avoid}thead{display:table-header-group}footer{break-before:avoid}}
  `;
  function makeReport(scope,custom,baseline,selection,extra){
   const {indices,weights}=R, dual=!!baseline;
   const original=window.CountyRanking;
-  const label=indices.map(i=>labels[i]+' ('+years[i]+')').join(' · ');
+  const previous=row=>original[row.c.id.slice(-5)]?.[0]??null;
+  const inTop=row=>previous(row)!=null&&previous(row)<=20;
+  const heading=i=>(R.extended?R.arrow(i)+' ':'')+labels[i];
+  const label=indices.map(i=>heading(i)+' ('+years[i]+')').join(' · ');
   const ratio=indices.map(i=>weights[i].toLocaleString('de-DE')).join(':');
-  const subtitle=indices.map(i=>labels[i]+' '+R.weight(i)).join(' · ');
+  const subtitle=indices.map(i=>heading(i)+' '+R.weight(i)).join(' · ');
   const equal=indices.length===1?'Einzelkriterium':'Gleiche Gewichte';
   const current=R.uniform?equal:'Gewichtung '+ratio;
   const count=group=>group.length+(group.length===1?' Kreis':' Kreise');
@@ -79,7 +82,7 @@ window.RankReport=(()=>{
   const bounds=ATLAS_DE.bounds.join(' ');
   function map(g,i){
    const areas=all.map((r,j)=>{
-    const fill=g.ids.has(r.c.id)?original[r.c.id.slice(-5)][0]<=20?'#ba501b':'#087c72':r.place?'#e2e8e7':'#f4f5f3';
+    const fill=g.ids.has(r.c.id)?inTop(r)?'#ba501b':'#087c72':r.place?'#e2e8e7':'#f4f5f3';
     return '<use href="#c'+j+'" fill="'+fill+'"/>';
    }).join('');
    return '<svg viewBox="'+bounds+'" fill-rule="evenodd" stroke="white" stroke-width=".65">'+(i===0?'<defs>'+shapes+'</defs>':'')+areas+'</svg>';
@@ -87,32 +90,38 @@ window.RankReport=(()=>{
   const cards=groups.map((g,i)=>{
    const first=g.rows[0];
    const lead=i===2?'Gemeinsame Auswahl':first?'Platz '+first.place+' &nbsp; <strong>'+display(first)+'</strong>':'Keine Treffer';
-   return '<article><b>'+esc(g.title)+'</b>'+map(g,i)+'<div class="lead">'+lead+'</div><p>'+count(g.rows)+' · '+g.rows.filter(r=>original[r.c.id.slice(-5)][0]<=20).length+' in der bisherigen Gesamt-Top-20</p></article>';
+   return '<article><b>'+esc(g.title)+'</b>'+map(g,i)+'<div class="lead">'+lead+'</div><p>'+count(g.rows)+' · '+g.rows.filter(r=>inTop(r)).length+' in der bisherigen Gesamt-Top-20</p></article>';
   }).join('');
   const key=[['#087c72','Auswahl'],['#ba501b','Auch in der bisherigen Gesamt-Top-20'],['#e2e8e7','Weitere bewertete Kreise'],['#f4f5f3','Ohne Platz']].map(([color,s])=>'<span><i style="background:'+color+'"></i>'+s+'</span>').join('');
   const scopeText=esc(scope)+' · '+range+' bundesweit';
   const notes=extra.length?'<p><b>Zusätzliche Filter</b> &nbsp; '+extra.map(esc).join(' · ')+'</p>':'';
-  const psm=indices.includes(2)?'<p><b>PSM</b> &nbsp; Anteil der Grundwassermessstellen im Kreis mit mindestens einem Befund über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten bis 2021. '+(indices.length===1?'Nur Kreise mit Messdaten.':'Für 42 Kreise fehlen PSM-Daten. Für den Rang gilt dort der Ersatzwert 0 %.')+'</p>':'';
+  const psm=indices.includes(2)?'<p><b>PSM</b> &nbsp; Anteil der Grundwassermessstellen im Kreis mit mindestens einem Befund über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten bis 2021. '+(R.extended||indices.length===1?'Nur Kreise mit Messdaten.':'Für 42 Kreise fehlen PSM-Daten. Für den Rang gilt dort der Ersatzwert 0 %.')+'</p>':'';
   const summary=dual?'<b>'+groups[2].rows.length+' gemeinsame Treffer.</b> Gleiche Gewichte im Vergleich mit '+esc(subtitle)+'.':esc(subtitle);
   let result='<section><header><b>NOcsPS</b> Kreisvergleich &nbsp; / &nbsp; '+scopeText+' · '+new Date().toLocaleDateString('de-DE')+'</header><h1>'+(dual?'Wie verändert die Gewichtung die Rangliste?':'Welche Kreise liegen vorn?')+'</h1><p>'+esc(label)+'</p><div class="legend">'+key+'</div><div class="maps">'+cards+'</div><div class="strip">'+summary+'</div>'+notes+
-   '<div class="method"><p><b>Vorauswahl</b> &nbsp; '+custom.data.size+' Kreise und Städte mit kartiertem Winterweizen im Wasserschutzgebiet (WSG) und vollständig bewerteter, höchstens mittlerer Fusariengefährdung.</p>'+
-   '<p><b>Berechnung</b> &nbsp; Je höher der Wert, desto besser der Einzelrang. Die gewichtete Summe der Ränge geteilt durch die Summe der Gewichte ergibt das Rangmittel. Das kleinste Rangmittel gewinnt. Gleichstände bleiben enthalten. Gebiet und Filter begrenzen die Anzeige.</p>'+psm+
+   '<div class="method"><p><b>Vorauswahl</b> &nbsp; '+custom.data.size+(R.extended?' von 401 Kreisen mit vollständigen Daten für die Auswahl. Keine feste Fusariengrenze.':' Kreise und Städte mit kartiertem Winterweizen im Wasserschutzgebiet (WSG) und vollständig bewerteter, höchstens mittlerer Fusariengefährdung.')+'</p>'+
+   '<p><b>Berechnung</b> &nbsp; '+(R.extended?'↑ Höhere Werte zuerst, ↓ niedrigere Werte zuerst.':'Je höher der Wert, desto besser der Einzelrang.')+' Die gewichtete Summe der Ränge geteilt durch die Summe der Gewichte ergibt das Rangmittel. Das kleinste Rangmittel gewinnt. Gleichstände bleiben enthalten. Gebiet und Filter begrenzen die Anzeige.</p>'+psm+
    '<p><b>Gesamtplatz</b> &nbsp; Ursprüngliche Rangliste mit fünf gleich gewichteten Kriterien vom 15.12.2026. Ackerfläche in ha, Getreideanteil am kartierten Acker im WSG, Einkommen je Einwohner und Jahr, Dichte in Einwohnern je km².</p></div>'+
    '<footer><a href="https://delbasso.github.io/Schutzgebiete/#quellen">Quellen und Methodik</a> · VG250 und LBM 2021 © BKG (2026), dl-de/by-2-0 · WasserBLIcK/BfG und Länder, DLR CropTypes 2025, CC BY 4.0 · FARM · VGRdL · Regionalatlas · JKI</footer></section>';
   for(const [index,g] of groups.entries()){
-   const heads=indices.map(i=>'<th>'+labels[i]+'</th>').join('');
+   // Keep district and final place on each sheet of a wide ranking.
+   const parts=Math.ceil(indices.length/5);
+   for(let part=0;part<parts;part++){
+   const columns=indices.slice(part*5,part*5+5);
+   const heads=columns.map(i=>'<th>'+heading(i)+'</th>').join('');
+   const partLabel=parts>1?' · Kriterien '+(part*5+1)+'–'+(part*5+columns.length)+' von '+indices.length:'';
    const pageSize=g.rows.length<=22&&indices.length<=3?22:20;
    for(let start=0;start<g.rows.length;start+=pageSize){
     const body=g.rows.slice(start,start+pageSize).map(row=>{
-     const other=g.other?.data.rows.get(row.c.id),old=original[row.c.id.slice(-5)][0];
-     const cells=indices.map(i=>'<td>'+(row.values[i]==null?'k. A.':n(row.values[i],[1,2,2,0,1][i])+units[i])+'</td>').join('');
-     const station=indices.includes(2)?'<td>'+(row.base?row.hits+' / '+row.base:'k. A.')+'</td>':'';
+     const other=g.other?.data.rows.get(row.c.id),old=previous(row)??'–';
+     const cells=columns.map(i=>'<td>'+(row.values[i]==null?'k. A.':n(row.values[i],[1,2,2,0,1][i]??2)+(units[i]??' %'))+'</td>').join('');
+     const station=columns.includes(2)?'<td>'+(row.base?row.hits+' / '+row.base:'k. A.')+'</td>':'';
      return '<tr><td>'+row.place+'</td><td>'+display(row)+'</td><td>'+esc(names.get(row.c.state_id)||row.c.state_id)+'</td>'+cells+station+'<td>'+n(row.mean,2)+'</td>'+(other?'<td class="'+(g.other.list.includes(other)?'common':'')+'">'+other.place+'</td>':'')+'<td class="'+(old<=20?'top':'')+'">'+old+'</td></tr>';
     }).join('');
-    result+='<section><h2>'+(index+1)+' · '+esc(g.title)+' · '+count(g.rows)+(g.rows.length>pageSize?' · Seite '+(1+start/pageSize)+' von '+Math.ceil(g.rows.length/pageSize):'')+'</h2><p>'+scopeText+' · '+esc(g.weightsLabel)+'</p><table><thead><tr><th>Platz</th><th>Kreis oder Stadt</th><th>Land</th>'+heads+(indices.includes(2)?'<th>Messstellen<br>auffällig / gesamt</th>':'')+'<th>Rangmittel</th>'+(dual?'<th>Platz<br>'+(index===1?'gleich':esc(ratio))+'</th>':'')+'<th>Gesamt-<br>platz</th></tr></thead><tbody>'+body+'</tbody></table><footer>NOcsPS · WSG = Wasserschutzgebiet · '+(dual?'Grün in der Vergleichsspalte = in beiden Listen · ':'')+'Orange = bisherige Gesamt-Top-20 mit fünf Kriterien</footer></section>';
+    result+='<section><h2>'+(index+1)+' · '+esc(g.title)+' · '+count(g.rows)+partLabel+(g.rows.length>pageSize?' · Seite '+(1+start/pageSize)+' von '+Math.ceil(g.rows.length/pageSize):'')+'</h2><p>'+scopeText+' · '+esc(parts>1&&g===groups[dual?1:0]?columns.map(i=>heading(i)+' '+R.weight(i)).join(' · '):g.weightsLabel)+'</p><table><thead><tr><th>Platz</th><th>Kreis oder Stadt</th><th>Land</th>'+heads+(columns.includes(2)?'<th>Messstellen<br>auffällig / gesamt</th>':'')+'<th>Rangmittel</th>'+(dual?'<th>Platz<br>'+(index===1?'gleich':R.extended?'gewichtet':esc(ratio))+'</th>':'')+'<th>Gesamt-<br>platz</th></tr></thead><tbody>'+body+'</tbody></table><footer>NOcsPS · WSG = Wasserschutzgebiet · '+(dual?'Grün in der Vergleichsspalte = in beiden Listen · ':'')+'Orange = bisherige Gesamt-Top-20 mit fünf Kriterien</footer></section>';
+   }
    }
   }
-  return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>NOcsPS - Kreisvergleich</title><style>'+css+'</style></head><body>'+result+'</body></html>';
+  return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>NOcsPS - Kreisvergleich</title><style>'+css+'</style></head><body class="'+(R.extended?'wide':'')+'">'+result+'</body></html>';
  }
  function open(){
   const {scope,rules,valid}=Transfer.exportInfo().search;

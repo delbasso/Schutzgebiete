@@ -44,22 +44,30 @@ window.KreisRang=(()=>{
  const keys=['wsgHa','breadArable','farmAPct','perHead','density'];
  const labels=['Ackerfläche im WSG','Weizen + Winterroggen im WSG','PSM-Messstellen > 0,1 µg/l','Einkommen pro Kopf','Bevölkerungsdichte'];
  const defaults=keys.map((_,i)=>i);
- let active=defaults,computed;
- function select(selected=keys){
+ // Integer hundredths keep ties exact even with decimal weights.
+ const units=v=>Math.round(v*100);
+ const validWeight=v=>Number.isFinite(v)&&v>=0.01&&v<=999&&units(v)/100===v;
+ let active=defaults,weights=keys.map(()=>1),computed;
+ const sumWeights=()=>active.reduce((sum,i)=>sum+units(weights[i]),0);
+ const equal=()=>active.every(i=>weights[i]===weights[active[0]]);
+ const original=()=>!active.length||(active.length===keys.length&&equal());
+ function select(selected=keys,ratios=[]){
+  weights=keys.map((_,i)=>validWeight(ratios?.[i])?ratios[i]:1);
   active=defaults.filter(i=>selected.includes(keys[i]));
   computed=null;
  }
  function data(){
   const src=baseline();
-  if(!src||!active.length||active.length===keys.length)return src;
+  if(!src||original())return src;
   if(computed)return computed;
   // With PSM alone, unmeasured counties do not compete with measured zeroes.
   const onlyPSM=active.length===1&&active[0]===2;
+  const total=sumWeights();
   const all=src.all.map(r=>{
    if(!r.place)return r;
    if(onlyPSM&&r.values[2]==null)return {...r,place:null,mean:null,ranks:[],reason:'Keine zugeordneten PSM-Messstellen.'};
    const ranks=r.ranks.slice();
-   return {...r,ranks,mean:active.reduce((sum,i)=>sum+ranks[i],0)/active.length};
+   return {...r,ranks,mean:active.reduce((sum,i)=>sum+ranks[i]*units(weights[i]),0)/total};
   });
   const ranked=all.filter(r=>r.place);
   if(onlyPSM){
@@ -74,14 +82,20 @@ window.KreisRang=(()=>{
  }
  function lookup(code){return data()?.rows.get('county:'+code)}
  function position(code){
-  if(!active.length||active.length===keys.length)return window.CountyRanking?.[code]?.[0]??null;
+  if(original())return window.CountyRanking?.[code]?.[0]??null;
   return lookup(code)?.place??null;
  }
  function description(){
-  return active.length===5||!active.length?'Alle fünf Kriterien · je 20 %':
-   active.map(i=>labels[i]).join(' + ')+' · '+weight();
+  if(original())return 'Alle fünf Kriterien · je 20 %';
+  if(!equal())return active.map(i=>labels[i]+' ('+weight(i)+')').join(' · ');
+  const share=active.length===1?'100 %':'je '+weight(active[0]);
+  return active.map(i=>labels[i]).join(' + ')+' · '+share;
  }
- function weight(){return active.length===1?'100 %':'je '+(100/active.length).toLocaleString('de-DE',{maximumFractionDigits:2})+' %'}
+ function weight(i){
+  if(!active.includes(i))return '–';
+  const pct=units(weights[i])*100/sumWeights();
+  return pct<0.005?'< 0,01 %':pct.toLocaleString('de-DE',{maximumFractionDigits:2})+' %';
+ }
  function summary(rows,size,fmt){
   const [a,b]=rows;
   const topic=['bei der Ackerfläche im WSG','beim Anteil von Weizen und Winterroggen','beim Anteil auffälliger PSM-Messstellen','beim Einkommen pro Kopf','bei der Bevölkerungsdichte'];
@@ -109,5 +123,6 @@ window.KreisRang=(()=>{
   return [pattern,'Am besten schneidet '+a.label+' '+describe(sorted[0])+' ab, am schwächsten '+describe(sorted.at(-1))+'.'].filter(Boolean).join(' ');
  }
  return {criteria,data,summary,keys,labels,select,position,lookup,description,weight,
+  validWeight,get weights(){return weights.slice()},get uniform(){return equal()},
   get selected(){return active.map(i=>keys[i])},get indices(){return active.slice()}};
 })();

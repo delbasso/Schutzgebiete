@@ -126,7 +126,7 @@
  }
  function scopeName(id){return id==='DE'?'Deutschland':id?states().find(s=>s.id===id)?.name:GeoScope.name()}
  const areaKeys=k=>Object.keys(basisNames).find(s=>[s+'Ha',s+'Share',s+'Land'].includes(k));
- const mapStamp=()=>[KreisRang.selected.join(','),D.root,!!D.municipal,state.definition,$('landChoice').value,$('districtChoice').value].join('|');
+ const mapStamp=()=>[KreisRang.selected.join(','),KreisRang.weights.join(','),D.root,!!D.municipal,state.definition,$('landChoice').value,$('districtChoice').value].join('|');
  // Only match complete names. Keep both records when city and county share a name.
  let directory,source;
  function places(text){
@@ -345,7 +345,7 @@
    line(title,values,picked.map(r=>r.ranks[i]));
   });
   const avg=body.insertRow();avg.className='dc-mean';
-  const th=el('th','','Rangmittel');th.scope='row';avg.append(th);
+  const th=el('th','',KreisRang.uniform?'Rangmittel':'Gewichtetes Rangmittel');th.scope='row';avg.append(th);
   for(const r of picked){
    const td=avg.insertCell();td.textContent=r.place?fmt(r.mean):'–';if(!pair)td.colSpan=2;
   }
@@ -364,7 +364,7 @@
    }
   }
   const details=el('details');details.append(el('summary','','Berechnung & Datengrundlage'));
-  note(details,'Je Kriterium erhält der höchste Wert Rang 1. Gleiche Werte teilen sich den mittleren Rang. Das kleinste Rangmittel ergibt Platz 1. Die Rangliste dient der regionalen Partnersuche. Sie sagt nichts über die Eignung einzelner Felder aus.');
+  note(details,'Je Kriterium erhält der höchste Wert Rang 1. Gleiche Werte teilen sich den mittleren Rang. Jeder Einzelrang zählt entsprechend seinem Gewicht. Das kleinste Rangmittel ergibt Platz 1. Die Rangliste dient der regionalen Partnersuche. Sie sagt nichts über die Eignung einzelner Felder aus.');
   note(details,'Voraussetzung für die '+size+' Plätze ist eine vollständig erfasste, höchstens mittlere Fusariengefährdung auf Winterweizen im Wasserschutzgebiet (WSG) nach JKI 1999.');
   note(details,'Acker im WSG · LBM 2021. Getreideanteil · Winter- und Sommerweizen sowie Winterroggen an den kartierten Ackerkulturen im WSG (DLR 2025). Dinkel ist nicht getrennt von Triticale erfasst.');
   note(details,'PSM · Anteil der Grundwassermessstellen mit mindestens einem Einzelwert über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten (FARM 1973–2021). In Klammern stehen auffällige und auswertbare Stellen. Kein Nachweis einer aktuellen Trinkwasserbelastung.');

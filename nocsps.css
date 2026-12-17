@@ -173,7 +173,8 @@
 #nocsPanel #psmLocal{grid-column:2/-1;font-size:10.5px;font-weight:600;color:#1b5240;padding:2px 0}
 #nocsPanel .psm-rule .no-name span{font-variant-numeric:tabular-nums}
 
-#nocsPanel .rank-tools{display:flex;align-items:center;justify-content:space-between;margin:5px 0 1px;font:11px system-ui}
+#nocsPanel .rank-tools strong{margin-right:auto}
+#nocsPanel .rank-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:5px 0 1px;font:11px system-ui}
 #nocsPanel .rank-tools button,#nocsPanel [data-only]{display:inline-block;width:auto;min-height:21px;padding:1px 5px;font:600 10.5px system-ui;color:#17543e;background:#f4faf6;border:1px solid #c9ded2;border-radius:4px;cursor:pointer}
 #nocsPanel .rank-tools button:disabled{opacity:.55;cursor:default}
 #nocsPanel .rank-tools button:hover,#nocsPanel [data-only]:hover{background:#dceee4}
@@ -182,6 +183,13 @@
 #nocsPanel .rank-weights tbody :is(td,th){padding-block:2px}
 #nocsPanel .rank-weights tr:has(input:checked){background:#f1f8f4}
 #nocsPanel .rank-weights tr:has(input:checked) [data-weight]{font-weight:650}
+#nocsPanel .rank-weights :is(th,td):nth-child(3){width:53px;text-align:center}
+#nocsPanel .rank-weights [data-rank-weight]{display:block;box-sizing:border-box;width:52px;min-width:0;height:24px;min-height:0;margin:0;padding:1px 2px;border:1px solid #adcbba;border-radius:4px;background:white;font:500 11.5px system-ui;color:#143d30;text-align:right}
+#nocsPanel .rank-weights [data-rank-weight]:disabled{opacity:.55;background:#f3f5f4;border-color:#dbe5e1}
+#nocsPanel .rank-weights [data-rank-weight]:focus{outline:2px solid #368960;outline-offset:0}
+#nocsPanel .rank-weights [aria-invalid=true]{outline-color:#ab501a;border-color:#ab501a}
+#nocsPanel #weightError{font:11px/1.35 system-ui;color:#913b11}
+#nocsPanel .rank-weights [data-weight]{font-variant-numeric:tabular-nums}
 #nocsPanel .rank-filter #rankInfo:not([hidden]){display:block;line-height:1.3;margin:4px 0 0}
 #nocsPanel .rank-filter #rankActions :is(a,button){font-size:10.5px}
 @media(max-width:365px){#nocsPanel .rank-filter #rankActions{grid-template-columns:1fr 1fr}}

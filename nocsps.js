@@ -70,15 +70,17 @@
       <thead><tr><th scope="col">Ausschlusskriterium</th><th scope="col">Vorgabe</th></tr></thead>
       <tbody><tr><th scope="row">Fusarienrisiko im Wasserschutzgebiet</th><td>höchstens mittel</td></tr></tbody>
      </table>
-     <div class="rank-tools"><strong id="rankCount">5 von 5 Kriterien</strong><button type="button" id="rankAll">Alle fünf</button></div>
+     <div class="rank-tools"><strong id="rankCount">5 von 5 Kriterien</strong><button type="button" id="rankAll">Alle fünf</button><button type="button" id="rankEqual" title="Gewichte auf 1 setzen und Auswahl beibehalten">Gleich gewichten</button></div>
      <table class="rank-weights" aria-label="Kriterien für die Rangliste">
-      <thead><tr><th scope="col">Kriterium ↑</th><th scope="col">Einzeln</th><th scope="col">Gewicht</th></tr></thead>
+      <thead><tr><th scope="col">Kriterium ↑</th><th scope="col">Einzeln</th><th scope="col">Gewicht</th><th scope="col">Anteil</th></tr></thead>
       <tbody>${R.keys.map((key,i)=>`<tr>
        <th scope="row"><label title="${R.criteria[i][2]} · ${R.criteria[i][1]} · höhere Werte zuerst"><input type="checkbox" checked data-rank-key="${key}"><span>${['Ackerfläche im WSG (ha)','Weizen + Winterroggen im WSG','PSM-Messstellen > 0,1 µg/l (%)','Einkommen pro Kopf','Bevölkerungsdichte'][i]}</span></label></th>
        <td><button type="button" data-only="${key}" aria-label="Nur ${R.labels[i]} werten" title="Nur ${R.labels[i]} werten">Nur</button></td>
+       <td><input data-rank-weight="${key}" aria-label="Gewicht für ${R.labels[i]}" aria-describedby="weightError" type="number" value="1" min="0.01" max="999" step="any" inputmode="decimal" title="Relatives Gewicht, z. B. 3, 2 und 1. Zum Ausschließen den Haken entfernen."></td>
        <td data-weight></td></tr>`).join('')}</tbody>
      </table>
     </div>
+   <small id="weightError" role="alert" hidden>0,01 bis 999 mit höchstens zwei Nachkommastellen. Bis dahin gilt das letzte gültige Gewicht. Zum Ausschließen Haken entfernen.</small>
    <div class="rank-filter">
     <div><label><input id="rankOn" type="checkbox"> Plätze</label>
      <input id="rankFrom" type="number" min="1" max="176" step="1" value="1" aria-label="Von Platz">
@@ -196,17 +198,45 @@
  }
  const rankOn=$('rankOn'),rankFrom=$('rankFrom'),rankTo=$('rankTo');
  const rankInputs=[...card.querySelectorAll('[data-rank-key]')];
+ const weightInputs=[...card.querySelectorAll('[data-rank-weight]')];
+ const weightError=$('weightError');
+ weightInputs.forEach((field,i)=>{
+  field.oninput=()=>{
+   const value=field.valueAsNumber, valid=R.validWeight(value);
+   field.setAttribute('aria-invalid',String(!valid));
+   weightError.hidden=valid;
+   if(!valid)return;
+   const ratios=R.weights;
+   if(ratios[i]===value)return;
+   ratios[i]=value;
+   chooseRank(R.selected,ratios);
+  };
+  field.onblur=()=>{
+   field.value=R.weights[i];
+   field.removeAttribute('aria-invalid');
+   weightError.hidden=true;
+  };
+  field.onkeydown=e=>{
+   if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();field.blur()}
+  };
+ });
+ $('rankEqual').onclick=()=>chooseRank(R.selected,[]);
  function syncRank(ranked){
   const indices=R.indices, count=indices.length;
   const disabled=!started||!count;
   $('rankCount').textContent=count+' von 5 Kriterien';
   $('rankAll').disabled=!started||count===5;
+  const ratios=R.weights;
+  $('rankEqual').disabled=!started||ratios.every(v=>v===1);
   rankInputs.forEach((input,i)=>{
    const row=input.closest('tr');
    input.checked=indices.includes(i);
    input.disabled=!started;
    row.querySelector('[data-only]').disabled=!started;
-   row.querySelector('[data-weight]').textContent=input.checked?R.weight().replace('je ',''):'–';
+   const field=weightInputs[i];
+   field.disabled=!started||!input.checked;
+   if(document.activeElement!==field)field.value=ratios[i];
+   row.querySelector('[data-weight]').textContent=R.weight(i);
   });
   const size=started&&count?R.data()?.size||176:176;
   for(const el of [rankFrom,rankTo]){el.max=size;el.disabled=disabled}
@@ -227,9 +257,9 @@
   $('rankInfo').textContent=hints.join(' ');
   $('rankInfo').hidden=!hints.length;
  }
- function chooseRank(keys){
+ function chooseRank(keys,ratios=R.weights){
   const on=rankOn.checked,full=+rankTo.value===+rankTo.max&&+rankFrom.value===1;
-  R.select(keys);
+  R.select(keys,ratios);
   if(!keys.length){rankOn.checked=false;applyRank();return}
   const size=R.data().size;
   if(!on||+rankFrom.value>size||rankFrom.getAttribute('aria-invalid')==='true'){
@@ -258,17 +288,27 @@
  $('rankFull').onclick=()=>{rankFrom.value=1;rankTo.value=R.data().size;rankOn.checked=true;applyRank()};
  $('rankTable').onclick=()=>{rankOn.checked=true;if(applyRank())search.showRanking()};
  const top20Rule={key:'overallRank',min:1,max:20};
- async function showTop20(){
+ // A link may specify the five factors in table order. Zero omits a criterion.
+ function linkedRanking(){
+  if(location.hash==='#top20')return {keys:R.keys,weights:[]};
+  const match=location.hash.match(/^#top20=([\d.,]+)$/);
+  if(!match)return null;
+  const parts=match[1].split(',');
+  if(parts.length!==R.keys.length||parts.some(v=>!/^\d{1,3}(?:\.\d{1,2})?$/.test(v)))return null;
+  const weights=parts.map(Number),keys=R.keys.filter((_,i)=>weights[i]>0);
+  return keys.length?{keys,weights}:null;
+ }
+ async function showTop20(link){
   if(D.municipal)await Municipal.switchLevel(false);
   if(D.municipal)return;
   if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
   if(D.root!=='DE')return;
-  R.select();
+  R.select(link.keys,link.weights);
   chooseRegion('DE');
   $('showSaved').checked=false;
   search.setRules([...search.chosen().map(key=>({key,remove:true})),top20Rule]);
  }
- window.addEventListener('hashchange',()=>{if(started&&location.hash==='#top20')showTop20()});
+ window.addEventListener('hashchange',()=>{const link=linkedRanking();if(started&&link)showTop20(link)});
  let source=[],level=0;
  const decimal=v=>String(v).replace('.',',');
  const quartile=side=>level===1?'median':(side==='min')===(level===0)?'q25':'q75';
@@ -396,7 +436,8 @@
    started=true;
    level=Math.max(0,demo);preset.value=String(level);
    mount();
-   if(location.hash==='#top20'){search.setRules([top20Rule],false);return}
+   const link=linkedRanking();
+   if(link){R.select(link.keys,link.weights);search.setRules([top20Rule],false);return}
    if(location.hash==='#gesamtplatz'){search.setRules([{key:'overallRank',min:1,max:176}],false);return}
    if(demo!==-1){
     for(const f of fields)f.check.checked=['hectares','bread','perHead','density','farmAPct'].includes(f.slot);

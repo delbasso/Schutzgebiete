@@ -186,7 +186,7 @@ function criteriaKey(rules){
  const notes=[];
  if(rules.some(r=>r.key==='overallRank')){
   notes.push('Bundesweit · Fusarien höchstens mittel (JKI 1999)');
-  if(KreisRang.indices.length<5)notes.push(...KreisRang.indices.map(i=>KreisRang.labels[i]+' · '+KreisRang.weight().replace('je ','')));
+  if(KreisRang.indices.length<5||!KreisRang.uniform)notes.push(...KreisRang.indices.map(i=>KreisRang.labels[i]+' · '+KreisRang.weight(i)));
   else notes.push(KreisRang.description());
  }
  if(rules.some(r=>r.classFilter&&r.max===0))notes.push('Gesamte Winterweizenfläche im WSG bewertet');

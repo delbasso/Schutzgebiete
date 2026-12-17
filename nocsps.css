@@ -261,3 +261,9 @@
 #nocsPanel #rankBasis{display:block;color:#34534b;font:500 11.5px/1.35 system-ui;margin:5px 2px 7px;font-variant-numeric:tabular-nums}
 #nocsPanel [data-tip]:not(label){cursor:help}
 #nocsPanel [data-tip]:focus-visible{outline:2px solid #398465;outline-offset:-1px}
+#nocsPanel .rank-weights td[hidden]{display:none!important}
+#nocsPanel #rankFusGate{display:block;box-sizing:border-box;width:calc(100% - 19px);white-space:normal;line-height:1.2;min-height:22px;margin:3px 0 2px 19px;padding:3px 4px;background:#f0f7f3;border:1px solid #97bfaa;border-radius:4px;color:#174e38;font:550 10.5px/1.3 system-ui;cursor:pointer}
+#nocsPanel #rankFusGate:hover{border-color:#17583f}
+#nocsPanel #rankFusGate[aria-pressed=true]{color:white;background:#185941;border-color:#185941}
+#nocsPanel #rankFusGate[aria-pressed=true]::before{content:'✓ '}
+#nocsPanel #gateLimit{color:#185941;white-space:normal;font-weight:600}

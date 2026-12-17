@@ -187,6 +187,7 @@ function criteriaKey(rules){
  if(rules.some(r=>r.key==='overallRank')){
   const stats=KreisRang.data();
   notes.push('Bundesweit · '+stats.size+' Kreise');
+  if(KreisRang.gated)notes.push('Vorauswahl · '+KreisRang.gateLabel);
   notes.push(...KreisRang.indices.map(i=>KreisRang.arrow(i)+' '+KreisRang.labels[i]+(KreisRang.allKeys[i]===KreisRang.fusKey?' (JKI 1999)':'')+' · '+KreisRang.weight(i)));
   if(stats.psmMissing)notes.push('PSM · '+stats.psmMissing+' Kreise mit Ersatzwert 0 %');
  }

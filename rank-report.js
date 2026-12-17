@@ -93,12 +93,12 @@ window.RankReport=(()=>{
    return '<article><b>'+esc(g.title)+'</b>'+map(g,i)+'<div class="lead">'+lead+'</div><p>'+count(g.rows)+' · '+g.rows.filter(r=>inTop(r)).length+' in der bisherigen Gesamt-Top-20</p></article>';
   }).join('');
   const key=[['#087c72','Auswahl'],['#ba501b','Auch in der bisherigen Gesamt-Top-20'],['#e2e8e7','Weitere bewertete Kreise'],['#f4f5f3','Ohne Platz']].map(([color,s])=>'<span><i style="background:'+color+'"></i>'+s+'</span>').join('');
-  const scopeText=esc(scope)+' · '+range+' bundesweit';
+  const scopeText=esc(scope)+' · '+range+' bundesweit'+(R.gated?' · Fusarien höchstens mittel':'');
   const notes=extra.length?'<p><b>Zusätzliche Filter</b> &nbsp; '+extra.map(esc).join(' · ')+'</p>':'';
   const psm=indices.includes(2)?'<p><b>PSM</b> &nbsp; Anteil der Grundwassermessstellen im Kreis mit mindestens einem Befund über 0,1 µg/l für Wirkstoffe oder relevante bzw. potenziell relevante Metaboliten bis 2021. '+(custom.data.psmMissing?'Für '+custom.data.psmMissing+' Kreise ohne PSM-Daten gilt der Ersatzwert 0 %.':'Nur Kreise mit Messdaten.')+'</p>':'';
   const summary=dual?'<b>'+groups[2].rows.length+' gemeinsame Treffer.</b> Gleiche Gewichte im Vergleich mit '+esc(subtitle)+'.':esc(subtitle);
   let result='<section><header><b>NOcsPS</b> Kreisvergleich &nbsp; / &nbsp; '+scopeText+' · '+new Date().toLocaleDateString('de-DE')+'</header><h1>'+(dual?'Wie verändert die Gewichtung die Rangliste?':'Welche Kreise liegen vorn?')+'</h1><p>'+esc(label)+'</p><div class="legend">'+key+'</div><div class="maps">'+cards+'</div><div class="strip">'+summary+'</div>'+notes+
-   '<div class="method"><p><b>'+(R.extended?'14 Kriterien':'6 Kriterien')+'</b> &nbsp; N = '+all.length+' bundesweit · n = '+custom.data.size+' vergleichbare Kreise. '+(R.selected.includes(R.fusKey)?'Fusarienrisiko nach JKI 1999, nur vollständig bewerteter Winterweizen im WSG. Keine aktuelle Prognose.':'Fusarienrisiko bleibt unberücksichtigt.')+'</p>'+
+   '<div class="method"><p><b>'+(R.extended?'14 Kriterien':'6 Kriterien')+'</b> &nbsp; N = '+all.length+' bundesweit · n = '+custom.data.size+' vergleichbare Kreise. '+(R.gated?'Ausschlusskriterium · '+R.gateLabel+'. Nur vollständig bewerteter Winterweizen. Kein Ranggewicht.':R.selected.includes(R.fusKey)?'Fusarienrisiko nach JKI 1999, nur vollständig bewerteter Winterweizen im WSG. Keine aktuelle Prognose.':'Fusarienrisiko bleibt unberücksichtigt.')+'</p>'+
    '<p><b>Berechnung</b> &nbsp; ↑ Höhere Werte zuerst, ↓ niedrigere Werte zuerst. Rangmittel = Summe der gewichteten Einzelränge geteilt durch die Summe der aktiven Gewichte. Kleinster Wert zuerst. Gleiche Werte teilen sich den mittleren Einzelrang, gleiche Rangmittel denselben Platz. Gebiet und Filter begrenzen die Anzeige.</p>'+psm+
    '<p><b>Gesamtplatz</b> &nbsp; Basisrangliste vom 15.12.2026 (176 Kreise, Fusarienrisiko höchstens mittel) mit je 20 % für Ackerfläche im WSG, Anteil Weizen und Winterroggen am WSG-Acker, PSM-Anteil, Einkommen pro Kopf und Bevölkerungsdichte.</p></div>'+
    '<footer><a href="https://delbasso.github.io/Schutzgebiete/#ranglisten">Quellen und Methodik</a> · VG250 und LBM 2021 © BKG (2026), dl-de/by-2-0 · WasserBLIcK/BfG und Länder, DLR CropTypes 2025, CC BY 4.0 · FARM · VGRdL · Regionalatlas · JKI</footer></section>';
@@ -121,7 +121,7 @@ window.RankReport=(()=>{
    }
    }
   }
-  return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>NOcsPS - Kreisvergleich</title><style>'+css+'</style></head><body class="'+(indices.length>5?'wide':'')+'">'+result+'</body></html>';
+  return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>NOcsPS - Kreisvergleich</title><style>'+css+'</style></head><body class="'+(indices.length>=5?'wide':'')+'">'+result+'</body></html>';
  }
  function open(){
   const {scope,rules,valid}=Transfer.exportInfo().search;

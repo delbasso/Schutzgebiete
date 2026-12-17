@@ -17,7 +17,8 @@ window.KreisRang=(()=>{
  const allCriteria=[...criteria,...allLabels.slice(keys.length).map(label=>[label,'%',label])];
  const lower=i=>['nitrate','fusDensityWheat'].includes(allKeys[i]);
  const arrow=i=>lower(i)?'↓':'↑';
- let extended=false,source;
+ let extended=false,gated=false,source;
+ const gateLabel='Fusarienrisiko im WSG höchstens mittel (JKI 1999)';
  // Keep the five original factor indices and the extended model's index order.
  const replacePSM=()=>!extended&&active.length>1&&active.includes(2);
  function rankData(equally){
@@ -35,7 +36,14 @@ window.KreisRang=(()=>{
   }
   // Apply the original compact model's PSM fallback to ranks only. Raw cells stay empty.
   const substitute=replacePSM();
+  // Gate before computing any component rank, including the equal-weight comparison.
+  const riskIndex=allKeys.indexOf(fusKey);
   const all=source.map(r=>{
+   const risk=r.values[riskIndex];
+   if(gated&&risk!==0){
+    const reason=risk==null?'Winterweizen im WSG fehlt oder ist unvollständig bewertet.':'Stark oder sehr stark gefährdeter Winterweizen im WSG.';
+    return {...r,reason,place:null,mean:null,ranks:[]};
+   }
    const missing=active.filter(i=>!Number.isFinite(r.values[i])&&!(i===2&&substitute));
    const reason=!active.length?'Keine Kriterien gewählt.':missing.length?'Unvollständige Daten · '+missing.map(i=>allLabels[i]).join(', '):'';
    return {...r,reason,place:null,mean:null,ranks:[]};
@@ -53,7 +61,9 @@ window.KreisRang=(()=>{
   }
   const total=equally?active.length:sumWeights();
   for(const row of ranked)row.mean=active.reduce((sum,i)=>sum+row.ranks[i]*(equally?1:units(weights[i])),0)/total;
-  return places(all,ranked,equally);
+  const result=places(all,ranked,equally);
+  result.eligible=gated?source.filter(r=>r.values[riskIndex]===0).length:source.length;
+  return result;
  }
  const defaults=keys.map((_,i)=>i);
  // Integer hundredths keep ties exact even with decimal weights.
@@ -62,14 +72,15 @@ window.KreisRang=(()=>{
  let active=defaults,weights=allKeys.map(()=>1),computed;
  const sumWeights=()=>active.reduce((sum,i)=>sum+units(weights[i]),0);
  const equal=()=>active.every(i=>weights[i]===weights[active[0]]);
- function select(selected=keys,ratios=[],wide=false){
+ function select(selected=keys,ratios=[],wide=false,gate=false){
+  gated=gate;
   extended=wide;
   const pool=extended?allKeys:basicKeys;
   weights=allKeys.map((key,i)=>{
    const v=ratios?.[!wide&&ratios?.length===basicKeys.length?basicKeys.indexOf(key):i];
    return validWeight(v)?v:1;
   });
-  active=pool.filter(key=>selected.includes(key)).map(key=>allKeys.indexOf(key));
+  active=pool.filter(key=>selected.includes(key)&&!(gated&&key===fusKey)).map(key=>allKeys.indexOf(key));
   computed=null;
  }
  function data(equally=false){
@@ -91,7 +102,7 @@ window.KreisRang=(()=>{
  }
  function description(){
   if(!active.length)return 'Keine Kriterien gewählt';
-  return (extended?'Erweitert':'Kompakt')+' · '+data().size+' Kreise · '+active.map(i=>allLabels[i]+' '+arrow(i)+' '+weight(i)).join(' · ');
+  return (extended?'Erweitert':'Kompakt')+' · '+data().size+' Kreise · '+(gated?gateLabel+' · ':'')+active.map(i=>allLabels[i]+' '+arrow(i)+' '+weight(i)).join(' · ');
  }
  function weight(i){
   if(!active.includes(i))return '–';
@@ -126,7 +137,7 @@ window.KreisRang=(()=>{
   return [pattern,'Am besten schneidet '+a.label+' '+describe(sorted[0])+' ab, am schwächsten '+describe(sorted.at(-1))+'.'].filter(Boolean).join(' ');
  }
  return {criteria:allCriteria,data,summary,keys,basicKeys,fusKey,allKeys,allLabels,allCriteria,arrow,lower,
-  get extended(){return extended},labels:allLabels,select,position,lookup,description,weight,
+  get extended(){return extended},get gated(){return gated},gateLabel,labels:allLabels,select,position,lookup,description,weight,
   validWeight,get weights(){return weights.slice()},get uniform(){return equal()},
   get selected(){return active.map(i=>allKeys[i])},get indices(){return active.slice()}};
 })();

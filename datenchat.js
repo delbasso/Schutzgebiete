@@ -126,7 +126,7 @@
  }
  function scopeName(id){return id==='DE'?'Deutschland':id?states().find(s=>s.id===id)?.name:GeoScope.name()}
  const areaKeys=k=>Object.keys(basisNames).find(s=>[s+'Ha',s+'Share',s+'Land'].includes(k));
- const mapStamp=()=>[KreisRang.extended,KreisRang.selected.join(','),KreisRang.weights.join(','),D.root,!!D.municipal,state.definition,$('landChoice').value,$('districtChoice').value].join('|');
+ const mapStamp=()=>[KreisRang.extended,KreisRang.gated,KreisRang.selected.join(','),KreisRang.weights.join(','),D.root,!!D.municipal,state.definition,$('landChoice').value,$('districtChoice').value].join('|');
  // Only match complete names. Keep both records when city and county share a name.
  let directory,source;
  function places(text){
@@ -366,6 +366,7 @@
   }
   const details=el('details');details.append(el('summary','','Berechnung & Datengrundlage'));
   note(details,'Bei Nitrat und Fusarien stehen niedrigere Werte vorn, sonst höhere. Gleiche Werte teilen sich den mittleren Rang. Jeder Einzelrang zählt entsprechend seinem Gewicht. Das kleinste Rangmittel ergibt Platz 1. Die Rangliste dient der regionalen Partnersuche. Sie sagt nichts über die Eignung einzelner Felder aus.');
+  if(KreisRang.gated)note(details,'Vorauswahl · '+KreisRang.gateLabel+'. Nur vollständig bewerteter Winterweizen. Kein zusätzliches Gewicht.');
   if(KreisRang.selected.includes(KreisRang.fusKey))note(details,'Fusarienrisiko nach JKI 1999 · Anteil stark oder sehr stark gefährdeter Winterweizenfläche im WSG (DLR 2025). Nur vollständig bewertete Kreise. Keine aktuelle Prognose.');
   if(data.psmMissing)note(details,'Für '+data.psmMissing+' Kreise ohne PSM-Messdaten gilt in der Kombination der Ersatzwert 0 %.');
   note(details,'Acker im WSG · LBM 2021. Getreideanteil · Winter- und Sommerweizen sowie Winterroggen an den kartierten Ackerkulturen im WSG (DLR 2025). Dinkel ist nicht getrennt von Triticale erfasst.');

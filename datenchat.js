@@ -56,6 +56,7 @@
   disposable:['gesamteinkommen'],population:['einwohner','einwohnerzahl','bevolkerung'],density:['einwohnerdichte','bevolkerungsdichte','einwohner pro km2'],
   farmAPct:['psm messstellen','psm belastung messstellen','anteil belasteter messstellen','psm messstellen im grundwasser','wirkstoffe und relevante metaboliten'],
   farmBPct:['nicht relevante metaboliten','nrm messstellen'],pesticides:['psm im grundwasser','grundwasser psm'],
+  organicShare:['bioanteil','bioanteile','bio anteil','okoanteil','okoflachenanteil','okologischer landbau','anteil okolandbau','bioanteil im kreis'],
   nitrate:['nitrat','nitratbelastung','nitrat im grundwasser','nitratbelastung im grundwasser'],
   yield5:['winterweizenertrag','ertrag winterweizen','winterweizen ertrag','weizenertrag'],
   overallRank:['gesamtplatz','gesamtwertung','nocsps ranking','nocsps eignung','gesamtrang','nocsps'],
@@ -365,7 +366,7 @@
    }
   }
   const details=el('details');details.append(el('summary','','Berechnung & Datengrundlage'));
-  note(details,'Bei Nitrat und Fusarien stehen niedrigere Werte vorn, sonst höhere. Gleiche Werte teilen sich den mittleren Rang. Jeder Einzelrang zählt entsprechend seinem Gewicht. Das kleinste Rangmittel ergibt Platz 1. Die Rangliste dient der regionalen Partnersuche. Sie sagt nichts über die Eignung einzelner Felder aus.');
+  note(details,'Bei Bioanteil, Nitrat und Fusarien stehen niedrigere Werte vorn, sonst höhere. Gleiche Werte teilen sich den mittleren Rang. Jeder Einzelrang zählt entsprechend seinem Gewicht. Das kleinste Rangmittel ergibt Platz 1. Die Rangliste dient der regionalen Partnersuche. Sie sagt nichts über die Eignung einzelner Felder aus.');
   if(KreisRang.gated)note(details,'Vorauswahl · '+KreisRang.gateLabel+'. Nur vollständig bewerteter Winterweizen. Kein zusätzliches Gewicht.');
   if(KreisRang.selected.includes(KreisRang.fusKey))note(details,'Fusarienrisiko nach JKI 1999 · Anteil stark oder sehr stark gefährdeter Winterweizenfläche im WSG (DLR 2025). Nur vollständig bewertete Kreise. Keine aktuelle Prognose.');
   if(data.psmMissing)note(details,'Für '+data.psmMissing+' Kreise ohne PSM-Messdaten gilt in der Kombination der Ersatzwert 0 %.');

@@ -324,7 +324,8 @@
  const top20Rule={key:'overallRank',min:1,max:20};
  // Existing five-factor links omit Fusarium. A sixth value optionally weights it.
  function linkedRanking(){
-  if(location.hash==='#top20-14')return {keys:R.allKeys,weights:[]};
+  if(location.hash==='#top20-14')return {keys:R.allKeys.slice(0,14),weights:[]};
+  if(location.hash==='#top20-15')return {keys:R.allKeys,weights:[]};
   if(location.hash==='#top20')return {keys:R.keys,weights:[]};
   const match=location.hash.match(/^#top20=([\d.,]+)$/);
   if(!match)return null;

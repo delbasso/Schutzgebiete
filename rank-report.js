@@ -9,8 +9,8 @@ window.RankReport=(()=>{
  const frame=box.querySelector('iframe'),compare=$('reportCompare'),print=$('reportPrint');
  const n=(v,d=0)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
  const rank=v=>n(v,v%1?1:0);
- const labels=['Acker im WSG','Weizen + Winterroggen im WSG','PSM-Anteil','Einkommen pro Kopf','Dichte','Ackeranteil an WSG-Fläche','Winterweizen im WSG','Winterroggen im WSG','Winterdinkel + Triticale im WSG','Ackeranteil im Kreis','Acker im WSG / Acker gesamt','Acker in NSG oder WSG / Acker gesamt','Nitrat · schlechter Zustand','Fusarien · stark bis sehr stark im WSG'];
- const years=[2021,2025,'bis 2021',2024,2023,2021,2025,2025,2025,2021,2021,2021,'WRRL 2022–27','JKI 1999, DLR 2025'];
+ const labels=['Acker im WSG','Weizen + Winterroggen im WSG','PSM-Anteil','Einkommen pro Kopf','Dichte','Ackeranteil an WSG-Fläche','Winterweizen im WSG','Winterroggen im WSG','Winterdinkel + Triticale im WSG','Ackeranteil im Kreis','Acker im WSG / Acker gesamt','Acker in NSG oder WSG / Acker gesamt','Nitrat · schlechter Zustand','Fusarien · stark bis sehr stark im WSG','Bioanteil im Kreis'];
+ const years=[2021,2025,'bis 2021',2024,2023,2021,2025,2025,2025,2021,2021,2021,'WRRL 2022–27','JKI 1999, DLR 2025',2020];
  const units=[' ha',' %',' %',' €',' EW/km²'];
  function display(row){
   const c=row.c;
@@ -100,6 +100,7 @@ window.RankReport=(()=>{
   let result='<section><header><b>NOcsPS</b> Kreisvergleich &nbsp; / &nbsp; '+scopeText+' · '+new Date().toLocaleDateString('de-DE')+'</header><h1>'+(dual?'Wie verändert die Gewichtung die Rangliste?':'Welche Kreise liegen vorn?')+'</h1><p>'+esc(label)+'</p><div class="legend">'+key+'</div><div class="maps">'+cards+'</div><div class="strip">'+summary+'</div>'+notes+
    '<div class="method"><p><b>'+R.countLabel()+'</b> &nbsp; N = '+all.length+' bundesweit · n = '+custom.data.size+' vergleichbare Kreise. '+(R.gated?'Ausschlusskriterium · '+R.gateLabel+'. Nur vollständig bewerteter Winterweizen. Kein Ranggewicht.':R.selected.includes(R.fusKey)?'Fusarienrisiko nach JKI 1999, nur vollständig bewerteter Winterweizen im WSG. Keine aktuelle Prognose.':'Fusarienrisiko bleibt unberücksichtigt.')+'</p>'+
    '<p><b>Berechnung</b> &nbsp; ↑ Höhere Werte zuerst, ↓ niedrigere Werte zuerst. Rangmittel = Summe der gewichteten Einzelränge geteilt durch die Summe der aktiven Gewichte. Kleinster Wert zuerst. Gleiche Werte teilen sich den mittleren Einzelrang, gleiche Rangmittel denselben Platz. Gebiet und Filter begrenzen die Anzeige.</p>'+psm+
+   (R.selected.includes('organicShare')?'<p><b>Bioanteil</b> &nbsp; Ökologisch bewirtschaftete Fläche im Verhältnis zur gesamten landwirtschaftlich genutzten Fläche des Kreises, einschließlich Grünland. Kein WSG-Wert. Regionalatlas AI-N-02, 2020 · © Statistische Ämter des Bundes und der Länder 2025 · dl-de/by-2-0.</p>':'')+
    '<p><b>Gesamtplatz</b> &nbsp; Basisrangliste vom 15.12.2026 (176 Kreise, Fusarienrisiko höchstens mittel) mit je 20 % für Ackerfläche im WSG, Anteil Weizen und Winterroggen am WSG-Acker, PSM-Anteil, Einkommen pro Kopf und Bevölkerungsdichte.</p></div>'+
    '<footer><a href="https://delbasso.github.io/Schutzgebiete/#ranglisten">Quellen und Methodik</a> · VG250 und LBM 2021 © BKG (2026), dl-de/by-2-0 · WasserBLIcK/BfG und Länder, DLR CropTypes 2025, CC BY 4.0 · FARM · VGRdL · Regionalatlas · JKI</footer></section>';
   for(const [index,g] of groups.entries()){

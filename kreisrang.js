@@ -12,10 +12,10 @@ window.KreisRang=(()=>{
  const keys=['wsgHa','breadArable','farmAPct','perHead','density'];
  const labels=['Ackerfläche im WSG','Weizen + Winterroggen im WSG','PSM-Messstellen > 0,1 µg/l','Einkommen pro Kopf','Bevölkerungsdichte'];
  const fusKey='fusDensityWheat',basicKeys=[...keys,fusKey];
- const allKeys=[...keys,'wsgLand','wheatArable','ryeArable','speltMixArable','arableShare','wsgShare','eitherShare','nitrate',fusKey];
- const allLabels=[...labels,'Ackeranteil an der WSG-Fläche','Winterweizen im WSG','Winterroggen im WSG','Winterdinkel + Triticale im WSG','Ackeranteil im Kreis','Anteil der Ackerfläche im WSG','Ackeranteil in NSG oder WSG','Nitrat · schlechter Zustand','Fusarienrisiko im WSG'];
+ const allKeys=[...keys,'wsgLand','wheatArable','ryeArable','speltMixArable','arableShare','wsgShare','eitherShare','nitrate',fusKey,'organicShare'];
+ const allLabels=[...labels,'Ackeranteil an der WSG-Fläche','Winterweizen im WSG','Winterroggen im WSG','Winterdinkel + Triticale im WSG','Ackeranteil im Kreis','Anteil der Ackerfläche im WSG','Ackeranteil in NSG oder WSG','Nitrat · schlechter Zustand','Fusarienrisiko im WSG','Bioanteil im Kreis'];
  const allCriteria=[...criteria,...allLabels.slice(keys.length).map(label=>[label,'%',label])];
- const lower=i=>['nitrate','fusDensityWheat'].includes(allKeys[i]);
+ const lower=i=>['nitrate','fusDensityWheat','organicShare'].includes(allKeys[i]);
  const arrow=i=>lower(i)?'↓':'↑';
  // Keep data and legacy link indices stable. Only presentation follows the 3:2:1 order.
  const order=['wsgHa','farmAPct','perHead','breadArable','density',fusKey,

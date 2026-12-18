@@ -62,26 +62,21 @@
  card.innerHTML=`<summary><span>NOcsPS-Eignung</span><small id="noCount" role="status"></small></summary>
   <div class="card-content">
    <div class="no-result" hidden><div id="noScope"></div><button class="text-btn" type="button" id="noClear" hidden>Alle Filter löschen</button></div>
-   <div class="rank-section">
-   <button type="button" id="rankMethod" title="Methodik der Rangliste öffnen" aria-label="Methodik der Rangliste öffnen">
-    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
-   </button>
-   <details class="no-logic" id="rankLogic" open>
-    <summary>Rangliste erstellen</summary>
-    <div id="rankModes" role="group" aria-label="Rangliste erstellen">
-     <button id="rankBasic" type="button" aria-pressed="true">6 Kriterien</button>
-     <button id="rankExtended" type="button" aria-pressed="false">14 Kriterien</button>
-    </div>
+   <div id="rankLogic">
     <div class="rank-facts">
      <table class="rank-weights" aria-label="Kriterien für die Rangliste">
-      <thead><tr><th scope="col" tabindex="0" data-tip="↑ Höhere Werte stehen vorn, ↓ niedrigere Werte.">Kriterium</th>
+      <thead><tr><th scope="col"><span tabindex="0" data-tip="↑ Höhere Werte stehen vorn, ↓ niedrigere Werte. Die ersten fünf Kriterien sind voreingestellt.">Kriterium</span><button type="button" id="rankMethod" title="Methodik der Rangliste öffnen" aria-label="Methodik der Rangliste öffnen">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+   </button></th>
        <th scope="col" tabindex="0" data-tip="Gewicht 2 zählt doppelt so viel wie 1. Bei 3, 2 und 1 ergeben sich 50 %, 33,33 % und 16,67 %.">Gewicht</th>
        <th scope="col" tabindex="0" data-tip="Gewicht geteilt durch die Summe aller aktiven Gewichte. Der niedrigste gewichtete Durchschnitt der Einzelränge steht vorn.">Anteil</th></tr></thead>
-      <tbody>${R.allKeys.map((key,i)=>`<tr ${R.basicKeys.includes(key)?'':'hidden'}>
+      <tbody>${R.order.map(i=>{
+       const key=R.allKeys[i];
+       return `<tr${R.keys.includes(key)?' class="rank-core"':''}>
        <th scope="row"><label data-tip="${esc(rankHint(key,i))}"><input type="checkbox" ${R.keys.includes(key)?'checked':''} data-rank-key="${key}"><span>${R.arrow(i)} ${R.allLabels[i]}${i===0?" (ha)":""}</span></label>
         ${key===R.fusKey?'<button type="button" id="rankFusGate" aria-pressed="false" aria-label="Fusarienrisiko als Ausschlusskriterium" data-tip="Nur vollständig bewerteter Winterweizen im WSG mit höchstens mittlerem Risiko (JKI 1999). Die übrigen Kriterien bestimmen die Platzierung. Erneut klicken stellt die vorherige Auswahl wieder her.">Als Ausschlusskriterium verwenden</button>':''}</th>
        <td><input data-rank-weight="${key}" aria-label="Gewicht für ${R.allLabels[i]}" aria-describedby="weightError" type="number" value="1" min="0.01" max="999" step="any" inputmode="decimal" title="Relatives Gewicht, z. B. 3, 2 und 1. Ohne Haken bleibt das Kriterium unberücksichtigt."></td>
-       <td data-weight></td>${key===R.fusKey?'<td id="gateLimit" colspan="2" hidden>Höchstens mittel</td>':''}</tr>`).join('')}</tbody>
+       <td data-weight></td>${key===R.fusKey?'<td id="gateLimit" colspan="2" hidden>Höchstens mittel</td>':''}</tr>`}).join('')}</tbody>
      </table>
      <button id="rankEqual" type="button" class="text-btn" hidden>Gleich gewichten</button>
      <p id="rankOverlap" hidden>Weizen + Winterroggen enthält die Einzelkulturen.</p>
@@ -93,7 +88,6 @@
      <input id="rankFrom" type="number" min="1" max="401" step="1" value="1" aria-label="Von Platz">
      <span>bis</span><input id="rankTo" type="number" min="1" max="401" step="1" value="20" aria-label="Bis Platz">
     </div>
-    <div id="rankBasis" role="status" tabindex="0"></div>
     <div id="rankActions">
      <button type="button" id="rankTable">Tabelle ↗</button>
      <button type="button" id="rankPDF" title="Rangliste mit Karte drucken oder als PDF speichern">PDF-Bericht</button>
@@ -102,7 +96,6 @@
     <small id="rankHelp" role="alert" hidden></small>
     <div id="filter-overallRank" hidden></div>
    </div>
-   </details>
    </div>
    <details class="no-logic" id="filterLogic" hidden>
    <summary>Zusätzliche Filter <small id="filterCount"></small></summary>
@@ -221,7 +214,6 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
  document.addEventListener('scroll',hideTip,true);
  window.addEventListener('resize',hideTip);
- const savedModes=new Map();
  let restoreRisk=false;
  const gateButton=$('rankFusGate');
  gateButton.onclick=()=>{
@@ -231,26 +223,6 @@
   if(!enable&&restoreRisk)keys.push(R.fusKey);
   chooseRank(keys,R.weights,enable);
  };
- function switchRanking(wide){
-  if(!started)return;
-  if(wide===R.extended){if(R.indices.length)applyRank();return}
-  savedModes.set(R.extended,{keys:R.selected,ratios:R.weights,gated:R.gated,restoreRisk});
-  const next=savedModes.get(wide)||{keys:wide?R.allKeys:R.keys,ratios:[]};
-  const on=next.keys.length>0;
-  const full=on&&search.chosen().includes('overallRank')&&+rankFrom.value===1&&+rankTo.value===+rankTo.max;
-  restoreRisk=!!next.restoreRisk;
-  R.select(next.keys,next.ratios,wide,next.gated);
-  const size=next.keys.length?R.data().size:0;
-  if(!size||!rankFrom.validity.valid||!rankTo.validity.valid||+rankFrom.value>size||+rankFrom.value>+rankTo.value||+rankFrom.value<1){
-   rankFrom.value=1;rankTo.value=20;
-  }else if(full||+rankTo.value>size)rankTo.value=size;
-  applyRank();
- }
- $('rankBasic').onclick=()=>switchRanking(false);
- $('rankExtended').onclick=()=>switchRanking(true);
- // Display the risk control first while preserving the factor order in reports and links.
- const riskRow=gateButton.closest('tr');
- riskRow.parentElement.prepend(riskRow);
  const rankInputs=R.allKeys.map(key=>card.querySelector('[data-rank-key="'+key+'"]'));
  const weightInputs=R.allKeys.map(key=>card.querySelector('[data-rank-weight="'+key+'"]'));
  const weightError=$('weightError');
@@ -278,10 +250,6 @@
  function syncRank(ranked){
   const indices=R.indices, count=indices.length;
   const disabled=!started||!count;
-  const wide=R.extended;
-  $('rankBasic').setAttribute('aria-pressed',String(!wide));
-  $('rankExtended').setAttribute('aria-pressed',String(wide));
-  $('rankBasic').disabled=$('rankExtended').disabled=!started;
   const ratios=R.weights;
   $('rankEqual').hidden=!count||!started||R.uniform;
   gateButton.disabled=!started;
@@ -290,12 +258,10 @@
   $('gateLimit').hidden=!R.gated;
   rankInputs.forEach((input,i)=>{
    const row=input.closest('tr');
-   row.hidden=!wide&&!R.basicKeys.includes(input.dataset.rankKey);
    const gateRow=R.gated&&input.dataset.rankKey===R.fusKey;
    input.checked=gateRow||indices.includes(i);
    row.querySelector('[data-weight]').hidden=gateRow;
    weightInputs[i].parentElement.hidden=gateRow;
-   if(row.hidden){weightInputs[i].disabled=input.disabled=true;return}
    input.disabled=!started;
    const field=weightInputs[i];
    field.disabled=!started||!input.checked||gateRow;
@@ -305,12 +271,9 @@
   const national=window.ATLAS_DE?.counties.length;
   const stats=started&&(count||R.gated)?R.data():null;
   const size=count?(stats?.size??national):(stats?.eligible??national);
-  const displayed=ranked&&lastReport.valid&&!D.municipal?' · '+lastReport.matching.length+' angezeigt':'';
-  $('rankBasis').textContent=national?'N = '+national+' · n = '+size+displayed+(D.municipal?' · Kreisrang':''):'';
-  $('rankBasis').dataset.tip='N = alle Kreise und kreisfreien Städte Deutschlands. n = Kreise mit den erforderlichen Daten. Bundesland und Rangplätze begrenzen nur die Anzeige. '+
-   (R.gated?R.gateLabel+' · Vorauswahl ohne Gewicht. ':'')+(stats?.psmMissing?'Für '+stats.psmMissing+' Kreise ohne PSM-Messwerte zählt in dieser Kombination der Ersatzwert 0 %.':'Nur gewählte Kriterien erfordern Daten.');
-  $('rangeTip').dataset.tip='Plätze 1 bis '+size+' möglich. Gleiche Plätze bleiben zusammen. Gebietsfilter ändern die Bundesränge nicht.';
-  $('rankOverlap').hidden=!(wide&&indices.includes(1)&&(indices.includes(6)||indices.includes(7)));
+  $('rangeTip').dataset.tip=size+' von '+national+' Kreisen bundesweit. Gleiche Plätze bleiben zusammen. Gebietsfilter ändern die Bundesränge nicht. '+
+   (R.gated?R.gateLabel+' · Vorauswahl ohne Gewicht. ':'')+(stats?.psmMissing?'Für '+stats.psmMissing+' Kreise ohne PSM-Messwerte zählt der Ersatzwert 0 %.':'Nur gewählte Kriterien erfordern Daten.');
+  $('rankOverlap').hidden=!(indices.includes(1)&&(indices.includes(6)||indices.includes(7)));
   for(const el of [rankFrom,rankTo]){el.max=size;el.disabled=disabled}
   $('rankTable').disabled=disabled;
   $('rankPDF').hidden=!!D.municipal;
@@ -327,7 +290,7 @@
  }
  function chooseRank(keys,ratios=R.weights,gate=R.gated){
   const full=search.chosen().includes('overallRank')&&+rankTo.value===+rankTo.max&&+rankFrom.value===1;
-  R.select(keys,ratios,R.extended,gate);
+  R.select(keys,ratios,gate);
   if(!R.indices.length){applyRank();return}
   const size=R.data().size;
   if(+rankFrom.value>size||rankFrom.getAttribute('aria-invalid')==='true'){
@@ -361,7 +324,7 @@
  const top20Rule={key:'overallRank',min:1,max:20};
  // Existing five-factor links omit Fusarium. A sixth value optionally weights it.
  function linkedRanking(){
-  if(location.hash==='#top20-14')return {keys:R.allKeys,weights:[],wide:true};
+  if(location.hash==='#top20-14')return {keys:R.allKeys,weights:[]};
   if(location.hash==='#top20')return {keys:R.keys,weights:[]};
   const match=location.hash.match(/^#top20=([\d.,]+)$/);
   if(!match)return null;
@@ -375,8 +338,8 @@
   if(D.municipal)return;
   if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
   if(D.root!=='DE')return;
-  card.open=$('rankLogic').open=true;
-  restoreRisk=false;R.select(link.keys,link.weights,link.wide);
+  card.open=true;
+  restoreRisk=false;R.select(link.keys,link.weights);
   chooseRegion('DE');
   $('showSaved').checked=false;
   search.setRules([...search.chosen().map(key=>({key,remove:true})),top20Rule]);
@@ -510,7 +473,7 @@
    level=Math.max(0,demo);preset.value=String(level);
    mount();
    const link=linkedRanking();
-   if(link){restoreRisk=false;R.select(link.keys,link.weights,link.wide);search.setRules([top20Rule],false);return}
+   if(link){restoreRisk=false;R.select(link.keys,link.weights);search.setRules([top20Rule],false);return}
    if(location.hash==='#gesamtplatz'){search.setRules([{key:'overallRank',min:1,max:R.data().size}],false);return}
    if(demo!==-1){
     $('filterLogic').open=true;
@@ -618,8 +581,7 @@
  window.NocsPanel={sync,changeLevel,
   profileKeys:()=>[fields.find(f=>f.slot==='hectares')?.key,basis.land,basis.share,basis.keys.breadArable,basis.keys.wheatArable,basis.keys.ryeArable,basis.keys.speltMixArable].filter(Boolean),
   reset:()=>{
-  savedModes.clear();restoreRisk=false;R.select();rankFrom.value=1;rankTo.value=20;level=0;preset.value='0';
-  $('rankLogic').open=true;
+  restoreRisk=false;R.select();rankFrom.value=1;rankTo.value=20;level=0;preset.value='0';
   $('filterLogic').open=false;
   mount();syncRank(null);
  }};

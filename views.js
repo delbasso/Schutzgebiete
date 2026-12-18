@@ -72,8 +72,7 @@
  document.querySelector('.brand').onclick=e=>{e.preventDefault();map()};
  $('editMapFilters').onclick=()=>{map();$('nocsPanel').open=true;
   const ranking=RegionSearch.chosen().includes('overallRank')||$('filterLogic').hidden;
-  if(ranking){$('rankLogic').open=true}
-  else $('filterLogic').open=true;
+  if(!ranking)$('filterLogic').open=true;
   $(ranking?'rankLogic':'filterLogic').scrollIntoView({block:'start'})};
  $('mapSave').onclick=()=>$('regionSave')?.click();
  $('showProfile').onclick=()=>select(tabs[1],tables[0],true);

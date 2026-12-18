@@ -126,7 +126,7 @@
  }
  function scopeName(id){return id==='DE'?'Deutschland':id?states().find(s=>s.id===id)?.name:GeoScope.name()}
  const areaKeys=k=>Object.keys(basisNames).find(s=>[s+'Ha',s+'Share',s+'Land'].includes(k));
- const mapStamp=()=>[KreisRang.extended,KreisRang.gated,KreisRang.selected.join(','),KreisRang.weights.join(','),D.root,!!D.municipal,state.definition,$('landChoice').value,$('districtChoice').value].join('|');
+ const mapStamp=()=>[KreisRang.gated,KreisRang.selected.join(','),KreisRang.weights.join(','),D.root,!!D.municipal,state.definition,$('landChoice').value,$('districtChoice').value].join('|');
  // Only match complete names. Keep both records when city and county share a name.
  let directory,source;
  function places(text){

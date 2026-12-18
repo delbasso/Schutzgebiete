@@ -114,7 +114,7 @@
   if(search.rules.some(r=>r.key==='overallRank')){
    const row=r=>KreisRang.lookup((r.c.parent||r.c).id.slice(-5));
    const weights=KreisRang.weights;
-   add('Rangliste · Modell',()=>KreisRang.extended?'14 Kriterien · vollständige Daten':'6 Kriterien · kompakt');
+   add('Rangliste · Gewichtete Kriterien',()=>KreisRang.indices.length);
    add('Rangliste · Ausschlusskriterium',()=>KreisRang.gated?KreisRang.gateLabel:'Keines');
    add('Rangliste · Kreise mit Rang',()=>KreisRang.data().size);
    add('Rangliste · Rangmittel',r=>known(row(r)?.mean));

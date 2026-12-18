@@ -233,7 +233,7 @@
   if(tone.value!=='none')change(tone,'none');
   if(layer.value!=='none')change(layer,'none');
   window.NocsPanel?.reset();SoilMix.reset();RegionSearch.clear();
-  for(const details of deck.querySelectorAll('details'))details.open=details===orientation.parentElement||details.id==='nocsPanel'||details.id==='rankLogic';
+  for(const details of deck.querySelectorAll('details'))details.open=details===orientation.parentElement||details.id==='nocsPanel';
   if(D.root!=='DE'){$('scope').value='DE';await switchScope('DE')}
   if(state.definition!==D.defaultDefinition)change($('definition'),D.defaultDefinition);
   chooseRegion(D.root,true,false);sync();scope.scrollTop=0;

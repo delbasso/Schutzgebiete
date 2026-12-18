@@ -144,7 +144,7 @@ function columnLabel(key,partial=false){
   .replace('% des auswertbaren WSG-Ackers','% des bewerteten WSG-Ackers');
  const details=['overlapHa','overlapShare'].includes(key)?'Ackerland, das zugleich in einem Naturschutzgebiet und einem Wasserschutzgebiet liegt':partial?'Platz nach den ausgewählten Kriterien':full;
  const year=T.metricYear(key);
- const meta=key==='overallRank'?(KreisRang.extended?'14 Kriterien · Auswahl':'6 Kriterien · Auswahl'):unit+' · '+year;
+ const meta=key==='overallRank'?KreisRang.countLabel()+' · Auswahl':unit+' · '+year;
  return '<span title="'+esc(details+' ('+spec.unit+', '+year+')')+'">'+esc(label)+'</span><small>'+esc(meta)+'</small>';
 }
 function results(){

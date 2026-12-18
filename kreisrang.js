@@ -17,10 +17,13 @@ window.KreisRang=(()=>{
  const allCriteria=[...criteria,...allLabels.slice(keys.length).map(label=>[label,'%',label])];
  const lower=i=>['nitrate','fusDensityWheat'].includes(allKeys[i]);
  const arrow=i=>lower(i)?'↓':'↑';
- let extended=false,gated=false,source;
+ // Keep data and legacy link indices stable. Only presentation follows the 3:2:1 order.
+ const order=['wsgHa','farmAPct','perHead','breadArable','density',fusKey,
+  ...allKeys.filter(key=>!basicKeys.includes(key))].map(key=>allKeys.indexOf(key));
+ let gated=false,source;
  const gateLabel='Fusarienrisiko im WSG höchstens mittel (JKI 1999)';
- // Keep the five original factor indices and the extended model's index order.
- const replacePSM=()=>!extended&&active.length>1&&active.includes(2);
+ // Preserve the published variants' PSM fallback for combinations within the original six.
+ const replacePSM=()=>active.length>1&&active.includes(2)&&active.every(i=>basicKeys.includes(allKeys[i]));
  function rankData(equally){
   const atlas=window.ATLAS_DE;
   if(!atlas?.definitions?.lbm)return null;
@@ -65,22 +68,20 @@ window.KreisRang=(()=>{
   result.eligible=gated?source.filter(r=>r.values[riskIndex]===0).length:source.length;
   return result;
  }
- const defaults=keys.map((_,i)=>i);
+ const defaults=order.filter(i=>keys.includes(allKeys[i]));
  // Integer hundredths keep ties exact even with decimal weights.
  const units=v=>Math.round(v*100);
  const validWeight=v=>Number.isFinite(v)&&v>=0.01&&v<=999&&units(v)/100===v;
  let active=defaults,weights=allKeys.map(()=>1),computed;
  const sumWeights=()=>active.reduce((sum,i)=>sum+units(weights[i]),0);
  const equal=()=>active.every(i=>weights[i]===weights[active[0]]);
- function select(selected=keys,ratios=[],wide=false,gate=false){
+ function select(selected=keys,ratios=[],gate=false){
   gated=gate;
-  extended=wide;
-  const pool=extended?allKeys:basicKeys;
   weights=allKeys.map((key,i)=>{
-   const v=ratios?.[!wide&&ratios?.length===basicKeys.length?basicKeys.indexOf(key):i];
+   const v=ratios?.[ratios?.length===basicKeys.length?basicKeys.indexOf(key):i];
    return validWeight(v)?v:1;
   });
-  active=pool.filter(key=>selected.includes(key)&&!(gated&&key===fusKey)).map(key=>allKeys.indexOf(key));
+  active=order.filter(i=>selected.includes(allKeys[i])&&!(gated&&allKeys[i]===fusKey));
   computed=null;
  }
  function data(equally=false){
@@ -100,9 +101,10 @@ window.KreisRang=(()=>{
  function position(code){
   return lookup(code)?.place??null;
  }
+ const countLabel=()=>active.length+(active.length===1?' Kriterium':' Kriterien');
  function description(){
   if(!active.length)return 'Keine Kriterien gewählt';
-  return (extended?'Erweitert':'Kompakt')+' · '+data().size+' Kreise · '+(gated?gateLabel+' · ':'')+active.map(i=>allLabels[i]+' '+arrow(i)+' '+weight(i)).join(' · ');
+  return countLabel()+' · '+data().size+' Kreise · '+(gated?gateLabel+' · ':'')+active.map(i=>allLabels[i]+' '+arrow(i)+' '+weight(i)).join(' · ');
  }
  function weight(i){
   if(!active.includes(i))return '–';
@@ -137,7 +139,7 @@ window.KreisRang=(()=>{
   return [pattern,'Am besten schneidet '+a.label+' '+describe(sorted[0])+' ab, am schwächsten '+describe(sorted.at(-1))+'.'].filter(Boolean).join(' ');
  }
  return {criteria:allCriteria,data,summary,keys,basicKeys,fusKey,allKeys,allLabels,allCriteria,arrow,lower,
-  get extended(){return extended},get gated(){return gated},gateLabel,labels:allLabels,select,position,lookup,description,weight,
+  order,countLabel,get gated(){return gated},gateLabel,labels:allLabels,select,position,lookup,description,weight,
   validWeight,get weights(){return weights.slice()},get uniform(){return equal()},
   get selected(){return active.map(i=>allKeys[i])},get indices(){return active.slice()}};
 })();
